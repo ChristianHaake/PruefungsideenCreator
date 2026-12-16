@@ -117,8 +117,6 @@ describe('PruefungsideenCreator App', () => {
     const footer = screen.getByRole('contentinfo');
     expect(within(footer).getByText('Weitere Apps')).toBeInTheDocument();
   });
-});
-
 
   it('links the public repository in the footer and renders no React warning', () => {
     window.localStorage.setItem('pic.intro-seen.v1', '1');
@@ -156,3 +154,49 @@ describe('PruefungsideenCreator App', () => {
     expect(trigger).toHaveAttribute('aria-expanded', 'false');
     expect(document.activeElement).toBe(trigger);
   });
+
+  it('loads a curated example project from the project menu', async () => {
+    window.localStorage.setItem('pic.intro-seen.v1', '1');
+    render(<App />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Projekt' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Beispiel laden …' }));
+
+    const dialog = screen.getByRole('dialog');
+    fireEvent.click(
+      within(dialog).getByRole('button', {
+        name: 'Laden: Oberschule, Jg. 8, Deutsch (Kurzgeschichten)',
+      }),
+    );
+
+    await waitFor(() => {
+      expect(
+        (screen.getByLabelText(/Thema \/ Unterrichtseinheit/i) as HTMLInputElement).value,
+      ).toBe('Kurzgeschichten');
+    });
+  });
+
+  it('protects existing input before an example overwrites the project', async () => {
+    window.localStorage.setItem('pic.intro-seen.v1', '1');
+    render(<App />);
+
+    const topicInput = screen.getByLabelText(/Thema \/ Unterrichtseinheit/i) as HTMLInputElement;
+    fireEvent.change(topicInput, { target: { value: 'Medienkritik' } });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Projekt' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Beispiel laden …' }));
+
+    const dialog = screen.getByRole('dialog');
+    fireEvent.click(
+      within(dialog).getByRole('button', {
+        name: 'Laden: Oberschule, Jg. 8, Deutsch (Kurzgeschichten)',
+      }),
+    );
+
+    const confirmDialog = await screen.findByRole('dialog');
+    expect(confirmDialog).toHaveTextContent(/Aktuelle Planung durch Beispiel ersetzen/i);
+
+    fireEvent.click(within(confirmDialog).getByRole('button', { name: 'Abbrechen' }));
+    expect(topicInput.value).toBe('Medienkritik');
+  });
+});

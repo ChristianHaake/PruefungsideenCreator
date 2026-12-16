@@ -1317,6 +1317,38 @@ textarea {
   color: var(--on-danger);
 }
 
+/* Beispielbibliothek */
+.example-list {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.example-list__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-subtle);
+}
+
+.example-list__text {
+  flex: 1 1 15rem;
+  min-inline-size: 0;
+}
+
+.example-list__text p {
+  margin: 0.25rem 0 0;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
 /* Content and Legal Pages */
 .content-shell {
   max-inline-size: 50rem;

@@ -1,0 +1,23 @@
+# Entwicklung und Prüfstatus
+
+| Bereich | Stand (2026-12-16) |
+| --- | --- |
+| Ziel-Runtime (CI & `.node-version`) | Node.js `22.13.0` (`>=22.13.0 <23`), npm `>=10` |
+| Lokale Prüf-Runtime in dieser Sitzung | Node.js `v26.8.1`, npm `11.19.0` (Abweichung zur Ziel-Runtime `22.x`; CI nutzt Node `22`) |
+| Installation (`npm install`) | In dieser Sitzung nicht erneut ausgeführt; Abhaengigkeiten unveraendert aus dem Bestand vom `2026-12-16` |
+| Creator-Referenz-Sync (`scripts/sync-creator.mjs`) | Erfolgreich (`node scripts/sync-creator.mjs /Users/christianhaake/Gitea/Agent-Memory 599dc4d59dfb52785d986decc53235a838a15af5`, Exit `0`, `Changed files including ledger: 0`) |
+| Statische Prüfungen (`npm run typecheck`, `npm run lint`) | Erfolgreich (Exit `0`, `0` Warnungen). Ein vorbestehender Fehler in `src/components/GlossaryText.tsx` (`react-hooks/immutability`) wurde behoben |
+| Unit- und Komponententests (`npm run test`) | Erfolgreich (Exit `0`, `4` Testdateien, `32/32` Tests bestanden) |
+| Kontrastpruefung (`npm run test:contrast`) | Erfolgreich (Exit `0`, `44` Pruefungen, `0` Abweichungen). Protokoll in `docs/contrast-dark-mode.md` |
+| Produktionsbuild (`npm run build`) | Erfolgreich (Exit `0`, `dist/assets/index-*.js` `647.99 kB`, Chunk-Warnung ueber `500 kB`) |
+| Browser-E2E (`npm run test:e2e:chromium`) | Erfolgreich (Exit `0`, `5` Tests bestanden). Chromium wurde lokal ueber `npx playwright install chromium` installiert |
+| Live-Smoke (`npm run smoke:production`) | Nicht ausgefuehrt: Stage und Produktion (`https://pic.haak3.de`) sind noch nicht veroeffentlicht |
+
+## Vorgehen bei Pruefungen
+
+1. Pruefe die aktive Node- und npm-Version (`node -v`, `npm -v`) und dokumentiere Abweichungen zur Ziel-Runtime `22.x`.
+2. Fuehre nach Codeaenderungen `npm run lint`, `npm run typecheck`, `npm run test` und `npm run build` aus.
+3. Installiere fuer lokale Browser-Vertragstests einmalig `npx playwright install chromium` und fuehre `npm run test:e2e:chromium` aus.
+4. Pruefe die Kontrastverhaeltnisse mit `npm run test:contrast`. Das Skript liest `src/styles/tokens.css` und veraendert nichts.
+5. Stoppe laufende `vite preview`-Prozesse vor einem erneuten `npm run build`.
+6. Dokumentiere nicht ausgefuehrte Pruefungen ausdruecklich.

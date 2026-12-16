@@ -36,6 +36,7 @@ import { copyFor } from './creator/creator-copy';
 import { APP_CONFIG } from './config/appConfig';
 import { CONTENT_PAGES, resolveRoute } from './content/pages';
 import { SUBJECTS } from './data/curriculaNds';
+import { EXAMPLE_PROJECTS, type ExampleProject } from './data/exampleProjects';
 import type { ExamFormat } from './data/formatsCatalog';
 import type { GlossaryEntry } from './data/remixAndGlossary';
 import {
@@ -72,6 +73,8 @@ type PendingDialog =
   | { kind: 'reset' }
   | { kind: 'overwrite-import'; nextProject: ExamIdeaProject; filename: string }
   | { kind: 'glossary'; entry: GlossaryEntry }
+  | { kind: 'examples' }
+  | { kind: 'overwrite-example'; example: ExampleProject }
   | null;
 
 function downloadTextFile(filename: string, content: string) {
@@ -268,33 +271,42 @@ export function App() {
     }
   }, []);
 
+  const applyExampleProject = useCallback(
+    (example: ExampleProject) => {
+      replaceProject(example.project);
+      setPendingDialog(null);
+      setStatusUrgent(false);
+      setStatusMessage(`Beispiel geladen: ${example.label}.`);
+      requestAnimationFrame(() => {
+        const heading = document.getElementById('deck-heading');
+        heading?.focus({ preventScroll: true });
+      });
+    },
+    [replaceProject],
+  );
+
   const handleStartExample = useCallback(() => {
-    updateFilters({
-      schoolForm: 'obs',
-      subject: 'de',
-      grade: 8,
-      topic: 'Kurzgeschichten',
-      selectedCompetencies: [
-        'Sprechen und Zuhören',
-        'Lesen – mit Texten und Medien umgehen',
-      ],
-      selectedK4: ['k', 'r'],
-      aiRole: 'K03',
-      timeFrame: '2',
-      socialForm: 'x',
-      techLevel: '1',
-      categoryFilter: 'all',
-      showAllFormats: false,
-      studentAddress: 'du',
-    });
+    applyExampleProject(EXAMPLE_PROJECTS[0]);
     dismissIntro(false);
-    setStatusUrgent(false);
-    setStatusMessage('Beispiel geladen: Oberschule, Jg. 8, Deutsch (Kurzgeschichten).');
-    requestAnimationFrame(() => {
-      const heading = document.getElementById('deck-heading');
-      heading?.focus({ preventScroll: true });
-    });
-  }, [updateFilters, dismissIntro]);
+  }, [applyExampleProject, dismissIntro]);
+
+  const handleOpenExamples = useCallback(() => {
+    if (document.activeElement instanceof HTMLElement) {
+      dialogReturnRef.current = document.activeElement;
+    }
+    setPendingDialog({ kind: 'examples' });
+  }, []);
+
+  const handleLoadExample = useCallback(
+    (example: ExampleProject) => {
+      if (isProjectNonEmpty(project)) {
+        setPendingDialog({ kind: 'overwrite-example', example });
+        return;
+      }
+      applyExampleProject(example);
+    },
+    [applyExampleProject, project],
+  );
 
   const handleSaveProjectFile = useCallback(() => {
     setIsSaving(true);
@@ -769,6 +781,10 @@ export function App() {
                   <Upload size={17} aria-hidden="true" />
                   <span>Projekt laden …</span>
                 </button>
+                <button type="button" onClick={handleOpenExamples}>
+                  <BookOpen size={17} aria-hidden="true" />
+                  <span>Beispiel laden …</span>
+                </button>
                 <button
                   type="button"
                   aria-busy={isSaving || undefined}
@@ -847,6 +863,10 @@ export function App() {
             ? pendingDialog.entry.term
             : pendingDialog?.kind === 'overwrite-import'
               ? 'Aktuelle Planung durch Datei ersetzen?'
+              : pendingDialog?.kind === 'examples'
+                ? 'Beispielprojekt laden'
+                : pendingDialog?.kind === 'overwrite-example'
+                  ? 'Aktuelle Planung durch Beispiel ersetzen?'
                   : 'Planung wirklich zurücksetzen?'
         }
         cancelLabel={
@@ -879,6 +899,14 @@ export function App() {
             >
               Planung ersetzen
             </button>
+          ) : pendingDialog?.kind === 'overwrite-example' ? (
+            <button
+              type="button"
+              className="dialog-danger"
+              onClick={() => applyExampleProject(pendingDialog.example)}
+            >
+              Planung ersetzen
+            </button>
           ) : pendingDialog?.kind === 'reset' ? (
             <button
               type="button"
@@ -899,6 +927,30 @@ export function App() {
       >
         {pendingDialog?.kind === 'glossary' ? (
           <p>{pendingDialog.entry.definition}</p>
+        ) : pendingDialog?.kind === 'examples' ? (
+          <ul className="example-list">
+            {EXAMPLE_PROJECTS.map((example) => (
+              <li key={example.id} className="example-list__item">
+                <div className="example-list__text">
+                  <strong>{example.label}</strong>
+                  <p>{example.description}</p>
+                </div>
+                <button
+                  type="button"
+                  className="secondary-btn"
+                  aria-label={`Laden: ${example.label}`}
+                  onClick={() => handleLoadExample(example)}
+                >
+                  Laden
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : pendingDialog?.kind === 'overwrite-example' ? (
+          <p>
+            Beim Laden von <strong>{pendingDialog.example.label}</strong> werden
+            deine aktuellen Filter, Remix-Eingaben und Merklisteneinträge ersetzt.
+          </p>
         ) : pendingDialog?.kind === 'overwrite-import' ? (
           <p>
             Beim Laden von <strong>{pendingDialog.filename}</strong> werden
