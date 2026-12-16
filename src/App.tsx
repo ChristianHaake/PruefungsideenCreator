@@ -11,7 +11,10 @@ import {
   BookOpen,
   Coffee,
   Download,
+  File,
+  FileDown,
   FileJson,
+  FileText,
   Folder,
   HelpCircle,
   Printer,
@@ -43,6 +46,10 @@ import {
   buildFbgFilename,
   buildFeedbackbogenConfigV5,
 } from './domain/fbgExport';
+import {
+  buildExportDocument,
+  formatExportDate,
+} from './domain/exportDocument';
 import {
   buildContextLabel,
   buildFormatSummaryText,
@@ -95,6 +102,27 @@ function downloadTextFile(filename: string, content: string) {
   }
 }
 
+function downloadBinaryFile(
+  filename: string,
+  bytes: Uint8Array,
+  mimeType: string,
+) {
+  const blob = new Blob([new Uint8Array(bytes)], { type: mimeType });
+  const objectUrl = URL.createObjectURL(blob);
+  try {
+    const anchor = document.createElement('a');
+    anchor.href = objectUrl;
+    anchor.download = filename;
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
+}
+
+type PrintMode = 'merkliste' | 'gesamt';
+
 function readInitialIntroOpen(): boolean {
   try {
     return window.localStorage.getItem(INTRO_STORAGE_KEY) !== '1';
@@ -115,6 +143,7 @@ export function App() {
     updateRemix,
     toggleFormatBookmark,
     addBookmark,
+    updateBookmark,
     removeBookmark,
     replaceProject,
     resetProject,
@@ -137,6 +166,8 @@ export function App() {
   const [isSaving, setIsSaving] = useState(false);
   const [pendingDialog, setPendingDialog] = useState<PendingDialog>(null);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [printMode, setPrintMode] = useState<PrintMode>('gesamt');
+  const [printTick, setPrintTick] = useState(0);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const workspaceHeadingRef = useRef<HTMLHeadingElement>(null);
@@ -156,6 +187,16 @@ export function App() {
   const activeFilterCount = useMemo(
     () => countActiveFilters(project.filters),
     [project.filters],
+  );
+
+  const currentContext = useMemo(
+    () => buildContextLabel(project.filters),
+    [project.filters],
+  );
+
+  const exportDoc = useMemo(
+    () => buildExportDocument(project),
+    [project],
   );
 
   useEffect(() => {
@@ -410,11 +451,19 @@ export function App() {
     setPendingDialog({ kind: 'reset' });
   }, [project, resetProject]);
 
-  const handlePrint = useCallback(() => {
+  // window.print() erst nach dem naechsten Render aufrufen, damit
+  // data-print-mode und die Druck-Kopfzeile im Druckbild stehen.
+  useEffect(() => {
+    if (printTick === 0) return;
     const scrollX = window.scrollX;
     const scrollY = window.scrollY;
     window.print();
     window.scrollTo(scrollX, scrollY);
+  }, [printTick]);
+
+  const handlePrint = useCallback((mode: PrintMode) => {
+    setPrintMode(mode);
+    setPrintTick((tick) => tick + 1);
   }, []);
 
   const handleCopyText = useCallback(async (text: string, message: string) => {
@@ -482,6 +531,70 @@ export function App() {
       setStatusMessage(`„${title}“ auf die Merkliste gespeichert.`);
     },
     [addBookmark, project.filters],
+  );
+
+  const handleExportMarkdown = useCallback(async () => {
+    try {
+      const { renderMarkdown, buildMarkdownFilename } = await import(
+        './domain/markdownExport',
+      );
+      const doc = exportDoc;
+      const filename = buildMarkdownFilename(
+        project.filters.topic,
+        SUBJECTS[project.filters.subject].name,
+      );
+      downloadTextFile(filename, renderMarkdown(doc));
+      setStatusUrgent(false);
+      setStatusMessage(`Markdown-Datei „${filename}“ wurde lokal heruntergeladen.`);
+    } catch {
+      setStatusUrgent(true);
+      setStatusMessage('Markdown-Export fehlgeschlagen. Bitte erneut versuchen.');
+    }
+  }, [exportDoc, project.filters]);
+
+  const handleExportOffice = useCallback(
+    async (format: 'docx' | 'odt') => {
+      try {
+        const doc = exportDoc;
+        const subjectName = SUBJECTS[project.filters.subject].name;
+        if (format === 'docx') {
+          const { renderDocx, buildDocxFilename, DOCX_CONTENT_TYPE } =
+            await import('./domain/docxExport');
+          const filename = buildDocxFilename(project.filters.topic, subjectName);
+          downloadBinaryFile(filename, await renderDocx(doc), DOCX_CONTENT_TYPE);
+          setStatusUrgent(false);
+          setStatusMessage(`Word-Dokument „${filename}“ wurde lokal heruntergeladen.`);
+        } else {
+          const { renderOdt, buildOdtFilename, ODT_CONTENT_TYPE } =
+            await import('./domain/odtExport');
+          const filename = buildOdtFilename(project.filters.topic, subjectName);
+          downloadBinaryFile(filename, await renderOdt(doc), ODT_CONTENT_TYPE);
+          setStatusUrgent(false);
+          setStatusMessage(`LibreOffice-Dokument „${filename}“ wurde lokal heruntergeladen.`);
+        }
+      } catch {
+        setStatusUrgent(true);
+        setStatusMessage('Export fehlgeschlagen. Bitte erneut versuchen.');
+      }
+    },
+    [exportDoc, project.filters],
+  );
+
+  const handleUpdateBookmarkContext = useCallback(
+    (id: string) => {
+      const entry = project.bookmarks.find((b) => b.id === id);
+      updateBookmark(id, {
+        context: currentContext,
+        updatedAt: new Date().toISOString(),
+      });
+      setStatusUrgent(false);
+      setStatusMessage(
+        entry
+          ? `Kontext von „${entry.title}“ aktualisiert.`
+          : 'Merklisten-Kontext aktualisiert.',
+      );
+    },
+    [currentContext, project.bookmarks, updateBookmark],
   );
 
   const handleDownloadFbgConfig = useCallback(
@@ -713,7 +826,17 @@ export function App() {
             </a>
           </div>
         ) : (
-          <div className="workshop-layout">
+          <div className="workshop-layout" data-print-mode={printMode}>
+            <div
+              className="print-header"
+              aria-hidden="true"
+            >
+              <p className="print-header__title">{exportDoc.meta.titel}</p>
+              <p className="print-header__meta">
+                {exportDoc.rahmenLabel} · Stand{' '}
+                {formatExportDate(exportDoc.meta.datum)}
+              </p>
+            </div>
             <div className="filter-bar">
               <button
                 type="button"
@@ -769,19 +892,23 @@ export function App() {
                 onCopyText={handleCopyText}
                 onSelectGlossaryTerm={handleSelectGlossaryTerm}
               />
-              <FormatDeck
-                filters={project.filters}
-                scoredFormats={scoredFormats}
-                bookmarks={project.bookmarks}
-                onUpdateFilters={updateFilters}
-                onToggleBookmark={handleToggleFormatBookmark}
-                onDownloadFbgConfig={handleDownloadFbgConfig}
-                onCopyText={handleCopyText}
-                onSelectGlossaryTerm={handleSelectGlossaryTerm}
-              />
+              <div className="print-formate">
+                <FormatDeck
+                  filters={project.filters}
+                  scoredFormats={scoredFormats}
+                  bookmarks={project.bookmarks}
+                  onUpdateFilters={updateFilters}
+                  onToggleBookmark={handleToggleFormatBookmark}
+                  onDownloadFbgConfig={handleDownloadFbgConfig}
+                  onCopyText={handleCopyText}
+                  onSelectGlossaryTerm={handleSelectGlossaryTerm}
+                />
+              </div>
               <BookmarkSection
                 bookmarks={project.bookmarks}
+                currentContext={currentContext}
                 onRemoveBookmark={removeBookmark}
+                onUpdateBookmark={handleUpdateBookmarkContext}
                 onCopyText={handleCopyText}
               />
             </div>
@@ -872,9 +999,37 @@ export function App() {
                 primary
                 direction="up"
               >
-                <button type="button" onClick={handlePrint}>
+                <button
+                  type="button"
+                  onClick={() => handlePrint('merkliste')}
+                >
                   <Printer size={17} aria-hidden="true" />
-                  <span>Druckansicht / Als PDF drucken</span>
+                  <span>Als PDF drucken (Merkliste)</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handlePrint('gesamt')}
+                >
+                  <Printer size={17} aria-hidden="true" />
+                  <span>Als PDF drucken (Gesamtansicht)</span>
+                </button>
+                <button type="button" onClick={handleExportMarkdown}>
+                  <FileText size={17} aria-hidden="true" />
+                  <span>Als Markdown exportieren (.md)</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleExportOffice('docx')}
+                >
+                  <FileDown size={17} aria-hidden="true" />
+                  <span>Als Word-Dokument (.docx)</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleExportOffice('odt')}
+                >
+                  <File size={17} aria-hidden="true" />
+                  <span>Als LibreOffice-Dokument (.odt)</span>
                 </button>
                 <button type="button" onClick={handleSaveProjectFile}>
                   <FileJson size={17} aria-hidden="true" />

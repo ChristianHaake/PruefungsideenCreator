@@ -1570,6 +1570,19 @@ textarea {
   overflow-wrap: anywhere;
 }
 
+/* Druck-Kopfzeile: nur im Druck sichtbar (#12) */
+.print-header {
+  display: none;
+}
+
+/* Hinweis bei veraendertem Planungskontext (#13) */
+.bookmark-item__stale-hint {
+  margin: 0.25rem 0 0;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
 /* Footer */
 .app-footer {
   margin-block-start: auto;
@@ -1659,6 +1672,11 @@ textarea {
 }
 
 @media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+
   body,
   html {
     background: #ffffff;
@@ -1667,14 +1685,43 @@ textarea {
   .skip-link,
   .status-slot,
   .intro-banner,
+  .app-header,
+  .app-footer,
+  .project-action-bar,
+  .filter-bar,
+  .planner-sidebar-wrapper,
   .planner-sidebar,
   .remix-box,
   .category-bar,
   .deck-more-wrap,
   .card-actions,
   .bookmark-item__actions,
+  .bookmark-item__stale-hint,
   .glossary-search,
   .header-howto-btn {
+    display: none !important;
+  }
+
+  .print-header {
+    display: block !important;
+    border-block-end: 2px solid currentColor;
+    padding-block-end: 0.5rem;
+    margin-block-end: 1rem;
+  }
+
+  .print-header__title {
+    margin: 0 0 0.25rem;
+    font-size: 1.25rem;
+    font-weight: 700;
+  }
+
+  .print-header__meta {
+    margin: 0;
+    font-size: 0.9rem;
+  }
+
+  /* Merkliste-Modus: nur Merkliste und PDCA/Glossar drucken */
+  [data-print-mode='merkliste'] .print-formate {
     display: none !important;
   }
 

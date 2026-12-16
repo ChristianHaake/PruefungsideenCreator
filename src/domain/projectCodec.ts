@@ -53,6 +53,8 @@ export interface BookmarkEntry {
   context: string;
   text: string;
   savedAt: string;
+  /** Optionaler Zeitstempel der letzten Kontext-Aktualisierung (ISO). */
+  updatedAt?: string;
 }
 
 export interface ExamIdeaProject {
@@ -440,6 +442,11 @@ export function validateProjectData(data: unknown): ValidationResult {
         typeof item.savedAt === 'string' && item.savedAt.length <= 64
           ? item.savedAt
           : new Date().toISOString(),
+      // Fehlendes updatedAt bleibt gueltig; ungueltige Werte werden verworfen.
+      updatedAt:
+        typeof item.updatedAt === 'string' && item.updatedAt.length <= 64
+          ? item.updatedAt
+          : undefined,
     });
   }
 

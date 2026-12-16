@@ -77,6 +77,71 @@ describe('projectCodec', () => {
     expect(parsed.project.bookmarks[0]?.formatId).toBe('pod');
   });
 
+  it('keeps bookmarks valid without updatedAt and preserves a valid value', () => {
+    const project = createEmptyProject();
+    project.bookmarks = [
+      {
+        id: 'bm-alt',
+        kind: 'format',
+        formatId: 'pod',
+        title: 'Podcast-Produktion',
+        context: 'Alter Kontext',
+        text: 'Text',
+        savedAt: '2026-04-01T10:00:00.000Z',
+      },
+    ];
+
+    const parsed = parseProjectJson(serializeProject(project));
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+    expect(parsed.project.bookmarks[0]?.updatedAt).toBeUndefined();
+
+    project.bookmarks[0]!.updatedAt = '2026-12-17T10:00:00.000Z';
+    const parsedWithDate = parseProjectJson(serializeProject(project));
+    expect(parsedWithDate.ok).toBe(true);
+    if (!parsedWithDate.ok) return;
+    expect(parsedWithDate.project.bookmarks[0]?.updatedAt).toBe(
+      '2026-12-17T10:00:00.000Z',
+    );
+  });
+
+  it('discards invalid updatedAt values instead of rejecting the import', () => {
+    const base = {
+      format: PROJECT_FORMAT,
+      schemaVersion: PROJECT_SCHEMA_VERSION,
+      updatedAt: '2026-12-17T10:00:00.000Z',
+      filters: createEmptyProject().filters,
+      remix: createEmptyProject().remix,
+      bookmarks: [
+        {
+          id: 'bm-1',
+          kind: 'format',
+          formatId: 'pod',
+          title: 'Titel',
+          context: 'Kontext',
+          text: 'Text',
+          savedAt: '2026-04-01T10:00:00.000Z',
+        },
+      ],
+    };
+
+    const tooLong = JSON.parse(JSON.stringify(base));
+    tooLong.bookmarks[0].updatedAt = 'x'.repeat(65);
+    const parsedLong = validateProjectData(tooLong);
+    expect(parsedLong.ok).toBe(true);
+    if (parsedLong.ok) {
+      expect(parsedLong.project.bookmarks[0]?.updatedAt).toBeUndefined();
+    }
+
+    const wrongType = JSON.parse(JSON.stringify(base));
+    wrongType.bookmarks[0].updatedAt = 42;
+    const parsedType = validateProjectData(wrongType);
+    expect(parsedType.ok).toBe(true);
+    if (parsedType.ok) {
+      expect(parsedType.project.bookmarks[0]?.updatedAt).toBeUndefined();
+    }
+  });
+
   it('rejects malformed JSON and oversized imports', () => {
     const malformed = parseProjectJson('{not-valid-json');
     expect(malformed.ok).toBe(false);

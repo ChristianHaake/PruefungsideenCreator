@@ -1,17 +1,21 @@
 import { useRef, useState } from 'react';
-import { ClipboardCopy, Search, Trash2 } from 'lucide-react';
+import { ClipboardCopy, RefreshCw, Search, Trash2 } from 'lucide-react';
 import { GLOSSARY, PDCA_STEPS } from '../data/remixAndGlossary';
 import type { BookmarkEntry } from '../domain/projectCodec';
 
 interface BookmarkSectionProps {
   bookmarks: readonly BookmarkEntry[];
+  currentContext: string;
   onRemoveBookmark: (id: string) => void;
+  onUpdateBookmark: (id: string) => void;
   onCopyText: (text: string, message: string) => void;
 }
 
 export function BookmarkSection({
   bookmarks,
+  currentContext,
   onRemoveBookmark,
+  onUpdateBookmark,
   onCopyText,
 }: BookmarkSectionProps) {
   const [glossaryQuery, setGlossaryQuery] = useState('');
@@ -39,6 +43,16 @@ export function BookmarkSection({
       if (!buttons || buttons.length === 0) return;
       const target = buttons[Math.min(index, buttons.length - 1)];
       target?.focus();
+    });
+  };
+
+  // Nach der Aktualisierung verschwindet der Button; der Fokus
+  // kehrt zur verbleibenden Kopieren-Schaltflaeche des Eintrags zurueck.
+  const handleUpdate = (id: string, index: number) => {
+    onUpdateBookmark(id);
+    requestAnimationFrame(() => {
+      const item = listRef.current?.children[index] as HTMLElement | undefined;
+      item?.querySelector<HTMLButtonElement>('button')?.focus();
     });
   };
 
@@ -76,7 +90,10 @@ export function BookmarkSection({
               Aufgaben-Remix legst du Entwürfe für die Fachkonferenz hier ab.
             </li>
           ) : (
-            bookmarks.map((item, idx) => (
+            bookmarks.map((item, idx) => {
+              const contextStale =
+                currentContext.length > 0 && item.context !== currentContext;
+              return (
               <li key={item.id} className="bookmark-item">
                 <div className="bookmark-item__head">
                   <div>
@@ -84,8 +101,24 @@ export function BookmarkSection({
                     {item.context && (
                       <small className="bookmark-item__ctx">{item.context}</small>
                     )}
+                    {contextStale && (
+                      <p className="bookmark-item__stale-hint">
+                        Planungskontext geändert: {currentContext}
+                      </p>
+                    )}
                   </div>
                   <div className="bookmark-item__actions">
+                    {contextStale && (
+                      <button
+                        type="button"
+                        className="secondary-btn"
+                        aria-label={`„${item.title}“ an den aktuellen Kontext anpassen`}
+                        onClick={() => handleUpdate(item.id, idx)}
+                      >
+                        <RefreshCw size={16} aria-hidden="true" />
+                        <span>Aktualisieren</span>
+                      </button>
+                    )}
                     <button
                       type="button"
                       className="secondary-btn"
@@ -117,7 +150,8 @@ export function BookmarkSection({
                   <pre className="bookmark-item__pre">{item.text}</pre>
                 </details>
               </li>
-            ))
+              );
+            })
           )}
         </ul>
       </section>
