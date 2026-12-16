@@ -45,7 +45,10 @@ describe('docxExport', () => {
   });
 
   it('contains headings, task impulse and meta in document.xml', async () => {
-    const doc = buildExportDocument(sampleProject());
+    // Festes Datum: Der Lauf darf nicht von Tageszeit oder Zeitzone abhaengen.
+    const doc = buildExportDocument(sampleProject(), {
+      datum: '2026-12-17T10:00:00.000Z',
+    });
     const bytes = await renderDocx(doc);
     const xml = new TextDecoder().decode(unzipSync(bytes)['word/document.xml']);
 
@@ -60,7 +63,9 @@ describe('docxExport', () => {
   it('escapes XML special characters', async () => {
     const project = sampleProject();
     project.filters.topic = 'Drogen & Co: "Kritisch"';
-    const doc = buildExportDocument(project);
+    const doc = buildExportDocument(project, {
+      datum: '2026-12-17T10:00:00.000Z',
+    });
     const bytes = await renderDocx(doc);
     const xml = new TextDecoder().decode(unzipSync(bytes)['word/document.xml']);
 

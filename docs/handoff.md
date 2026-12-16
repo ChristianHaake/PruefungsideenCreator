@@ -13,10 +13,11 @@ Merge und Deploy brauchen weiterhin die ausdrückliche Freigabe des Betreibers.
 | W1 | Export-Suite `#10`–`#13`: Markdown, DOCX/ODT (`fflate`), Druckmodi, Merklisten-Update mit `updatedAt`; 6 Export-Menüeinträge | Erledigt |
 | W2 | `#15`: Konstanten auf Issue-Fassung, 5×4-Matrix mit Live-Ampel; `#16`: Prüfliste als Issue-Kommentar (Betreiber-Gate offen) | Erledigt, Gate offen |
 | W3 | `#18` Schulform `allgemein`, `#19` i18n Stufe 1, `#20` `content/en/` + Locale-Fallback (`fr`/`es`/`nl` offen) | Erledigt, Teilumfang |
-| W4 | `#22` Chunks < `500 kB`, `#23` `workshop.spec.ts`, `#24` Produktionsroute in `wrangler.jsonc` (Stage-Worker und Rechtstexte bleiben Betreiber-Gates) | Erledigt, Gates offen |
+| W4 | `#22` Chunks < `500 kB`, `#23` `workshop.spec.ts`, `#24` Stage-Worker und Rechtstexte bleiben Betreiber-Gates | Erledigt, Gates offen |
 
 Prüfnachweise: `docs/development.md` (Abschnitt Stand 2026-12-17).
-Abweichung zum Plan: Das Export-Menü zeigt sechs Einträge, der Plan text nannte sieben; der FBG-Export bleibt pro Karteikarte.
+Abweichung zum Plan: Das Export-Menü zeigt sechs Einträge, der Plantext nannte sieben; der FBG-Export bleibt pro Karteikarte.
+Abweichung zu `#24`: Die Produktionsroute wird weiter per CLI (`wrangler deploy --domains pic.haak3.de`) gesetzt. Die ergänzten `routes` in `wrangler.jsonc` brachen die Cloudflare-Branch-Builds: Der Preview-Build lehnt die Custom-Domain-Route ab (erster PR-Lauf, Workers-Builds-Check fehlgeschlagen). Die Route wurde deshalb wieder aus der Konfiguration entfernt.
 
 ## 1. Projektkontext und Arbeitsbereich
 
