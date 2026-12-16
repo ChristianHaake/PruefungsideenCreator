@@ -34,7 +34,7 @@ a {
 }
 
 a:hover {
-  color: var(--primary-hover);
+  color: var(--accent-text);
 }
 
 button,
@@ -67,7 +67,7 @@ textarea {
   padding: 0.625rem 1rem;
   border-radius: var(--radius-sm);
   background: var(--primary);
-  color: #ffffff;
+  color: var(--on-primary);
   font-weight: 600;
   text-decoration: none;
 }
@@ -147,7 +147,7 @@ textarea {
 
 .header-howto-btn:hover {
   background: var(--primary-soft);
-  color: var(--primary-hover);
+  color: var(--accent-text);
 }
 
 .app-local-badge {
@@ -199,7 +199,7 @@ textarea {
 .app-header [data-creator-menu-panel] a:hover,
 .app-header [data-creator-menu-panel] a[aria-current='page'] {
   background: var(--primary-soft);
-  color: var(--primary-hover);
+  color: var(--accent-text);
 }
 
 .menu-divider {
@@ -354,7 +354,7 @@ textarea {
   block-size: 1.5rem;
   border-radius: 999px;
   background: var(--primary);
-  color: #ffffff;
+  color: var(--on-primary);
   font-size: 0.82rem;
   font-weight: 700;
 }
@@ -442,7 +442,7 @@ textarea {
 .filter-chip[aria-checked='true'] {
   background: var(--primary);
   border-color: var(--primary);
-  color: #ffffff;
+  color: var(--on-primary);
   font-weight: 600;
 }
 
@@ -490,7 +490,7 @@ textarea {
 
 .seg-group button[aria-checked='true'] {
   background: var(--primary-soft);
-  color: var(--primary-hover);
+  color: var(--accent-text);
   font-weight: 700;
 }
 
@@ -575,7 +575,7 @@ textarea {
   padding: 0.2rem 0.6rem;
   border-radius: 6px;
   background: var(--primary);
-  color: #ffffff;
+  color: var(--on-primary);
   font-size: 0.84rem;
   font-weight: 700;
 }
@@ -618,13 +618,13 @@ textarea {
 .primary-btn {
   border: 1px solid var(--primary);
   background: var(--primary);
-  color: #ffffff;
+  color: var(--on-primary);
 }
 
 .primary-btn:hover:not(:disabled) {
   background: var(--primary-hover);
-  border-color: var(--primary-hover);
-  color: #ffffff;
+  border-color: var(--accent-text);
+  color: var(--on-primary);
 }
 
 .secondary-btn {
@@ -636,7 +636,7 @@ textarea {
 .secondary-btn:hover:not(:disabled) {
   background: var(--primary-soft);
   border-color: var(--primary);
-  color: var(--primary-hover);
+  color: var(--accent-text);
 }
 
 .secondary-btn--danger {
@@ -1202,14 +1202,14 @@ textarea {
   border: 1px solid var(--primary);
   border-radius: var(--radius-sm);
   background: var(--primary);
-  color: #ffffff;
+  color: var(--on-primary);
   font-weight: 600;
   cursor: pointer;
 }
 
 .project-action-bar [data-creator-action-trigger='primary']:hover {
   background: var(--primary-hover);
-  border-color: var(--primary-hover);
+  border-color: var(--accent-text);
 }
 
 .project-action-bar [data-creator-action-panel] {
@@ -1251,7 +1251,7 @@ textarea {
 }
 
 .app-dialog::backdrop {
-  background: rgb(36 33 30 / 45%);
+  background: var(--backdrop);
 }
 
 .app-dialog h2 {
@@ -1275,7 +1275,7 @@ textarea {
 .app-dialog button.dialog-danger {
   border-color: var(--danger);
   background: var(--danger);
-  color: #ffffff;
+  color: var(--on-danger);
 }
 
 /* Content and Legal Pages */
@@ -1307,7 +1307,7 @@ textarea {
 
 .back-link:hover {
   background: var(--primary-soft);
-  color: var(--primary-hover);
+  color: var(--accent-text);
 }
 
 .markdown-page h1 {
@@ -1365,14 +1365,14 @@ textarea {
   padding: 0.65rem 1.25rem;
   border-radius: var(--radius-sm);
   background: var(--primary);
-  color: #ffffff;
+  color: var(--on-primary);
   font-weight: 700;
   text-decoration: none;
 }
 
 .coffee-cta:hover {
   background: var(--primary-hover);
-  color: #ffffff;
+  color: var(--on-primary);
 }
 
 .support-external-note {
@@ -1406,7 +1406,7 @@ textarea {
 .pill-link:hover {
   background: var(--primary-soft);
   border-color: var(--primary);
-  color: var(--primary-hover);
+  color: var(--accent-text);
 }
 
 /* Footer */
@@ -1445,7 +1445,7 @@ textarea {
   padding: 0.4rem 0.85rem;
   border-radius: var(--radius-sm);
   background: var(--primary);
-  color: #ffffff !important;
+  color: var(--on-primary) !important;
   font-weight: 600;
   text-decoration: none;
 }
@@ -1485,7 +1485,7 @@ textarea {
   padding: 0.25rem 0.5rem;
   border-radius: 6px;
   background: var(--text);
-  color: #ffffff;
+  color: var(--on-inverse);
   font-size: 0.75rem;
   white-space: nowrap;
   opacity: 0;
