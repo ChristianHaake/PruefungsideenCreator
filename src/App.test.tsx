@@ -140,3 +140,19 @@ describe('PruefungsideenCreator App', () => {
 
     consoleError.mockRestore();
   });
+
+  it('opens and closes the mobile filter drawer with Escape and restores focus', () => {
+    window.localStorage.setItem('pic.intro-seen.v1', '1');
+    render(<App />);
+
+    const trigger = screen.getByRole('button', { name: 'Filter anpassen' });
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    expect(trigger).toHaveAttribute('aria-controls', 'pic-filter-panel');
+
+    fireEvent.click(trigger);
+    expect(trigger).toHaveAttribute('aria-expanded', 'true');
+
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    expect(document.activeElement).toBe(trigger);
+  });

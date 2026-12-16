@@ -17,6 +17,7 @@ import {
   Printer,
   Redo2,
   ShieldCheck,
+  SlidersHorizontal,
   Sparkles,
   Trash2,
   Undo2,
@@ -44,6 +45,7 @@ import {
 import {
   buildContextLabel,
   buildFormatSummaryText,
+  countActiveFilters,
   scoreFormats,
   type LocalRemixOutput,
   type ScoredFormat,
@@ -128,11 +130,13 @@ export function App() {
   const [statusUrgent, setStatusUrgent] = useState(recoveredFromCorruptStorage);
   const [isSaving, setIsSaving] = useState(false);
   const [pendingDialog, setPendingDialog] = useState<PendingDialog>(null);
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const workspaceHeadingRef = useRef<HTMLHeadingElement>(null);
   const contentHeadingRef = useRef<HTMLHeadingElement>(null);
   const dialogReturnRef = useRef<HTMLElement | null>(null);
+  const filterTriggerRef = useRef<HTMLButtonElement>(null);
 
   const activeContentPage = resolveRoute(pathname);
   const isUnknownRoute =
@@ -140,6 +144,11 @@ export function App() {
 
   const scoredFormats = useMemo(
     () => scoreFormats(project.filters),
+    [project.filters],
+  );
+
+  const activeFilterCount = useMemo(
+    () => countActiveFilters(project.filters),
     [project.filters],
   );
 
@@ -165,6 +174,19 @@ export function App() {
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
+
+  // Escape schliesst den mobilen Filter-Drawer und setzt den Fokus zurueck.
+  useEffect(() => {
+    if (!filtersOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      event.preventDefault();
+      setFiltersOpen(false);
+      filterTriggerRef.current?.focus();
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [filtersOpen]);
 
   const navigate = useCallback((nextPath: string) => {
     if (window.location.pathname !== nextPath) {
@@ -650,11 +672,36 @@ export function App() {
           </div>
         ) : (
           <div className="workshop-layout">
-            <PlannerSidebar
-              filters={project.filters}
-              onUpdateFilters={updateFilters}
-              onSelectGlossaryTerm={handleSelectGlossaryTerm}
-            />
+            <div className="filter-bar">
+              <button
+                type="button"
+                ref={filterTriggerRef}
+                className="secondary-btn filter-bar__trigger"
+                aria-expanded={filtersOpen}
+                aria-controls="pic-filter-panel"
+                onClick={() => setFiltersOpen((open) => !open)}
+              >
+                <SlidersHorizontal size={18} aria-hidden="true" />
+                <span>Filter anpassen</span>
+              </button>
+              <p className="filter-bar__counters">
+                <span>
+                  {activeFilterCount} aktive Filter
+                </span>
+                <span>{scoredFormats.length} passende Formate</span>
+              </p>
+            </div>
+            <div
+              id="pic-filter-panel"
+              className="planner-sidebar-wrapper"
+              data-open={filtersOpen ? 'true' : 'false'}
+            >
+              <PlannerSidebar
+                filters={project.filters}
+                onUpdateFilters={updateFilters}
+                onSelectGlossaryTerm={handleSelectGlossaryTerm}
+              />
+            </div>
             <div className="workshop-main">
               {!introOpen && (
                 <h1

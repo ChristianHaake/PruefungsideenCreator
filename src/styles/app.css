@@ -292,7 +292,7 @@ textarea {
   align-items: start;
 }
 
-@media (max-width: 920px) {
+@media (max-width: 960px) {
   .workshop-layout {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -305,18 +305,57 @@ textarea {
 }
 
 /* Sidebar */
+.filter-bar {
+  display: none;
+}
+
+.planner-sidebar-wrapper {
+  min-inline-size: 0;
+}
+
 .planner-sidebar {
   display: block;
 }
 
-@media (min-width: 921px) {
-  .planner-sidebar {
+@media (max-width: 960px) {
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem 1rem;
+    padding: 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+  }
+
+  .planner-sidebar-wrapper[data-open='false'] {
+    display: none;
+  }
+}
+
+@media (min-width: 961px) {
+  .planner-sidebar-wrapper {
     position: sticky;
     inset-block-start: 0.85rem;
     max-block-size: calc(100dvh - 1.7rem);
     overflow-y: auto;
     padding-inline-end: 0.25rem;
   }
+}
+
+.filter-bar__trigger {
+  min-block-size: 44px;
+  min-inline-size: 44px;
+}
+
+.filter-bar__counters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.9rem;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.85rem;
 }
 
 .planner-form {

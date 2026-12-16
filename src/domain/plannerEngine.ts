@@ -79,6 +79,31 @@ export function createDefaultFilters(): PlannerFilters {
   };
 }
 
+/**
+ * Zaehlt die Filter, die vom Ausgangszustand abweichen.
+ * Die Zahl dient als kurzer Status in der mobilen Filterleiste.
+ */
+export function countActiveFilters(filters: PlannerFilters): number {
+  const defaults = createDefaultFilters();
+  const active: boolean[] = [
+    filters.schoolForm !== defaults.schoolForm,
+    filters.subject !== defaults.subject,
+    filters.grade !== defaults.grade,
+    filters.topic.trim().length > 0,
+    filters.selectedCompetencies.length > 0,
+    filters.selectedK4.length > 0,
+    filters.timeFrame !== defaults.timeFrame,
+    filters.socialForm !== defaults.socialForm,
+    filters.techLevel !== defaults.techLevel,
+    filters.aiRole !== defaults.aiRole,
+    filters.categoryFilter !== defaults.categoryFilter,
+    filters.studentAddress !== defaults.studentAddress,
+    filters.agileMethods.length > 0,
+    filters.sliders.some((value, index) => value !== defaults.sliders[index]),
+  ];
+  return active.filter(Boolean).length;
+}
+
 export function createDefaultRemixDraft(): RemixDraftInput {
   return {
     originalTask: '',
