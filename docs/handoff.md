@@ -94,8 +94,8 @@ Epic `#1` ist umgesetzt: `#5`, `#2`, `#3` und `#4` sind implementiert und geprü
 
 ## 7. Offene Punkte nach Epic #1
 
-- Der Dark Mode ist gemessen, aber visuell am echten Gerät noch nicht abgenommen (Screenreader, OLED-Kontrast).
-- Der 200-%-Zoom ist nicht im Browser geprüft. Die E2E-Prüfung deckt `320`, `360`, `390`, `768` und `1440` px ab.
+- Screenreader und 200-%-Zoom sind automatisiert geprüft. Das Protokoll liegt in `docs/accessibility-pruefung.md`. Die Geräteprüfung mit VoiceOver, NVDA, Safari und Smartphone bleibt offen (`B-1` bis `B-7`).
+- Der Dark Mode ist gemessen, aber visuell am echten Gerät noch nicht abgenommen (OLED-Kontrast).
 - Die Beispieldaten sind fachliche Inhalte. Der Betreiber prüft die Curricula-Zuordnung der fünf Beispiele vor der Veröffentlichung.
 - Der Bundle-Baustein liegt bei `647.99 kB`. Code-Splitting bleibt Issue `#22` in M4.
 - Pull Request `#25` ist gemergt. Deploy und weitere Commits benötigen eine ausdrückliche Freigabe.

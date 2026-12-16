@@ -290,22 +290,38 @@ export function App() {
     dismissIntro(false);
   }, [applyExampleProject, dismissIntro]);
 
+  // Der Menuepunkt "Beispiel laden ..." verschwindet beim Oeffnen des Dialogs.
+  // Als Fokusrueckgabe dient daher der stabile Ausloeser des Projektmenues.
+  const findProjectTrigger = useCallback((): HTMLElement | null => {
+    const trigger = Array.from(
+      document.querySelectorAll<HTMLElement>('[data-creator-action-trigger]'),
+    ).find((element) => element.getAttribute('aria-label') === copy.project);
+    return trigger ?? null;
+  }, [copy.project]);
+
   const handleOpenExamples = useCallback(() => {
-    if (document.activeElement instanceof HTMLElement) {
+    const trigger = findProjectTrigger();
+    if (trigger) {
+      dialogReturnRef.current = trigger;
+    } else if (document.activeElement instanceof HTMLElement) {
       dialogReturnRef.current = document.activeElement;
     }
     setPendingDialog({ kind: 'examples' });
-  }, []);
+  }, [findProjectTrigger]);
 
   const handleLoadExample = useCallback(
     (example: ExampleProject) => {
       if (isProjectNonEmpty(project)) {
+        const trigger = findProjectTrigger();
+        if (trigger) {
+          dialogReturnRef.current = trigger;
+        }
         setPendingDialog({ kind: 'overwrite-example', example });
         return;
       }
       applyExampleProject(example);
     },
-    [applyExampleProject, project],
+    [applyExampleProject, findProjectTrigger, project],
   );
 
   const handleSaveProjectFile = useCallback(() => {

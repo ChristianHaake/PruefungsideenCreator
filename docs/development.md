@@ -10,7 +10,9 @@
 | Unit- und Komponententests (`npm run test`) | Erfolgreich (Exit `0`, `4` Testdateien, `32/32` Tests bestanden) |
 | Kontrastpruefung (`npm run test:contrast`) | Erfolgreich (Exit `0`, `44` Pruefungen, `0` Abweichungen). Protokoll in `docs/contrast-dark-mode.md` |
 | Produktionsbuild (`npm run build`) | Erfolgreich (Exit `0`, `dist/assets/index-*.js` `647.99 kB`, Chunk-Warnung ueber `500 kB`) |
-| Browser-E2E (`npm run test:e2e:chromium`) | Erfolgreich (Exit `0`, `5` Tests bestanden). Chromium wurde lokal ueber `npx playwright install chromium` installiert |
+| Browser-E2E (`npm run test:e2e:chromium`) | Erfolgreich (Exit `0`, `16` Tests bestanden). Chromium wurde lokal ueber `npx playwright install chromium` installiert |
+| Barrierefreiheitspruefung | Erfolgreich (Accessibility-Baum und 200-Prozent-Zoom automatisiert geprueft, `11` neue Tests in `tests/e2e/a11y.spec.ts`). Protokoll in `docs/accessibility-pruefung.md`; Geraetepruefung bleibt offen |
+| Befund F-1 (Fokusrueckgabe) | Behoben: Nach dem Schliessen des Dialogs `Beispielprojekt laden` kehrt der Fokus zum Ausloeser des Projektmenues zurueck (`src/App.tsx`) |
 | Live-Smoke (`npm run smoke:production`) | Nicht ausgefuehrt: Die Domains `pic.haak3.de` und `stage.pic.haak3.de` liefern keinen DNS-Eintrag (Abbruch mit `ENOTFOUND`) |
 | Merge und CI (`main`) | Pull Request `#25` gemergt (Merge-Commit `5a9e842`); CI-Lauf `49904253524` auf `main` erfolgreich (Verify-Gate mit `5` Playwright-Tests) |
 
