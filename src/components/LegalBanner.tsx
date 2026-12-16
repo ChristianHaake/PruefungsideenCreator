@@ -1,0 +1,58 @@
+import { Scale } from 'lucide-react';
+import {
+  getLegalGuidance,
+  SCHOOL_FORMS,
+  type SchoolFormId,
+  type SubjectId,
+} from '../data/curriculaNds';
+import type { GlossaryEntry } from '../data/remixAndGlossary';
+import { GlossaryText } from './GlossaryText';
+
+interface LegalBannerProps {
+  schoolForm: SchoolFormId;
+  subject: SubjectId;
+  grade: number;
+  onSelectGlossaryTerm: (entry: GlossaryEntry, trigger: HTMLElement) => void;
+}
+
+export function LegalBanner({
+  schoolForm,
+  subject,
+  grade,
+  onSelectGlossaryTerm,
+}: LegalBannerProps) {
+  const guidance = getLegalGuidance(schoolForm, subject);
+  const sfName = SCHOOL_FORMS[schoolForm].name;
+
+  return (
+    <section className="legal-banner" aria-labelledby="legal-banner-heading">
+      <div className="legal-banner__head">
+        <Scale size={18} aria-hidden="true" />
+        <h2 id="legal-banner-heading">
+          Erlassrahmen: {sfName}, Jahrgang {grade}
+        </h2>
+      </div>
+      <p className="legal-banner__badge-row">
+        <span className="legal-badge">{guidance.badge}</span>
+      </p>
+      <p className="legal-banner__summary">
+        <GlossaryText
+          text={guidance.summary}
+          onSelectTerm={onSelectGlossaryTerm}
+        />
+      </p>
+      <p className="legal-banner__details">
+        <GlossaryText
+          text={guidance.details}
+          onSelectTerm={onSelectGlossaryTerm}
+        />
+      </p>
+      <p className="legal-banner__note">
+        <GlossaryText
+          text={guidance.generalNote}
+          onSelectTerm={onSelectGlossaryTerm}
+        />
+      </p>
+    </section>
+  );
+}

@@ -1,0 +1,136 @@
+import { describe, expect, it } from 'vitest';
+import {
+  SCHOOL_FORMS,
+  SUBJECTS,
+  getCompetenciesForSelection,
+  getLegalGuidance,
+  getSubjectsForSchoolForm,
+  type SchoolFormId,
+  type SubjectId,
+} from '../data/curriculaNds';
+import { EXAM_FORMATS, formatStudentTask } from '../data/formatsCatalog';
+import { buildFeedbackbogenConfigV5, buildFbgFilename } from './fbgExport';
+import {
+  buildLocalRemix,
+  createDefaultFilters,
+  createDefaultRemixDraft,
+  evaluateCouplingCheck,
+  scoreFormats,
+} from './plannerEngine';
+import { buildFormatElaborationPrompt, buildRemixPrompt } from './promptGenerator';
+
+describe('curriculaNds & plannerEngine', () => {
+  it('ensures every subject competency across all school forms has at least one tag', () => {
+    const schoolFormIds = Object.keys(SCHOOL_FORMS) as SchoolFormId[];
+    for (const formId of schoolFormIds) {
+      const form = SCHOOL_FORMS[formId];
+      const [minGrade, maxGrade] = form.gradeRange;
+      for (const grade of [minGrade, maxGrade]) {
+        const subjects = getSubjectsForSchoolForm(formId, grade);
+        expect(subjects.length).toBeGreaterThan(0);
+        for (const subject of subjects) {
+          const { competencies } = getCompetenciesForSelection(formId, subject.id, grade);
+          expect(competencies.length).toBeGreaterThan(0);
+          for (const comp of competencies) {
+            expect(comp.tags.length).toBeGreaterThan(0);
+          }
+        }
+      }
+    }
+  });
+
+  it('provides VORIS-accurate legal guidance for Gym/IGS/KGS vs. ObS and Sport', () => {
+    expect(getLegalGuidance('gym', 'de').requiresOralPresentationForReplacement).toBe(true);
+    expect(getLegalGuidance('igs', 'en').requiresOralPresentationForReplacement).toBe(true);
+    expect(getLegalGuidance('kgs', 'gesch').requiresOralPresentationForReplacement).toBe(true);
+    expect(getLegalGuidance('obs', 'de').requiresOralPresentationForReplacement).toBe(false);
+
+    const sportGuidance = getLegalGuidance('gym', 'sp');
+    expect(sportGuidance.badge).toContain('Sport');
+  });
+
+  it('warns on K01 coupling with AI-mandatory formats', () => {
+    const kip = EXAM_FORMATS.find((f) => f.id === 'kip');
+    expect(kip).toBeDefined();
+    if (!kip) return;
+
+    const k01Check = evaluateCouplingCheck(kip, 'K01', 'gym', 'de');
+    expect(k01Check.level).toBe('warn');
+    expect(k01Check.message).toContain('KI');
+
+    const k03Check = evaluateCouplingCheck(kip, 'K03', 'gym', 'de');
+    expect(k03Check.level).toBe('ok');
+  });
+
+  it('scores all 33 formats into bounded percentages', () => {
+    const filters = createDefaultFilters();
+    filters.topic = 'Demokratie in der Schule';
+    filters.selectedCompetencies = ['Argumentieren'];
+
+    const scored = scoreFormats(filters);
+    expect(scored).toHaveLength(33);
+    for (const item of scored) {
+      expect(item.fitPercent).toBeGreaterThanOrEqual(8);
+      expect(item.fitPercent).toBeLessThanOrEqual(100);
+    }
+    expect(scored[0]!.score).toBeGreaterThanOrEqual(scored[scored.length - 1]!.score);
+  });
+
+  it('formats student tasks with du or Sie address', () => {
+    const podcast = EXAM_FORMATS.find((f) => f.id === 'pod');
+    expect(podcast).toBeDefined();
+    if (!podcast) return;
+
+    const duTask = formatStudentTask(podcast, 'Klimawandel', 'du');
+    const sieTask = formatStudentTask(podcast, 'Klimawandel', 'sie');
+    expect(duTask).toContain('Klimawandel');
+    expect(sieTask).toContain('Klimawandel');
+    expect(duTask).not.toBe(sieTask);
+  });
+
+  it('builds a local 5x4 remix and vendor-neutral AI prompts', () => {
+    const filters = createDefaultFilters();
+    filters.studentAddress = 'sie';
+    const remix = createDefaultRemixDraft();
+    remix.originalTask = 'Analysiere das Gedicht.';
+    remix.coreMoveCode = 'D 02';
+    remix.evidenceMoveCode = 'E 01';
+
+    const local = buildLocalRemix(remix, filters);
+    expect(local.remixedStudentTask).toContain('Analysiere das Gedicht');
+    expect(local.coreMove.code).toBe('D 02');
+    expect(local.evidenceMove.code).toBe('E 01');
+    expect(local.couplingPassed).toBe(true);
+
+    const prompt = buildRemixPrompt(remix, filters);
+    expect(prompt).toContain('Analysiere das Gedicht');
+    expect(prompt).toContain('Sie');
+
+    const format = EXAM_FORMATS[0]!;
+    const elabPrompt = buildFormatElaborationPrompt(format, filters);
+    expect(elabPrompt).toContain(format.title);
+  });
+
+  it('exports valid Feedbackbogen-Generator v5 configs for all 33 formats', () => {
+    const filters = createDefaultFilters();
+    filters.topic = 'Nachhaltigkeit';
+    const subjectIds = Object.keys(SUBJECTS) as SubjectId[];
+    expect(subjectIds.length).toBe(25);
+
+    for (const format of EXAM_FORMATS) {
+      const config = buildFeedbackbogenConfigV5(format, filters);
+      expect(config.format).toBe('feedbackbogen-generator');
+      expect(config.schemaVersion).toBe(5);
+      expect(config.documentTitle.mode).toBe('bewertungsbogen');
+      expect(config.header.fields.some((f) => f.value.includes(format.title))).toBe(true);
+      expect(config.header.fields.some((f) => f.value.includes('Oberschule'))).toBe(true);
+      expect(config.selectedItems.length).toBeGreaterThan(0);
+      if (format.fbgCriteriaIds.length > 0) {
+        expect(config.selectedProductFormats).toContain(format.fbgId);
+      } else {
+        expect(config.customCategories?.length ?? 0).toBeGreaterThan(0);
+      }
+      expect(buildFbgFilename(format, filters.topic)).toMatch(/\.json$/);
+    }
+  });
+});
