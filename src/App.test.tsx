@@ -109,7 +109,8 @@ describe('PruefungsideenCreator App', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Menü' }));
     fireEvent.click(screen.getByRole('link', { name: 'Kontakt' }));
-    expect(screen.getByRole('heading', { name: /Kontakt/i })).toBeInTheDocument();
+    // ContentPageView laedt per React.lazy (#22) — therefore asynchronous.
+    expect(await screen.findByRole('heading', { name: /Kontakt/i })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('link', { name: /Zurück zum Arbeitsbereich/i }));
     expect(

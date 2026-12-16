@@ -85,6 +85,7 @@ const de = {
   statusDocxDownloaded: 'Word-Dokument „{name}“ wurde lokal heruntergeladen.',
   statusOdtDownloaded: 'LibreOffice-Dokument „{name}“ wurde lokal heruntergeladen.',
   statusExportFailed: 'Export fehlgeschlagen. Bitte erneut versuchen.',
+  loading: 'Inhalt wird geladen …',
 } as const;
 
 export type UiKey = keyof typeof de;
@@ -169,6 +170,7 @@ const en: Record<UiKey, string> = {
   statusDocxDownloaded: 'Word document “{name}” was downloaded locally.',
   statusOdtDownloaded: 'LibreOffice document “{name}” was downloaded locally.',
   statusExportFailed: 'Export failed. Please try again.',
+  loading: 'Loading content …',
 };
 
 const fr: Record<UiKey, string> = {
@@ -251,6 +253,7 @@ const fr: Record<UiKey, string> = {
   statusDocxDownloaded: 'Le document Word « {name} » a été téléchargé localement.',
   statusOdtDownloaded: 'Le document LibreOffice « {name} » a été téléchargé localement.',
   statusExportFailed: 'Échec de l’export. Veuillez réessayer.',
+  loading: 'Chargement du contenu …',
 };
 
 const es: Record<UiKey, string> = {
@@ -333,6 +336,7 @@ const es: Record<UiKey, string> = {
   statusDocxDownloaded: 'El documento Word «{name}» se descargó localmente.',
   statusOdtDownloaded: 'El documento LibreOffice «{name}» se descargó localmente.',
   statusExportFailed: 'Error de exportación. Inténtalo de nuevo.',
+  loading: 'Cargando contenido …',
 };
 
 const nl: Record<UiKey, string> = {
@@ -415,6 +419,7 @@ const nl: Record<UiKey, string> = {
   statusDocxDownloaded: 'Word-document “{name}” is lokaal gedownload.',
   statusOdtDownloaded: 'LibreOffice-document “{name}” is lokaal gedownload.',
   statusExportFailed: 'Export mislukt. Probeer het opnieuw.',
+  loading: 'Inhoud wordt geladen …',
 };
 
 const resources: Record<CreatorLocale, Record<UiKey, string>> = {

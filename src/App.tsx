@@ -1,4 +1,6 @@
 import {
+  lazy,
+  Suspense,
   useCallback,
   useEffect,
   useMemo,
@@ -67,7 +69,6 @@ import {
 import { LanguageSwitch } from './i18n/LanguageSwitch';
 import { useLocale } from './i18n/useLocale';
 import { BookmarkSection } from './components/BookmarkSection';
-import { ContentPageView } from './components/ContentPageView';
 import { FormatDeck } from './components/FormatDeck';
 import { LegalBanner } from './components/LegalBanner';
 import { PlannerSidebar } from './components/PlannerSidebar';
@@ -75,6 +76,13 @@ import { RemixWorkshop } from './components/RemixWorkshop';
 import { useProjectState } from './state/useProjectState';
 
 const INTRO_STORAGE_KEY = 'pic.intro-seen.v1';
+
+// react-markdown laedt erst beim Besuch einer Inhaltsseite (#22).
+const ContentPageView = lazy(() =>
+  import('./components/ContentPageView').then((module) => ({
+    default: module.ContentPageView,
+  })),
+);
 
 type PendingDialog =
   | { kind: 'reset' }
@@ -175,7 +183,7 @@ export function App() {
   const dialogReturnRef = useRef<HTMLElement | null>(null);
   const filterTriggerRef = useRef<HTMLButtonElement>(null);
 
-  const activeContentPage = resolveRoute(pathname);
+  const activeContentPage = resolveRoute(pathname, locale);
   const isUnknownRoute =
     (pathname.replace(/\/+$/, '') || '/') !== '/' && !activeContentPage;
 
@@ -789,13 +797,22 @@ export function App() {
 
       <main id="main-content" className="app-main">
         {activeContentPage ? (
-          <ContentPageView
-            page={activeContentPage}
-            headingRef={contentHeadingRef}
-            onNavigateHome={() => navigate('/')}
-            onCopyText={handleCopyText}
-            onDownloadFile={handleDownloadFile}
-          />
+          <Suspense
+            fallback={
+              <div className="content-shell" aria-busy="true">
+                <p>{t('loading')}</p>
+              </div>
+            }
+          >
+            <ContentPageView
+              page={activeContentPage}
+              markdown={activeContentPage.markdown}
+              headingRef={contentHeadingRef}
+              onNavigateHome={() => navigate('/')}
+              onCopyText={handleCopyText}
+              onDownloadFile={handleDownloadFile}
+            />
+          </Suspense>
         ) : isUnknownRoute ? (
           <div className="content-shell">
             <h1 ref={contentHeadingRef} tabIndex={-1}>
