@@ -48,7 +48,8 @@ function buildSharedContextBlock(filters: PlannerFilters): string {
       ? 'Formuliere die Aufgabenstellung direkt an die Lernenden in der Sie-Form.'
       : 'Formuliere die Aufgabenstellung direkt an die Lernenden in der du/ihr-Form.';
 
-  return `Kontext (Niedersachsen):
+  const regionHint = filters.schoolForm === 'allgemein' ? 'überregional – Bundesland offen' : 'Niedersachsen';
+  return `Kontext (${regionHint}):
 - Schulform: ${sf.name}
 - Jahrgang: ${filters.grade}
 - Fach: ${sub.name}
@@ -80,7 +81,8 @@ export function buildFormatElaborationPrompt(
     filters.subject,
   );
 
-  return `Du bist erfahrene Fachdidaktikerin bzw. Fachdidaktiker für zukunftsorientierte Prüfungsformate in Niedersachsen.
+  const roleScope = filters.schoolForm === 'allgemein' ? 'in der jeweiligen Region deines Bundeslandes (NDS nur als Referenz)' : 'in Niedersachsen';
+  return `Du bist erfahrene Fachdidaktikerin bzw. Fachdidaktiker für zukunftsorientierte Prüfungsformate ${roleScope}.
 Arbeite das Prüfungsformat „${format.title}“ als alternativen Leistungsnachweis aus – gegliedert in:
 1. Was ist es? (2–3 Sätze)
 2. Wie funktioniert es? (konkreter Unterrichtsablauf mit Phasen und Zeitbedarf)

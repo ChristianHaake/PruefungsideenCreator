@@ -78,7 +78,7 @@ export function PlannerSidebar({
           </legend>
 
           <div className="field-group">
-            <label htmlFor="pic-school-form">Schulform (Niedersachsen)</label>
+            <label htmlFor="pic-school-form">Schulform &amp; Rahmen</label>
             <select
               id="pic-school-form"
               className="text-input"

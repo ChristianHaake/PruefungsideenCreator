@@ -90,6 +90,8 @@ describe('Skill-Download in der App', () => {
 
   it('erzeugt einen Download-Anker mit Markdown-Dateinamen und MIME-Typ', () => {
     window.localStorage.setItem('pic.intro-seen.v1', '1');
+    // jsdom meldet en-US; dieser Test prueft die deutsche Statusmeldung.
+    window.localStorage.setItem('pic.locale.v1', 'de');
     window.history.replaceState({}, '', '/hilfe');
     const createObjectURL = vi.fn((blob: Blob) => {
       void blob;

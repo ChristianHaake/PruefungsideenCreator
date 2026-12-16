@@ -512,7 +512,7 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     term: 'Kerncurriculum (KC)',
     aliases: ['Kerncurriculums', 'Kerncurriculum', 'Kerncurricula', 'KC'],
     definition:
-      'Verbindlicher Lehrplan eines Unterrichtsfachs in Niedersachsen (veröffentlicht auf cuvo.nibis.de) mit prozess- und inhaltsbezogenen Kompetenzen.',
+      'Verbindlicher Lehrplan eines Unterrichtsfachs mit prozess- und inhaltsbezogenen Kompetenzen. In Niedersachsen: Kerncurriculum auf cuvo.nibis.de; andere Bundesländer nutzen eigene Lehrpläne.',
   },
   {
     id: 'afb',
@@ -579,10 +579,10 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
   },
   {
     id: 'fk',
-    term: 'Fachkonferenz (§ 35 NSchG)',
-    aliases: ['Fachkonferenz'],
+    term: 'Fachkonferenz',
+    aliases: ['Fachkonferenz', 'Fachkonferenz (§ 35 NSchG)'],
     definition:
-      'Konferenz der Lehrkräfte eines Fachs; sie beschließt im Rahmen der Grundsätze der Gesamtkonferenz (§ 34 Abs. 2 Nr. 5 NSchG) über den Einsatz und die Bewertung alternativer Leistungsnachweise.',
+      'Konferenz der Lehrkräfte eines Fachs; sie beschließt den Einsatz und die Bewertung alternativer Leistungsnachweise im Rahmen der Schulkonferenz. In Niedersachsen: § 34/35 NSchG.',
   },
   {
     id: 'erlass',

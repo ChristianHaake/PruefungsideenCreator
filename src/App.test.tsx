@@ -6,6 +6,8 @@ import { CORRUPT_BACKUP_KEY, STORAGE_KEY } from './state/useProjectState';
 describe('PruefungsideenCreator App', () => {
   beforeEach(() => {
     window.localStorage.clear();
+    // jsdom meldet en-US; die App-Chrome-Tests pruefen die deutsche Fassung.
+    window.localStorage.setItem('pic.locale.v1', 'de');
     window.history.replaceState({}, '', '/');
   });
 

@@ -29,7 +29,8 @@ export function LegalBanner({
       <div className="legal-banner__head">
         <Scale size={18} aria-hidden="true" />
         <h2 id="legal-banner-heading">
-          Erlassrahmen: {sfName}, Jahrgang {grade}
+          {schoolForm === 'allgemein' ? 'Rahmen' : 'Erlassrahmen'}: {sfName},
+          Jahrgang {grade}
         </h2>
       </div>
       <p className="legal-banner__badge-row">

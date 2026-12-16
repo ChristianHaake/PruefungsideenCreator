@@ -1976,7 +1976,7 @@ export const EXAM_FORMATS: readonly ExamFormat[] = [
     variants:
       'Ablauf angelehnt an „Jugend debattiert“ (2 Pro vs. 2 Contra, 12–24 Min.); Fishbowl-Debatte mit Nachrückstuhl; Englisch: Parliamentary Debate; für Klassenarbeitsersatz das beidseitige Argumentationsblatt als schriftliche Dokumentation einsammeln.',
     steps: [
-      'Präzise Maßnahmen-Streitfrage formulieren („Soll an unserer Schule / in Niedersachsen … eingeführt werden?“).',
+      'Präzise Maßnahmen-Streitfrage formulieren (z. B. „Soll … an unserer Schule / in unserem Bundesland eingeführt werden?“).',
       'Beide Seiten vorbereiten: Sachfakten, Beispiele, Interessenlagen und mögliche Einwände auf Pro-/Contra-Karten sichern.',
       'Optional KI als Sparringspartner (K 03) in der Vorbereitung nutzen, um Gegenargumente auf die Probe zu stellen.',
       'Positionen kurz vor Debattenbeginn zuteilen und Debatte mit festen Zeitfenstern (Eröffnung – freie Aussprache – Schluss) durchführen.',

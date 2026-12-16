@@ -1570,6 +1570,25 @@ textarea {
   overflow-wrap: anywhere;
 }
 
+/* Sprachumschalter im Header (#19) */
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--text-muted);
+}
+
+.lang-switch select {
+  min-block-size: 32px;
+  padding: 0.25rem 0.4rem;
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.85rem;
+}
+
 /* 5×4-Matrix im Aufgaben-Remix (#15) */
 .remix-matrix-wrap {
   margin-block-start: 1rem;

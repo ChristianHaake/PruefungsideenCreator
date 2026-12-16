@@ -161,9 +161,9 @@ export function BookmarkSection({
         <h2 id="pdca-heading">An der Schule verankern (PDCA)</h2>
         <p className="field-hint">
           Alternative Leistungsnachweise gelingen nachhaltig als gemeinsamer
-          Schulentwicklungsprozess: Die Gesamtkonferenz setzt den Rahmen (§ 34
-          Abs. 2 Nr. 5 NSchG), die Fachkonferenz beschließt konkrete Formate
-          und Kriterien (§ 35 Abs. 1 NSchG).
+          Schulentwicklungsprozess: Die Schulkonferenz setzt den Rahmen, die
+          Fachkonferenz beschließt konkrete Formate und Kriterien (in
+          Niedersachsen: §§ 34/35 NSchG).
         </p>
         <ol className="pdca-grid">
           {PDCA_STEPS.map((step) => (
