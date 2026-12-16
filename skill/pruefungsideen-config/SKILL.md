@@ -10,7 +10,18 @@ Nutzende über `Projekt` → `Projekt laden …` direkt in `PruefungsideenCreato
 (`https://pic.haak3.de`) importieren und dort weiterbearbeiten können.
 
 Die Webapp besitzt keine direkte KI-Anbindung; der JSON-Import bzw. das
-Kopieren von KI-Prompts ist die einzige Übergabe.
+Kopieren von KI-Prompts ist die einzige Übergabe. Der Skill ist anbieterneutral
+und funktioniert mit jeder Schul-KI (z. B. telli, Fobizz, ChatGPT, Claude oder
+einem lokalen Modell), ohne Bindung an einen Anbieter.
+
+## Arbeitskette
+
+1. **Skill laden:** diesen Skill in die Schul-KI kopieren oder als `.md`-Datei
+   laden.
+2. **Idee erarbeiten:** Aufgabe, Kernleistung und gewünschte Ansprache nennen;
+   für den Aufgaben-Remix 5×4 den Skill `pruefungsideen-ausarbeitung` verwenden.
+3. **Datei importieren:** die erzeugte `.pruefungsideen`-Datei über
+   `Projekt` → `Projekt laden …` in PruefungsideenCreator öffnen.
 
 ## Pflichtstruktur (`schemaVersion: 1`)
 
@@ -61,8 +72,25 @@ Kopieren von KI-Prompts ist die einzige Übergabe.
 - `categoryFilter`: `"all"` | `"tx"` | `"fo"` | `"au"` | `"vi"` | `"pj"` | `"pr"`
 - `studentAddress`: `"du"` | `"sie"`
 
+## Ansprache für Lernende
+
+- `studentAddress: "du"` formuliert Schüleraufgaben in der `du`/`ihr`-Form.
+- `studentAddress: "sie"` formuliert Schüleraufgaben in der `Sie`-Form.
+- Die Lehrkraft-Ansprache in der App und in Erklärtexten bleibt `du`.
+
+## Anbieterneutralität
+
+- Nenne keine Produkt- oder Anbieternamen als Voraussetzung; Werkzeuge nur als
+  Werkzeugtypen beschreiben (z. B. „Tabellenkalkulation“).
+- Erfinde keine Erlassnummern oder Webadressen.
+- Verweise für die Ausarbeitung von Aufgaben und Bewertungsrastern auf den Skill
+  `pruefungsideen-ausarbeitung`.
+
 ## Grenzen und Datenschutz
 
 - Maximale Dateigröße: `2 MB`.
-- Keine personenbezogenen Schülerdaten in `topic`, `remix` oder `bookmarks` eintragen.
+- Feldlimits: `originalTask` höchstens `4000` Zeichen, `corePerformance`
+  höchstens `500` Zeichen, Move-Codes höchstens `16` Zeichen.
+- Keine personenbezogenen Schülerdaten in `topic`, `remix` oder `bookmarks`
+  eintragen.
 - Ungültige Dateien werden von der Webapp ohne Datenverlust abgelehnt.

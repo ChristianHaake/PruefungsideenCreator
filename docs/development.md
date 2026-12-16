@@ -7,10 +7,11 @@
 | Installation (`npm install`) | In dieser Sitzung nicht erneut ausgeführt; Abhaengigkeiten unveraendert aus dem Bestand vom `2026-12-16` |
 | Creator-Referenz-Sync (`scripts/sync-creator.mjs`) | Erfolgreich (`node scripts/sync-creator.mjs /Users/christianhaake/Gitea/Agent-Memory 599dc4d59dfb52785d986decc53235a838a15af5`, Exit `0`, `Changed files including ledger: 0`) |
 | Statische Prüfungen (`npm run typecheck`, `npm run lint`) | Erfolgreich (Exit `0`, `0` Warnungen). Ein vorbestehender Fehler in `src/components/GlossaryText.tsx` (`react-hooks/immutability`) wurde behoben |
-| Unit- und Komponententests (`npm run test`) | Erfolgreich (Exit `0`, `4` Testdateien, `32/32` Tests bestanden) |
+| Unit- und Komponententests (`npm run test`) | Erfolgreich (Exit `0`, `6` Testdateien, `40/40` Tests bestanden); neu: `src/content/skills.test.ts` (Frontmatter, Datenschutz, Ansprache, Anbieterneutralität, 5×4-Parität, JSON-Validierung) und `src/components/SkillLibrary.test.tsx` |
 | Kontrastpruefung (`npm run test:contrast`) | Erfolgreich (Exit `0`, `44` Pruefungen, `0` Abweichungen). Protokoll in `docs/contrast-dark-mode.md` |
-| Produktionsbuild (`npm run build`) | Erfolgreich (Exit `0`, `dist/assets/index-*.js` `647.99 kB`, Chunk-Warnung ueber `500 kB`) |
-| Browser-E2E (`npm run test:e2e:chromium`) | Erfolgreich (Exit `0`, `16` Tests bestanden). Chromium wurde lokal ueber `npx playwright install chromium` installiert |
+| Produktionsbuild (`npm run build`) | Erfolgreich (Exit `0`, `dist/assets/index-*.js` `666.73 kB`, Chunk-Warnung ueber `500 kB`) |
+| Browser-E2E (`npm run test:e2e:chromium`) | Erfolgreich (Exit `0`, `18` Tests bestanden, davon `2` neue Tests in `tests/e2e/skills.spec.ts` fuer Kopieren, Download, Vorschau und `320 px` ohne Ueberlauf). Chromium wurde lokal ueber `npx playwright install chromium` installiert |
+| KI-Skills (Epic `#6`) | Umgesetzt und geprueft: `skill/pruefungsideen-ausarbeitung/SKILL.md`, erweitertes `skill/pruefungsideen-config/SKILL.md`, statische Bündelung in `src/content/skills.ts`, Bibliothek in `src/components/SkillLibrary.tsx` auf `/hilfe`; `connect-src 'none'` unveraendert |
 | Barrierefreiheitspruefung | Erfolgreich (Accessibility-Baum und 200-Prozent-Zoom automatisiert geprueft, `11` neue Tests in `tests/e2e/a11y.spec.ts`). Protokoll in `docs/accessibility-pruefung.md`; Geraetepruefung bleibt offen |
 | Befund F-1 (Fokusrueckgabe) | Behoben: Nach dem Schliessen des Dialogs `Beispielprojekt laden` kehrt der Fokus zum Ausloeser des Projektmenues zurueck (`src/App.tsx`) |
 | Live-Smoke (`npm run smoke:production`) | Nicht ausgefuehrt: Die Domains `pic.haak3.de` und `stage.pic.haak3.de` liefern keinen DNS-Eintrag (Abbruch mit `ENOTFOUND`) |
