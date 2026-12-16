@@ -14,7 +14,7 @@
 | KI-Skills (Epic `#6`) | Umgesetzt und geprueft: `skill/pruefungsideen-ausarbeitung/SKILL.md`, erweitertes `skill/pruefungsideen-config/SKILL.md`, statische Bündelung in `src/content/skills.ts`, Bibliothek in `src/components/SkillLibrary.tsx` auf `/hilfe`; `connect-src 'none'` unveraendert |
 | Barrierefreiheitspruefung | Erfolgreich (Accessibility-Baum und 200-Prozent-Zoom automatisiert geprueft, `11` neue Tests in `tests/e2e/a11y.spec.ts`). Protokoll in `docs/accessibility-pruefung.md`; Geraetepruefung bleibt offen |
 | Befund F-1 (Fokusrueckgabe) | Behoben: Nach dem Schliessen des Dialogs `Beispielprojekt laden` kehrt der Fokus zum Ausloeser des Projektmenues zurueck (`src/App.tsx`) |
-| Live-Smoke (`npm run smoke:production`) | Nicht ausgefuehrt: Die Domains `pic.haak3.de` und `stage.pic.haak3.de` liefern keinen DNS-Eintrag (Abbruch mit `ENOTFOUND`) |
+| Live-Verifikation Produktion | Erfolgreich: Alle oeffentlichen Routen auf `https://pic.haak3.de` liefern HTTP `200`; `build-commit` ist `426d31f6d5041f79fcc05615a8e34998a4e06ece`. Pruefung per `curl --resolve` gegen den Cloudflare-Edge (`104.21.16.228`) |
 | Merge und CI (`main`) | Pull Request `#25` gemergt (Merge-Commit `5a9e842`); CI-Lauf `49904253524` auf `main` erfolgreich (Verify-Gate mit `5` Playwright-Tests) |
 
 ## Vorgehen bei Pruefungen
