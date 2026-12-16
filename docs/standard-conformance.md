@@ -1,0 +1,37 @@
+# haak3 Standard Conformance
+
+Standard:
+https://git.2p4.org/Christian/Agent-Memory/src/branch/main/25_Development/standards/haak3-webapps
+
+Standard version: `1.2.0-draft`
+
+Creator reference commit (`creator-source.lock.json`): `599dc4d59dfb52785d986decc53235a838a15af5`
+
+Last reviewed: `2026-12-16`
+
+## Exceptions
+
+### Target locales not yet implemented (`en`, `fr`, `es`, `nl`)
+
+```text
+Rule: Language migration record (docs/app-adoption.md, docs/ui-patterns.md) — family target locale set comprises Deutsch, English, Français, Español, and Nederlands.
+Reason: Initial repository setup starts with a complete German (`de`) shell and placeholder workspace prior to product domain design. Partial or unreviewed translations must not be exposed in the language selector.
+Scope: UI strings, status/error messages, and content/legal pages (`en`, `fr`, `es`, `nl`). In accordance with the single-language rule, the language selector is omitted while only `de` is implemented.
+Temporary or permanent: Temporary (tracked migration issue for initial product rollout).
+Review date: Before first public production release (`1.0.0`).
+```
+
+## App-specific decisions
+
+- **Canonical app name and domain:** The app uses `PruefungsideenCreator` with planned production domain `https://pic.haak3.de` and stage domain `https://stage.pic.haak3.de`.
+- **Navigation variant:** Uses the default Creator editor shell with persistent `CreatorInfoMenu` in the header (`44 × 44` CSS px trigger) and compact `CreatorFooter` (`haak3` credit, local-processing note, action-orange internal `Unterstützen` coffee link, `Weitere Apps`, and the public repository icon). The repository icon is enabled because the GitHub repository visibility was confirmed on `2026-12-16`.
+- **Appearance:** The app follows the system colour scheme via `prefers-color-scheme` and offers no manual dark mode switch. Tokens live in `src/styles/tokens.css`; measured values are documented in `docs/contrast-dark-mode.md`.
+- **Mobile filter drawer:** Below `960 px` CSS px the planner sidebar collapses behind the button `Filter anpassen`. The trigger exposes `aria-expanded`, `Escape` closes the panel and returns focus to the trigger. From `961 px` the split view stays unchanged.
+- **Example library:** `src/data/exampleProjects.ts` holds five curated example projects. They load via `Projekt` → `Beispiel laden …`. Existing input is protected by a confirmation dialog.
+- **Project backup format:** Editable backups use versioned `.pruefungsideen` JSON files (`format: "haak3.pruefungsideen"`, `schemaVersion: 1`) validated at runtime before state replacement, plus corrupt-storage backup under `pic.project.corrupt-backup.v1` and intro state `pic.intro-seen.v1`.
+- **Dual licensing:** Application source code is licensed under `GPL-3.0-only`; adapted OER model content (5×4 Aufgaben-Remix, Haake & Hegermann 2025 references) is licensed under `CC BY-SA 4.0` with attribution on `/ueber`.
+- **Direct AI avoidance:** No AI vendor APIs are called. Vendor-neutral prompts for school-approved AI tools and a portable AI skill (`skill/pruefungsideen-config/SKILL.md`) are provided instead.
+- **Address convention:** Teacher-facing UI uses `du`; student-facing task prompts provide an explicit `du / ihr` vs. `Sie` toggle.
+- **Contact and feedback destinations:** Uses `apps@haak3.de`, the confirmed Creator brand profiles (`Christian Haake` on LinkedIn, `@_haake` on Instagram and Threads), and the assigned Creator Atlassian forms for bug reports and feature suggestions.
+- **Analytics:** Disabled by default; `public/_headers` enforces `connect-src 'none'`. An alternative header template for Cloudflare Web Analytics is stored inactive under `variants/cloudflare-web-analytics/_headers`.
+- **Legal review status:** `content/agb.md`, `content/datenschutz.md`, and `content/impressum.md` contain draft operator templates and are marked as unapproved drafts until operator sign-off.
