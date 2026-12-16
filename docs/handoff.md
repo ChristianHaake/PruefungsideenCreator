@@ -4,8 +4,8 @@ Stand: `2026-12-17` (Wellen W0–W4 umgesetzt, unveröffentlicht auf Branch `fea
 
 ## 0. Stand nach den Umsetzungswellen (2026-12-17)
 
-Die Wellen W0–W4 des Ausplanungsplans liegen lokal auf `feat/export-suite` (Basis `8b9c7cf`, Spitze `84dce85`).
-Push, Merge und Deploy brauchen weiterhin die ausdrückliche Freigabe des Betreibers.
+Die Wellen W0–W4 des Ausplanungsplans liegen auf `feat/export-suite` (Spitze `63018fd`) und als Pull Request `#29` gegen `main`.
+Merge und Deploy brauchen weiterhin die ausdrückliche Freigabe des Betreibers.
 
 | Welle | Inhalt | Stand |
 | --- | --- | --- |
