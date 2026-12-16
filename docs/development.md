@@ -11,7 +11,8 @@
 | Kontrastpruefung (`npm run test:contrast`) | Erfolgreich (Exit `0`, `44` Pruefungen, `0` Abweichungen). Protokoll in `docs/contrast-dark-mode.md` |
 | Produktionsbuild (`npm run build`) | Erfolgreich (Exit `0`, `dist/assets/index-*.js` `647.99 kB`, Chunk-Warnung ueber `500 kB`) |
 | Browser-E2E (`npm run test:e2e:chromium`) | Erfolgreich (Exit `0`, `5` Tests bestanden). Chromium wurde lokal ueber `npx playwright install chromium` installiert |
-| Live-Smoke (`npm run smoke:production`) | Nicht ausgefuehrt: Stage und Produktion (`https://pic.haak3.de`) sind noch nicht veroeffentlicht |
+| Live-Smoke (`npm run smoke:production`) | Nicht ausgefuehrt: Die Domains `pic.haak3.de` und `stage.pic.haak3.de` liefern keinen DNS-Eintrag (Abbruch mit `ENOTFOUND`) |
+| Merge und CI (`main`) | Pull Request `#25` gemergt (Merge-Commit `5a9e842`); CI-Lauf `49904253524` auf `main` erfolgreich (Verify-Gate mit `5` Playwright-Tests) |
 
 ## Vorgehen bei Pruefungen
 

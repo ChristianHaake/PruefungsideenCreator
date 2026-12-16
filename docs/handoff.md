@@ -83,7 +83,7 @@ Alle Epics, User Stories, Labels und Milestones liegen in `ChristianHaake/Pruefu
 
 ## 6. Empfohlener Start für den übernehmenden Agenten
 
-Epic `#1` ist umgesetzt: `#5`, `#2`, `#3` und `#4` sind implementiert und geprüft. Der Stand liegt im Branch `feature/epic-1-design-mobile` und wird über einen Pull Request gegen `main` vorgelegt. `main` ist unverändert. Merge und Deploy benötigen eine ausdrückliche Freigabe.
+Epic `#1` ist umgesetzt: `#5`, `#2`, `#3` und `#4` sind implementiert und geprüft. Der Stand ist über Pull Request `#25` in `main` gemergt (Merge-Commit `5a9e842`). Der CI-Lauf auf `main` ist erfolgreich. Deploy und weitere Commits benötigen eine ausdrückliche Freigabe.
 
 1. Prüfe den offenen Git-Stand mit `git status` und lies die Details der offenen M1-Issues (`#7`, `#8`).
 2. Setze als Nächstes `#7` (zweiter KI-Skill) und danach `#8` (KI-Skills im `/hilfe`-Bereich) um.
@@ -98,4 +98,5 @@ Epic `#1` ist umgesetzt: `#5`, `#2`, `#3` und `#4` sind implementiert und geprü
 - Der 200-%-Zoom ist nicht im Browser geprüft. Die E2E-Prüfung deckt `320`, `360`, `390`, `768` und `1440` px ab.
 - Die Beispieldaten sind fachliche Inhalte. Der Betreiber prüft die Curricula-Zuordnung der fünf Beispiele vor der Veröffentlichung.
 - Der Bundle-Baustein liegt bei `647.99 kB`. Code-Splitting bleibt Issue `#22` in M4.
-- Der Branch `feature/epic-1-design-mobile` ist gepusht, der Pull Request gegen `main` ist offen. Merge, Deploy und weitere Commits benötigen eine ausdrückliche Freigabe.
+- Pull Request `#25` ist gemergt. Deploy und weitere Commits benötigen eine ausdrückliche Freigabe.
+- Die Domains `pic.haak3.de` und `stage.pic.haak3.de` sind noch nicht veröffentlicht (DNS liefert keinen Eintrag). Der Live-Smoke bleibt bis dahin offen.
