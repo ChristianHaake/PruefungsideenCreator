@@ -1480,6 +1480,96 @@ textarea {
   color: var(--accent-text);
 }
 
+/* KI-Skill-Bibliothek */
+.skill-library {
+  margin-block-start: 2rem;
+  padding-block-start: 1.5rem;
+  border-block-start: 1px solid var(--border);
+}
+
+.skill-library h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.35rem;
+  line-height: 1.3;
+}
+
+.skill-library__intro {
+  margin: 0 0 1rem;
+  color: var(--text-muted);
+}
+
+.skill-steps {
+  margin: 0 0 1.25rem;
+  padding-inline-start: 1.35rem;
+}
+
+.skill-steps li {
+  margin-block-end: 0.45rem;
+  line-height: 1.6;
+}
+
+.skill-list {
+  display: grid;
+  gap: 1rem;
+}
+
+.skill-card {
+  padding: clamp(0.85rem, 2.5vw, 1.25rem);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-subtle);
+}
+
+.skill-card h3 {
+  margin: 0 0 0.4rem;
+  font-size: 1.1rem;
+  line-height: 1.35;
+}
+
+.skill-card__purpose {
+  margin: 0 0 0.5rem;
+  line-height: 1.6;
+}
+
+.skill-card__file {
+  margin: 0 0 0.75rem;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.skill-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-block-end: 0.85rem;
+}
+
+.skill-preview {
+  margin-block-end: 0;
+  background: var(--surface);
+}
+
+.skill-preview summary {
+  overflow-wrap: anywhere;
+}
+
+.skill-preview__content {
+  margin: 0.75rem 0 0;
+  padding: 0.75rem;
+  max-block-size: 24rem;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-subtle);
+  color: var(--text);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 /* Footer */
 .app-footer {
   margin-block-start: auto;

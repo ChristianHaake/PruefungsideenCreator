@@ -12,17 +12,22 @@ import {
 } from 'lucide-react';
 import { APP_CONFIG } from '../config/appConfig';
 import type { ContentPageMeta } from '../content/pages';
+import { SkillLibrary } from './SkillLibrary';
 
 interface ContentPageViewProps {
   page: ContentPageMeta;
   headingRef: RefObject<HTMLHeadingElement | null>;
   onNavigateHome: () => void;
+  onCopyText: (text: string, message: string) => void;
+  onDownloadFile: (filename: string, content: string) => void;
 }
 
 export function ContentPageView({
   page,
   headingRef,
   onNavigateHome,
+  onCopyText,
+  onDownloadFile,
 }: ContentPageViewProps) {
   return (
     <div className="content-shell">
@@ -51,35 +56,55 @@ export function ContentPageView({
       ) : page.slug === 'kontakt' ? (
         <ContactPageArticle headingRef={headingRef} />
       ) : (
-        <article className="markdown-page">
-          <ReactMarkdown
-            remarkPlugins={[remarkGfm]}
-            components={{
-              h1: ({ children }) => (
-                <h1 ref={headingRef} tabIndex={-1}>
-                  {children}
-                </h1>
-              ),
-              a: ({ href, children }) => {
-                const isExternal =
-                  typeof href === 'string' && /^https?:\/\//i.test(href);
-                return (
-                  <a
-                    href={href}
-                    target={isExternal ? '_blank' : undefined}
-                    rel={isExternal ? 'noopener noreferrer' : undefined}
-                  >
-                    {children}
-                  </a>
-                );
-              },
-            }}
-          >
-            {page.markdown}
-          </ReactMarkdown>
-        </article>
+        <>
+          <article className="markdown-page">
+            <MarkdownContent markdown={page.markdown} headingRef={headingRef} />
+          </article>
+          {page.slug === 'hilfe' && (
+            <SkillLibrary
+              onCopyText={onCopyText}
+              onDownloadFile={onDownloadFile}
+            />
+          )}
+        </>
       )}
     </div>
+  );
+}
+
+function MarkdownContent({
+  markdown,
+  headingRef,
+}: {
+  markdown: string;
+  headingRef: RefObject<HTMLHeadingElement | null>;
+}) {
+  return (
+    <ReactMarkdown
+      remarkPlugins={[remarkGfm]}
+      components={{
+        h1: ({ children }) => (
+          <h1 ref={headingRef} tabIndex={-1}>
+            {children}
+          </h1>
+        ),
+        a: ({ href, children }) => {
+          const isExternal =
+            typeof href === 'string' && /^https?:\/\//i.test(href);
+          return (
+            <a
+              href={href}
+              target={isExternal ? '_blank' : undefined}
+              rel={isExternal ? 'noopener noreferrer' : undefined}
+            >
+              {children}
+            </a>
+          );
+        },
+      }}
+    >
+      {markdown}
+    </ReactMarkdown>
   );
 }
 

@@ -12,6 +12,17 @@
 4. Nutze den **Aufgaben-Remix 5×4** zum lokalen Umbau bestehender Aufgaben oder kopiere einen **Prompt für Schul-KI** (telli, Fobizz, ChatGPT, Claude – gib dabei keine personenbezogenen Schülerdaten ein!).
 5. Sammle deine Auswahl in der **Merkliste**, drucke sie oder sichere den gesamten Stand über `Projekt` → `Speichern`.
 
+
+## Schul-KI-Workflow
+
+Im Abschnitt **KI-Skills für deine Schul-KI** (unterhalb dieser Seite) stehen zwei Skills zum Kopieren und Herunterladen bereit: der Ausarbeitungs-Skill für Aufgaben-Remix 5×4, Bewertungsraster und optionale `.pruefungsideen`-Entwürfe sowie der Config-Skill für gültige `.pruefungsideen`-Projektdateien.
+
+1. Skill kopieren oder als `.md`-Datei herunterladen und in der Schul-KI laden.
+2. Aufgabe mit Schulform, Fach, Jahrgang, Thema, KI-Rolle und Ansprache (`du`/`ihr` oder `Sie`) erarbeiten lassen.
+3. Erzeugte `.pruefungsideen`-Datei über `Projekt` → `Projekt laden …` importieren.
+
+Die Skills sind statische Textdateien; die App sendet keine Daten an KI-Dienste. Gib in externe KI-Tools keine personenbezogenen Schülerdaten ein.
+
 ## Projekte speichern und öffnen
 
 - **Automatische Zwischenspeicherung:** Änderungen werden lokal im Browser (`localStorage`, Schlüssel `pic.project.v1`) gesichert, damit ein versehentliches Neuladen keine Eingaben verwirft.

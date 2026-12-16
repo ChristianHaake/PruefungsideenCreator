@@ -78,7 +78,10 @@ type PendingDialog =
   | null;
 
 function downloadTextFile(filename: string, content: string) {
-  const blob = new Blob([content], { type: 'application/json' });
+  const type = filename.toLowerCase().endsWith('.md')
+    ? 'text/markdown;charset=utf-8'
+    : 'application/json';
+  const blob = new Blob([content], { type });
   const objectUrl = URL.createObjectURL(blob);
   try {
     const anchor = document.createElement('a');
@@ -339,6 +342,15 @@ export function App() {
       setIsSaving(false);
     }
   }, [project]);
+
+  const handleDownloadFile = useCallback(
+    (filename: string, content: string) => {
+      downloadTextFile(filename, content);
+      setStatusUrgent(false);
+      setStatusMessage(`Datei „${filename}“ wurde lokal heruntergeladen.`);
+    },
+    [],
+  );
 
   const handleTriggerFileLoad = useCallback(() => {
     if (document.activeElement instanceof HTMLElement) {
@@ -679,6 +691,8 @@ export function App() {
             page={activeContentPage}
             headingRef={contentHeadingRef}
             onNavigateHome={() => navigate('/')}
+            onCopyText={handleCopyText}
+            onDownloadFile={handleDownloadFile}
           />
         ) : isUnknownRoute ? (
           <div className="content-shell">
