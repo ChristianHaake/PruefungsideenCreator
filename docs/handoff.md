@@ -1,6 +1,6 @@
 # Agent Handoff: `PruefungsideenCreator`
 
-Stand: `2026-12-16`
+Stand: `2026-12-16` (nach Merge von Epic `#6` und Produktions-Deploy)
 
 ## 1. Projektkontext und Arbeitsbereich
 
@@ -8,11 +8,14 @@ Stand: `2026-12-16`
 | --- | --- |
 | Arbeitsverzeichnis | `/Users/christianhaake/Git-Repos/PruefungsideenCreator` |
 | GitHub-Repository | `https://github.com/ChristianHaake/PruefungsideenCreator` (`PUBLIC`) |
-| Geplante Live-URL | `https://pic.haak3.de` |
-| Geplante Stage-URL | `https://stage.pic.haak3.de` |
+| Live-URL | `https://pic.haak3.de` (veröffentlicht am `2026-12-16`) |
+| Stage-URL | `https://stage.pic.haak3.de` (nicht bereitgestellt) |
+| Cloudflare Worker | `pruefungsideencreator` |
+| Aktive Produktionsversion | `6a16ac72-cf9c-4bb3-b22a-054fb06da3e2`, Tag `426d31f`, Traffic `100 %` |
+| Build-Commit | `426d31f6d5041f79fcc05615a8e34998a4e06ece` |
 | Standard-Referenz | `/Users/christianhaake/Gitea/Agent-Memory/25_Development/standards/haak3-webapps` (`1.2.0-draft`) |
 | Creator-Lock-Commit | `599dc4d59dfb52785d986decc53235a838a15af5` (`creator-source.lock.json`) |
-| Git-Arbeitszustand | Uncommitted Working Tree (kein `git commit` oder `git push` ohne ausdrückliche Freigabe ausführen) |
+| Git-Arbeitszustand | `main` auf `426d31f`, sauber; PR `#28` gemergt; kein Commit, Push oder Deploy ohne ausdrückliche Freigabe |
 
 ## 2. Verbindliche Leitplanken
 
@@ -42,10 +45,14 @@ Das MVP der Anwendung läuft vollständig lokal im Browser und umfasst folgende 
 | `src/state/useProjectState.ts` | `localStorage` (`pic.project.v1`, `pic.project.corrupt-backup.v1`), Undo/Redo |
 | `src/components/` | `PlannerSidebar`, `LegalBanner`, `RemixWorkshop`, `FormatDeck`, `BookmarkSection`, `GlossaryText`, `SkillLibrary`, `ContentPageView` |
 | `src/styles/tokens.css` | Semantische Tokens für Light und Dark Mode (`prefers-color-scheme`), Kontrastprotokoll in `docs/contrast-dark-mode.md` |
-| `skill/pruefungsideen-config/SKILL.md` | KI-Skill zum Erzeugen und Prüfen gültiger `.pruefungsideen`-Dateien |
-| `skill/pruefungsideen-ausarbeitung/SKILL.md` | Zweiter KI-Skill für Aufgaben-Remix 5×4, neue Aufgaben, Bewertungsraster und optionalen `.pruefungsideen`-Entwurf |
 | `src/content/skills.ts` | Statische Bündelung beider Skill-Dateien über Vite-`?raw`-Importe |
 | `src/components/SkillLibrary.tsx` | Skill-Bibliothek in `/hilfe` mit Kopieren, Download (`.md`), 3-Schritte-Anleitung und Aufklappvorschau |
+| `skill/pruefungsideen-config/SKILL.md` | KI-Skill zum Erzeugen und Prüfen gültiger `.pruefungsideen`-Dateien |
+| `skill/pruefungsideen-ausarbeitung/SKILL.md` | Zweiter KI-Skill für Aufgaben-Remix 5×4, neue Aufgaben, Bewertungsraster und optionalen `.pruefungsideen`-Entwurf |
+
+Die Anwendung ist seit `2026-12-16` unter `https://pic.haak3.de` veröffentlicht.
+Der Worker `pruefungsideencreator` liefert Version `6a16ac72-cf9c-4bb3-b22a-054fb06da3e2` mit Tag `426d31f` zu `100 %` Traffic aus.
+Die Custom Domain `pic.haak3.de` wurde beim Deploy angehängt.
 
 ### Zuletzt ausgeführte Prüfungen (`2026-12-16`)
 
@@ -55,12 +62,15 @@ Lokale Umgebung: Node `v26.8.1`, npm `11.19.0` (CI-Ziel in `.node-version`: Node
 | --- | --- | --- |
 | `npm run typecheck` | Lokale Sitzung | Exit `0` |
 | `npm run lint` | Lokale Sitzung | Exit `0`, `0` Warnungen |
-| `npm run build` | Lokale Sitzung | Exit `0` (`dist/assets/index-*.js` ist `666.73 kB`, Chunk-Warnung > `500 kB`) |
+| `BUILD_COMMIT=426d31f6d5041f79fcc05615a8e34998a4e06ece npm run build` | Lokale Sitzung | Exit `0` (`dist/assets/index-*.js` ist `666.73 kB`, Chunk-Warnung > `500 kB`); HTML enthält `build-commit` |
 | `npm run test` | Lokale Sitzung | Exit `0`, `6` Testdateien, `40/40` Tests bestanden |
-| `npm run test:contrast` | Sandbox | Exit `0`, `44` Prüfungen, `0` Abweichungen |
-| `node scripts/sync-creator.mjs /Users/christianhaake/Gitea/Agent-Memory 599dc4d59dfb52785d986decc53235a838a15af5` | Außerhalb Sandbox | Exit `0`, `Changed files including ledger: 0` |
-| `npm run test:e2e:chromium` | Lokale Sitzung, Chromium lokal installiert | Exit `0`, `18` Tests bestanden (u. a. Skill-Bibliothek in `/hilfe`: Kopieren, Download, Vorschau, `320 px` ohne Ueberlauf) |
-| `npm run smoke:production` | Nicht ausgeführt | Stage und Produktion noch nicht veröffentlicht |
+| `npm run test:contrast` | Lokale Sitzung | Exit `0`, `44` Prüfungen, `0` Abweichungen |
+| `node scripts/sync-creator.mjs /Users/christianhaake/Gitea/Agent-Memory 599dc4d59dfb52785d986decc53235a838a15af5` | Lokale Sitzung | Exit `0`, `Changed files including ledger: 0` |
+| `npm run test:e2e:chromium` | Lokale Sitzung, Chromium lokal installiert | Exit `0`, `18` Tests bestanden (u. a. Skill-Bibliothek in `/hilfe`: Kopieren, Download, Vorschau, `320 px` ohne Überlauf) |
+| GitHub Actions `verify` auf `main` | GitHub Actions, Node 22 | Exit `0`, Lauf `49923228408`, `verify` in `59 s`, `18` E2E-Tests bestanden |
+| `npx wrangler deploy --env="" --domains pic.haak3.de --tag 426d31f --message "Deploy main 426d31f6d5041f79fcc05615a8e34998a4e06ece"` | Lokale Sitzung | Exit `0`, Version `6a16ac72-cf9c-4bb3-b22a-054fb06da3e2`, `100 %` Traffic laut `wrangler deployments list` |
+| Live-Prüfung `https://pic.haak3.de` | Cloudflare-Edge über `curl --resolve` gegen `104.21.16.228` | `/`, `/hilfe`, `/ueber`, `/kontakt`, `/unterstuetzung`, `/agb`, `/datenschutz`, `/impressum` liefern HTTP `200`; `build-commit` ist `426d31f6d5041f79fcc05615a8e34998a4e06ece`; Skill-Titel ist im Bundle; CSP- und Security-Header entsprechen `public/_headers` |
+| `npm run smoke:production` | Lokale Sitzung | Nicht ausgeführt: Der lokale Router-Resolver löst `pic.haak3.de` noch nicht auf. DoH liefert die A-Records `104.21.16.228` und `172.67.216.130`; die Live-Prüfung erfolgte deshalb direkt am Edge |
 
 ## 4. Bestätigte Produktentscheidungen
 
@@ -84,18 +94,24 @@ Alle Epics, User Stories, Labels und Milestones liegen in `ChristianHaake/Pruefu
 | `M3: Mehrsprachigkeit (5 Sprachen) & Überregionalität` | `#17` Mehrsprachigkeit & Überregionalität | `#18` Überregionale Rahmenoption, `#19` i18n (`de/en/fr/es/nl`), `#20` Lokalisierte Inhalts-/Rechtsseiten |
 | `M4: QA, Performance, Rechtliches & Release 1.0.0` | `#21` Performance, E2E-QA & Release 1.0.0 | `#22` Code-Splitting (`< 500 kB`), `#23` Playwright-E2E & WCAG, `#24` Rechtstexte, Stage & Live-Smoke |
 
+Epic `#1` ist über PR `#25` gemergt (Merge-Commit `5a9e842`).
+Epic `#6` ist über PR `#28` gemergt (Merge-Commit `426d31f`) und veröffentlicht.
+Die Issues `#6`, `#7` und `#8` sind geschlossen.
+
 ## 6. Empfohlener Start für den übernehmenden Agenten
 
-Epic `#1` ist umgesetzt: `#5`, `#2`, `#3` und `#4` sind implementiert und geprüft. Der Stand ist über Pull Request `#25` in `main` gemergt (Merge-Commit `5a9e842`). Der CI-Lauf auf `main` ist erfolgreich.
+Epic `#1` und Epic `#6` sind abgeschlossen, gemergt und auf `main` geprüft.
+Der Produktionsstand `426d31f` ist unter `https://pic.haak3.de` veröffentlicht.
+Deploy und weitere Commits benötigen eine ausdrückliche Freigabe.
 
-Epic `#6` ist im Working Tree umgesetzt: `#7` (zweiter KI-Skill `pruefungsideen-ausarbeitung`) und `#8` (Skill-Bibliothek in `/hilfe`) sind implementiert und geprüft, aber nicht committet. Commit, Push, Pull Request, Merge und Deploy benötigen eine ausdrückliche Freigabe.
-
-1. Prüfe den offenen Git-Stand mit `git status` und gib Epic `#6` nach Freigabe frei (Commit, Push, PR).
-2. Setze danach die M1-Themen fort oder beginne mit M2 (`#9`–`#16`), sofern der Nutzer dies freigibt.
+1. Prüfe den offenen Git-Stand mit `git status` und lies die offenen M2-Issues (`#9`–`#16`).
+2. Beginne mit M2 (`#9`–`#16`), sofern der Nutzer die nächsten Schritte freigibt.
 3. Führe nach jeder Änderung `npm run typecheck`, `npm run lint`, `npm run test`, `npm run build`, `npm run test:contrast` und `npm run test:e2e:chromium` aus.
-4. Dark Mode folgt bewusst nur der Systemvorgabe. Ein manueller Umschalter mit `localStorage`-Persistenz ist für M3 (`#19`/`#20`) vorgesehen.
-5. Wenn der Nutzer die 33 Formate kommentiert, arbeite die Korrekturen in `src/data/formatsCatalog.ts` (`#16`) ein.
-6. Aktualisiere `docs/development.md` nach jeder abgeschlossenen Meilenstein-Prüfung.
+4. Setze für Produktions-Deploys `BUILD_COMMIT=$(git rev-parse HEAD)` beim Build und übergib `--domains pic.haak3.de` an `wrangler deploy`.
+5. Prüfe nach jedem Deploy den Stempel `meta name="build-commit"` und alle öffentlichen Routen.
+6. Dark Mode folgt bewusst nur der Systemvorgabe. Ein manueller Umschalter mit `localStorage`-Persistenz ist für M3 (`#19`/`#20`) vorgesehen.
+7. Wenn der Nutzer die 33 Formate kommentiert, arbeite die Korrekturen in `src/data/formatsCatalog.ts` (`#16`) ein.
+8. Aktualisiere `docs/development.md` nach jeder abgeschlossenen Meilenstein-Prüfung.
 
 ## 7. Offene Punkte nach Epic #1 und #6
 
@@ -103,6 +119,8 @@ Epic `#6` ist im Working Tree umgesetzt: `#7` (zweiter KI-Skill `pruefungsideen-
 - Der Dark Mode ist gemessen, aber visuell am echten Gerät noch nicht abgenommen (OLED-Kontrast).
 - Die Beispieldaten sind fachliche Inhalte. Der Betreiber prüft die Curricula-Zuordnung der fünf Beispiele vor der Veröffentlichung.
 - Der Bundle-Baustein liegt bei `666.73 kB`. Code-Splitting bleibt Issue `#22` in M4.
-- Pull Request `#25` ist gemergt. Deploy und weitere Commits benötigen eine ausdrückliche Freigabe; Epic `#6` ist im Working Tree umgesetzt, aber nicht committet.
-- Die Domains `pic.haak3.de` und `stage.pic.haak3.de` sind noch nicht veröffentlicht (DNS liefert keinen Eintrag). Der Live-Smoke bleibt bis dahin offen.
+- Die Produktionsroute `pic.haak3.de` wurde per CLI-Option `--domains` an den Worker gehängt. `wrangler.jsonc` definiert diese Route nicht. Prüfe künftige Deploys oder ergänze die Route in der Konfiguration.
+- Stage unter `https://stage.pic.haak3.de` ist nicht bereitgestellt. `wrangler.jsonc` enthält die Stage-Domain `stage.pic.haak3.de`, aber es existiert noch kein Stage-Worker.
+- Der lokale Router-Resolver löste `pic.haak3.de` zum Zeitpunkt der Übergabe noch nicht auf. DoH und der Cloudflare-Edge antworten korrekt.
 - Ob eine konkrete Schul-KI (telli, Fobizz, ChatGPT, Claude, lokales Modell) die beiden Skills ohne Nacharbeit einbindet, prüft der Betreiber. Die Oberfläche bleibt bis M3 deutschsprachig (Exception 1 in `docs/standard-conformance.md`).
+- `docs/development.md` enthält noch die Angabe, dass Live-Smoke und Veröffentlichung ausstehen. Aktualisiere die Tabelle nach der nächsten Prüfung.
