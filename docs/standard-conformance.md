@@ -11,13 +11,13 @@ Last reviewed: `2026-12-16`
 
 ## Exceptions
 
-### Target locales not yet implemented (`en`, `fr`, `es`, `nl`)
+### Content locales `fr`, `es`, `nl` not yet translated; data catalogue German only
 
 ```text
 Rule: Language migration record (docs/app-adoption.md, docs/ui-patterns.md) — family target locale set comprises Deutsch, English, Français, Español, and Nederlands.
-Reason: Initial repository setup starts with a complete German (`de`) shell and placeholder workspace prior to product domain design. Partial or unreviewed translations must not be exposed in the language selector.
-Scope: UI strings, status/error messages, and content/legal pages (`en`, `fr`, `es`, `nl`). In accordance with the single-language rule, the language selector is omitted while only `de` is implemented.
-Temporary or permanent: Temporary (tracked migration issue for initial product rollout).
+Reason: i18n stage 1 (`#19`) ships the full UI chrome in all five locales with `de` fallback. Content pages exist for `en` (`content/en/`, 7 pages); `fr`, `es`, and `nl` fall back to the German page. The 33-format catalogue and curriculum data remain German until stage 2 with operator subject-matter review (`#16`-style gate).
+Scope: Content pages (`fr`, `es`, `nl`), data-catalogue texts (`src/data/formatsCatalog.ts`, `src/data/remixAndGlossary.ts`, `src/data/curriculaNds.ts`), and the two bundled AI skills (German until reviewed).
+Temporary or permanent: Temporary (tracked migration issue for `1.0.0` rollout).
 Review date: Before first public production release (`1.0.0`).
 ```
 
@@ -36,4 +36,10 @@ Review date: Before first public production release (`1.0.0`).
 - **Address convention:** Teacher-facing UI uses `du`; student-facing task prompts provide an explicit `du / ihr` vs. `Sie` toggle.
 - **Contact and feedback destinations:** Uses `apps@haak3.de`, the confirmed Creator brand profiles (`Christian Haake` on LinkedIn, `@_haake` on Instagram and Threads), and the assigned Creator Atlassian forms for bug reports and feature suggestions.
 - **Analytics:** Disabled by default; `public/_headers` enforces `connect-src 'none'`. An alternative header template for Cloudflare Web Analytics is stored inactive under `variants/cloudflare-web-analytics/_headers`.
-- **Legal review status:** `content/agb.md`, `content/datenschutz.md`, and `content/impressum.md` contain draft operator templates and are marked as unapproved drafts until operator sign-off.
+- **Legal review status:** `content/agb.md`, `content/datenschutz.md`, and `content/impressum.md` contain draft operator templates and are marked as unapproved drafts until operator sign-off. The `content/en/` translations of these pages are template drafts too and name the German version as authoritative.
+- **Export suite (`#10`–`#13`):** Local Markdown, DOCX and ODT exports share the neutral document model in `src/domain/exportDocument.ts`. DOCX uses a minimal OOXML writer, ODT an ODF 1.3 writer with stored first `mimetype` entry. Both load `fflate@0.8.4` (MIT) via dynamic import. The print path offers bookmark and full-view modes with an `@page` rule and a print-only header; `connect-src 'none'` stays unchanged.
+- **Bookmark context update (`#13`):** `BookmarkEntry.updatedAt` is additive; files without the field stay valid, invalid values are discarded. The update runs through the undo/redo chain and reports via `CreatorStatus`.
+- **Remix matrix (`#15`):** The 5×4 matrix is a `role="grid"` with `aria-pressed` buttons; picks write into `remix.coreMoveCode`, `remix.evidenceMoveCode`, and the AI-role filter, with a live coupling callout. The three constants follow the `#15` issue wording; the operator reviews the wording fachlich.
+- **Overregional frame (`#18`):** The school form `allgemein` offers a subject-neutral frame without NDS decree paragraphs. NDS references remain as the labelled reference example in curricula data, prompts, and glossary.
+- **i18n stage 1 (`#19`):** `src/i18n/` provides `de|en|fr|es|nl` chrome strings, a header language switch, persistence under `pic.locale.v1`, and `document.documentElement.lang` updates. Unknown locales resolve via browser language with `de` fallback.
+- **Bundle split (`#22`):** `chunkSizeWarningLimit: 500` with rolldown `advancedChunks` for `formats` and `vendor`; `ContentPageView` (including `react-markdown`) loads via `React.lazy`, export writers via dynamic import. All chunks stay below `500 kB`.

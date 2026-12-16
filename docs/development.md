@@ -1,5 +1,20 @@
 # Entwicklung und Prüfstatus
 
+## Stand 2026-12-17 (Wellen W0–W4, Branch `feat/export-suite`)
+
+| Bereich | Stand |
+| --- | --- |
+| Lokale Prüf-Runtime | Node.js `v26.8.1`, npm `11.19.0` (Ziel-Runtime `22.13.0`; CI nutzt Node `22`) |
+| W0 (`feat/m1-closeout`) | `npm run typecheck`, `npm run lint`, `npm run test` (`40/40`), `npm run test:contrast` (`44`, `0` Abweichungen), `npm run build`, `npm run test:e2e:chromium` (`18`) — alle Exit `0` |
+| W1 Export-Suite (`#10`–`#13`) | `markdownExport`, `docxExport`, `odtExport` mit `fflate@0.8.4` (MIT, dynamischer Import); Druckmodi `merkliste`/`gesamt` mit `@page` und `.print-header`; Merklisten-Kontext-Update mit `updatedAt`; 6 Menüeinträge; Tests: `13` Export-Tests, E2E `exports.spec.ts` (`3`) — Exit `0` |
+| W2 Remix (`#15`) | `REMIX_CONSTANTS` auf Issue-Fassung umgestellt (Kriterientransparenz, Quellen-/KI-Transparenz, Eigenleistung); tastaturbedienbare 5×4-Matrix mit `aria-pressed`, `role="grid"` und Live-Kopplungs-Ampel; `fbgExport.test.ts` deckt alle `33` Formate ab; `#16`-Prüfliste als Issue-Kommentar (Betreiber-Gate) |
+| W3 (`#18`, `#19`, `#20`) | Schulform `allgemein` mit 25 Fächern und sachlichem Rahmen ohne NDS-Paragrafenpflicht; NDS-Wordschweif in UI, Prompts und Glossar neutralisiert; i18n Stufe 1 (`src/i18n/`), Sprachumschalter, `pic.locale.v1`, 5 Locales für UI-Chrome; `content/en/` mit 7 Seiten, `fr`/`es`/`nl` fallen auf Deutsch zurück (getestet) |
+| W4 (`#22`–`#24`) | `chunkSizeWarningLimit: 500`, `advancedChunks` (rolldown): `index` `174.92 kB`, `vendor` `230.88 kB`, `formats` `110.58 kB`, `ContentPageView` lazy `184.68 kB`, Export-Chunks dynamisch — keine Chunk-Warnung; `workshop.spec.ts` (`3` Tests); `wrangler.jsonc` mit Produktionsroute `pic.haak3.de` |
+| Gesamtprüfung nach allen Wellen | `npm run typecheck` Exit `0`; `npm run lint` Exit `0`, `0` Warnungen; `npm run test` Exit `0`, `70` Tests; `npm run build` Exit `0`; `npm run test:contrast` Exit `0`, `44` Prüfungen, `0` Abweichungen; `npm run test:e2e:chromium` Exit `0`, `26` Tests |
+| Nicht ausgeführt | `npm run smoke:production` und Live-Deploy: Deploy und Push brauchen die Freigabe des Betreibers; Stage-Worker und DNS für `stage.pic.haak3.de` fehlen weiter |
+
+## Historisch: Stand 2026-12-16
+
 | Bereich | Stand (2026-12-16) |
 | --- | --- |
 | Ziel-Runtime (CI & `.node-version`) | Node.js `22.13.0` (`>=22.13.0 <23`), npm `>=10` |
