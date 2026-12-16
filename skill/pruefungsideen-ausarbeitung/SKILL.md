@@ -78,9 +78,9 @@ Eine Setzung (WOMIT), ein Zug im Kern, ein Zug in WORAN sowie ein Kopplungs-Chec
 
 ### Die 3 Konstanten
 
-- Zieltransparenz: Lernziel und Bewertungskriterien stehen vor Arbeitsbeginn fest.
-- Rückmeldeschleife: Mindestens ein formatives Feedback im Prozess mit anschließender Überarbeitung.
-- Reflexion: Kurzer Rückblick auf das eigene Vorgehen, Schwierigkeiten und ggf. die KI-Nutzung.
+- Kriterientransparenz: Lernziel und Bewertungskriterien stehen vor Arbeitsbeginn offen.
+- Quellen-/KI-Transparenz: Erlaubte und genutzte Quellen sowie KI-Werkzeuge werden offengelegt.
+- Eigenleistung: Der überprüfbare eigene Beitrag wird mit passender Evidenz gesichert.
 
 ### Kopplungsregeln
 

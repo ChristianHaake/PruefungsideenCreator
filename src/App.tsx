@@ -41,7 +41,7 @@ import { CONTENT_PAGES, resolveRoute } from './content/pages';
 import { SUBJECTS } from './data/curriculaNds';
 import { EXAMPLE_PROJECTS, type ExampleProject } from './data/exampleProjects';
 import type { ExamFormat } from './data/formatsCatalog';
-import type { GlossaryEntry } from './data/remixAndGlossary';
+import type { AiRoleId, GlossaryEntry } from './data/remixAndGlossary';
 import {
   buildFbgFilename,
   buildFeedbackbogenConfigV5,
@@ -610,6 +610,13 @@ export function App() {
     [project.filters],
   );
 
+  const handleSetAiRole = useCallback(
+    (aiRole: AiRoleId) => {
+      updateFilters({ aiRole });
+    },
+    [updateFilters],
+  );
+
   const handleSelectGlossaryTerm = useCallback(
     (entry: GlossaryEntry, trigger: HTMLElement) => {
       dialogReturnRef.current = trigger;
@@ -887,6 +894,7 @@ export function App() {
                 filters={project.filters}
                 remix={project.remix}
                 onUpdateRemix={updateRemix}
+                onSetAiRole={handleSetAiRole}
                 onSaveRemixBookmark={handleSaveRemixBookmark}
                 onSaveAiImportBookmark={handleSaveAiImportBookmark}
                 onCopyText={handleCopyText}

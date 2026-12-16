@@ -115,7 +115,7 @@ export function buildRemixPrompt(
   return `Arbeite nach dem Modell „Aufgaben-Remix 5×4“ (Hauke Pölert, v2.2, CC BY-SA 4.0, nach Manuel Flick).
 Ebene 1 (didaktischer Kern): WOZU, WAS, WIE.
 Ebene 2 (KI-Schicht): WOMIT als verpflichtende Setzung der KI-Rolle und WORAN als Evidenz der Eigenleistung.
-Konstanten: Zieltransparenz vorab, mindestens eine Rückmeldeschleife mit Überarbeitung, abschließende Reflexion.
+Konstanten: Kriterientransparenz vorab, Quellen-/KI-Transparenz im Prozess, gesicherte Eigenleistung mit passender Evidenz.
 Planungsregel: Eine Setzung (WOMIT), ein Zug im Kern, ein Zug in WORAN sowie ein Kopplungs-Check (je offener KI, desto verbindlicher die Evidenz; K 01 ohne beaufsichtigtes Setting ist nur eine Bitte).
 
 Bausteine:

@@ -261,9 +261,9 @@ export const REMIX_DIMENSIONS: readonly {
 ];
 
 export const REMIX_CONSTANTS: readonly string[] = [
-  'Zieltransparenz: Lernziel und Bewertungskriterien stehen vor Arbeitsbeginn fest.',
-  'Rückmeldeschleife: Mindestens ein formatives Feedback im Prozess mit anschließender Überarbeitung.',
-  'Reflexion: Kurzer Rückblick auf das eigene Vorgehen, Schwierigkeiten und ggf. die KI-Nutzung.',
+  'Kriterientransparenz: Lernziel und Bewertungskriterien stehen vor Arbeitsbeginn offen.',
+  'Quellen-/KI-Transparenz: Erlaubte und genutzte Quellen sowie KI-Werkzeuge werden offengelegt.',
+  'Eigenleistung: Der überprüfbare eigene Beitrag wird mit passender Evidenz gesichert.',
 ];
 
 export interface SliderDimension {
@@ -456,21 +456,21 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     term: 'Konstanten (Remix 5×4)',
     aliases: ['Konstanten'],
     definition:
-      'Drei Grundsätze, die bei jeder zeitgemäßen Prüfungsaufgabe gelten: Zieltransparenz vorab, mindestens eine Rückmeldeschleife im Prozess und eine abschließende Reflexion.',
+      'Drei Grundsätze, die bei jeder zeitgemäßen Prüfungsaufgabe gelten: Kriterientransparenz vorab, Quellen-/KI-Transparenz im Prozess und eine gesicherte Eigenleistung.',
   },
   {
     id: 'ziel',
-    term: 'Zieltransparenz',
-    aliases: ['Zieltransparenz'],
+    term: 'Kriterientransparenz',
+    aliases: ['Kriterientransparenz', 'Zieltransparenz'],
     definition:
-      'Lernende kennen Lernziele und Bewertungskriterien vor Beginn der Arbeitsphase.',
+      'Lernende kennen Lernziel und Bewertungskriterien vor Beginn der Arbeitsphase.',
   },
   {
     id: 'rueck',
-    term: 'Rückmeldeschleife',
-    aliases: ['Rückmeldeschleife'],
+    term: 'Quellen-/KI-Transparenz',
+    aliases: ['Quellen-/KI-Transparenz'],
     definition:
-      'Mindestens eine Rückmeldung (durch Lehrkraft, Peers oder Leitplanken-KI) während des Arbeitsprozesses, auf die eine echte Überarbeitung folgt.',
+      'Die Aufgabe legt offen, welche Quellen und KI-Werkzeuge erlaubt sind; genutzte Hilfsmittel werden im Prozess sichtbar gemacht.',
   },
   {
     id: 'tutor',
