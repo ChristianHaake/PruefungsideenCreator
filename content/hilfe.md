@@ -6,11 +6,11 @@
 
 ## Schnellstart
 
-1. Wähle in der linken Planungsleiste **Schulform (Niedersachsen)**, **Fach**, **Jahrgang** und optional **Kerncurriculum-Kompetenzen**.
+1. Wähle in der linken Planungsleiste **Schulform & Rahmen** (überregional oder Referenz Niedersachsen), **Fach**, **Jahrgang** und optional **Kerncurriculum-Kompetenzen**.
 2. Lege **Zeitrahmen**, **Sozialform**, **Technik**, **KI-Rolle (`K01`–`K04`)**, **Ansprache für Lernende (`du` / `Sie`)** und die **Schieberegler** fest.
 3. Prüfe den **Erlass-Hinweis** oben, öffne passende Karteikarten aus den **33 Prüfungsformaten** und exportiere bei Bedarf direkt eine fertige **Feedbackbogen-Generator Config v5 (`.json`)** für [fbg.haak3.de](https://fbg.haak3.de/).
 4. Nutze den **Aufgaben-Remix 5×4** zum lokalen Umbau bestehender Aufgaben oder kopiere einen **Prompt für Schul-KI** (telli, Fobizz, ChatGPT, Claude – gib dabei keine personenbezogenen Schülerdaten ein!).
-5. Sammle deine Auswahl in der **Merkliste**, drucke sie oder sichere den gesamten Stand über `Projekt` → `Speichern`.
+5. Sammle deine Auswahl in der **Merkliste**, exportiere sie über `Exportieren` (Markdown `.md`, Druck-PDF, Word `.docx`, LibreOffice `.odt`) oder sichere den gesamten Stand über `Projekt` → `Projekt speichern (.pruefungsideen)`.
 
 
 ## Schul-KI-Workflow
@@ -36,7 +36,7 @@ Die Skills sind statische Textdateien; die App sendet keine Daten an KI-Dienste.
 ## Unterstützte Geräte und Dateien
 
 - Aktuelle Versionen von Chromium/Chrome, Edge, Firefox und Safari (Desktop, Tablet und Smartphone ab `320` CSS-Pixeln Breite).
-- Projektdateien im Format `.pruefungsideen` (JSON, Schema-Version `1`) bis maximal `2 MB` Dateigröße.
+- Projektdateien im Format `.pruefungsideen` (JSON, Schema-Version `2`; ältere Dateien der Schema-Version `1` werden beim Öffnen automatisch migriert) bis maximal `2 MB` Dateigröße.
 - Im privaten Browsermodus oder bei blockiertem Web-Storage funktioniert die Bearbeitung während der geöffneten Sitzung; sichere dein Ergebnis vor dem Schließen des Tabs über `Projekt` → `Speichern`.
 
 ## Feedback

@@ -15,12 +15,11 @@ test('Matrix-Auswahl synchronisiert Remix und Kopplungs-Ampel', async ({
 }) => {
   const grid = await openMatrix(page);
 
-  await grid
-    .getByRole('button', { name: /D 01 Urteilen & Position beziehen/ })
-    .click();
-  await expect(
-    grid.getByRole('button', { name: /D 01 Urteilen & Position beziehen/ }),
-  ).toHaveAttribute('aria-pressed', 'true');
+  await grid.getByTestId('matrix-move-D-01').click();
+  await expect(grid.getByTestId('matrix-move-D-01')).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
   await expect(page.locator('#rm-zug')).toHaveValue('D 01');
 
   // Live-Ampel erscheint erst mit eingefügter Aufgabe.
@@ -30,12 +29,11 @@ test('Matrix-Auswahl synchronisiert Remix und Kopplungs-Ampel', async ({
   await expect(page.getByRole('status')).toContainText('Kopplungs-Check (live)');
 
   // KI-Setzung in der Matrix steuert die Planungsfilter.
-  await grid
-    .getByRole('button', { name: /K 01 Ohne KI – begründet begrenzt/ })
-    .click();
-  await expect(
-    grid.getByRole('button', { name: /K 01 Ohne KI – begründet begrenzt/ }),
-  ).toHaveAttribute('aria-pressed', 'true');
+  await grid.getByTestId('matrix-move-K-01').click();
+  await expect(grid.getByTestId('matrix-move-K-01')).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
 });
 
 test('Matrix bleibt ohne horizontalen Überlauf bei 320 und 768 Pixel', async ({
@@ -49,8 +47,6 @@ test('Matrix bleibt ohne horizontalen Überlauf bei 320 und 768 Pixel', async ({
       () => document.documentElement.scrollWidth - window.innerWidth,
     );
     expect(overflow).toBeLessThanOrEqual(0);
-    await expect(
-      grid.getByRole('button', { name: 'E 01 Echtzeit-Evidenz', exact: true }),
-    ).toBeVisible();
+    await expect(grid.getByTestId('matrix-move-E-01')).toBeVisible();
   }
 });

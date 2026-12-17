@@ -7,17 +7,17 @@
 ## Snelstart
 
 1. Kies links het **schooltype**, het **vak**, de **jaargang** en optioneel de **curriculumcompetenties**.
-2. Stel de **tijdsduur**, **sociale vorm**, **techniek**, **AI-rol (`K01`–`K04`)**, **aanspreekvorm voor leerlingen (`du` / `Sie`)** en de **schuifregelaars** in.
+2. Stel de **tijdsduur**, **sociale vorm**, **techniek**, **AI-rol (`K01`–`K04`)**, **aanspreekvorm voor leerlingen (`je` / `u`)** en de **schuifregelaars** in.
 3. Controleer de **besluitindicatie** bovenaan, open passende kaarten uit de **33 examenformaten** en exporteer indien nodig een kant-en-klare **config v5 van de feedbackformulier-generator (`.json`)** voor [fbg.haak3.de](https://fbg.haak3.de/).
 4. Gebruik de **opdrachtremix 5×4** om een bestaande opdracht lokaal om te bouwen of kopieer een **prompt voor de school-AI** (telli, Fobizz, ChatGPT, Claude – voer geen persoonsgegevens van leerlingen in).
-5. Verzamel je keuze in **favorieten**, print ze of bewaar de volledige stand via `Project` → `Project opslaan`.
+5. Verzamel je keuze in **favorieten**, exporteer ze via `Exporteren` (Markdown `.md`, print-PDF, Word `.docx`, LibreOffice `.odt`) of bewaar de volledige stand via `Project` → `Project opslaan (.pruefungsideen)`.
 
 ## Werkwijze met de school-AI
 
 In het gedeelte **AI-skills voor je school-AI** onder deze pagina staan twee skills om te kopiëren en te downloaden: de uitwerkingsskill voor opdrachtremix 5×4, beoordelingsraster en optionele `.pruefungsideen`-ontwerpen, en de configskill voor geldige `.pruefungsideen`-projectbestanden.
 
 1. Kopieer de skill of download het `.md`-bestand en laad het in je school-AI.
-2. Werk een opdracht uit met schooltype, vak, jaargang, thema, AI-rol en aanspreekvorm (`du` / `ihr` of `Sie`).
+2. Werk een opdracht uit met schooltype, vak, jaargang, thema, AI-rol en aanspreekvorm (`je` / `jullie` of `u`).
 3. Importeer het gegenereerde `.pruefungsideen`-bestand via `Project` → `Project laden …`.
 
 De skills zijn statische tekstbestanden; de app stuurt geen gegevens naar AI-diensten. Voer geen persoonsgegevens van leerlingen in externe AI-tools in.
@@ -35,7 +35,7 @@ Via `Project` → `Resetten` (met bevestigingsdialoog) verwijder je het huidige 
 ## Ondersteunde apparaten en bestanden
 
 - Actuele versies van Chromium/Chrome, Edge, Firefox en Safari (desktop, tablet en smartphone vanaf `320` CSS-pixels breed).
-- Projectbestanden in het formaat `.pruefungsideen` (JSON, schemaversie `1`) tot `2 MB` bestandsgrootte.
+- Projectbestanden in het formaat `.pruefungsideen` (JSON, schemaversie `2`; oudere bestanden van versie `1` worden bij het openen automatisch gemigreerd) tot `2 MB` bestandsgrootte.
 - In privénavigatie of bij geblokkeerde webopslag werkt bewerken tijdens de geopende sessie; bewaar je resultaat vóór het sluiten van het tabblad via `Project` → `Project opslaan`.
 
 ## Feedback

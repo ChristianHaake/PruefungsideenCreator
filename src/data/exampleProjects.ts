@@ -1,8 +1,12 @@
 import type { ExamIdeaProject } from '../domain/projectCodec';
+import { competencyId } from './curriculaNds';
 
 /**
  * Kuratierte Beispielprojekte fuer die Beispielbibliothek.
  * Die Daten sind lokal, statisch und ohne Netzzugriff.
+ * Kompetenzbezuege sind sprachneutrale IDs (Schema 2, #31);
+ * die sprachtragenden Texte (Label, Beschreibung, Thema) liegen
+ * im Overlay src/data/locales/<locale>/examples.ts.
  */
 export interface ExampleProject {
   id: string;
@@ -12,6 +16,14 @@ export interface ExampleProject {
 }
 
 const EXAMPLE_UPDATED_AT = '2026-12-16T12:00:00.000Z';
+
+/**
+ * Literal statt Import: exampleProjects liegt bewusst unterhalb des
+ * projectCodec/plannerEngine-Katalogverbunds, um einen Zirkelbezug zu
+ * vermeiden. Der Wert muss PROJECT_SCHEMA_VERSION (2) entsprechen; der
+ * Laufzeitvalidierungstest der Beispielbibliothek stellt das sicher.
+ */
+const EXAMPLE_SCHEMA_VERSION = 2 as const;
 
 function buildExample(
   id: string,
@@ -25,7 +37,7 @@ function buildExample(
     description,
     project: {
       format: 'haak3.pruefungsideen',
-      schemaVersion: 1,
+      schemaVersion: EXAMPLE_SCHEMA_VERSION,
       updatedAt: EXAMPLE_UPDATED_AT,
       filters,
       remix: {
@@ -51,10 +63,7 @@ export const EXAMPLE_PROJECTS: readonly ExampleProject[] = [
       subject: 'de',
       grade: 8,
       topic: 'Kurzgeschichten',
-      selectedCompetencies: [
-        'Sprechen und Zuhören',
-        'Lesen – mit Texten und Medien umgehen',
-      ],
+      selectedCompetencyIds: [competencyId('de', 'sek1', 0), competencyId('de', 'sek1', 2)],
       selectedK4: ['k', 'r'],
       timeFrame: '2',
       socialForm: 'x',
@@ -76,7 +85,7 @@ export const EXAMPLE_PROJECTS: readonly ExampleProject[] = [
       subject: 'de',
       grade: 3,
       topic: 'Vorgangsbeschreibung',
-      selectedCompetencies: ['Sprechen und Zuhören', 'Lesen'],
+      selectedCompetencyIds: [competencyId('de', 'gs', 0), competencyId('de', 'gs', 4)],
       selectedK4: ['r'],
       timeFrame: '1',
       socialForm: 'G',
@@ -98,7 +107,7 @@ export const EXAMPLE_PROJECTS: readonly ExampleProject[] = [
       subject: 'ma',
       grade: 10,
       topic: 'Quadratische Funktionen',
-      selectedCompetencies: ['Funktionaler Zusammenhang'],
+      selectedCompetencyIds: [competencyId('ma', 'sek1', 9)],
       selectedK4: ['k', 'r'],
       timeFrame: '2',
       socialForm: 'E',
@@ -120,7 +129,7 @@ export const EXAMPLE_PROJECTS: readonly ExampleProject[] = [
       subject: 'en',
       grade: 9,
       topic: 'Short stories',
-      selectedCompetencies: ['Leseverstehen', 'Schreiben'],
+      selectedCompetencyIds: [competencyId('en', 'sek1', 1), competencyId('en', 'sek1', 3)],
       selectedK4: ['o', 'k'],
       timeFrame: '2',
       socialForm: 'G',
@@ -142,10 +151,7 @@ export const EXAMPLE_PROJECTS: readonly ExampleProject[] = [
       subject: 'gesch',
       grade: 11,
       topic: 'Industrialisierung in Europa',
-      selectedCompetencies: [
-        'Methodenkompetenz (Quellen- und Darstellungsarbeit)',
-        'Urteilskompetenz',
-      ],
+      selectedCompetencyIds: [competencyId('gesch', 'sek1', 1), competencyId('gesch', 'sek1', 3)],
       selectedK4: ['k', 'r'],
       timeFrame: '3',
       socialForm: 'G',

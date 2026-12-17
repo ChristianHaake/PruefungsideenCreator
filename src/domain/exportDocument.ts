@@ -1,27 +1,13 @@
-import {
-  SCHOOL_FORMS,
-  SUBJECTS,
-  getLegalGuidance,
-} from '../data/curriculaNds';
-import { EXAM_FORMATS, formatStudentTask } from '../data/formatsCatalog';
-import {
-  AGILE_METHODS,
-  AI_ROLE_OPTIONS,
-  PDCA_STEPS,
-  REMIX_CONSTANTS,
-  SOCIAL_OPTIONS,
-  TECH_OPTIONS,
-  TIME_OPTIONS,
-  type StudentAddress,
-} from '../data/remixAndGlossary';
+import type { StudentAddress } from '../data/remixAndGlossary';
+import { deCatalog, fill, type Catalog } from '../data/catalog';
 import {
   buildContextLabel,
   buildEvaluationToolkit,
-  buildFormatSummaryText,
   describeActiveSliders,
   scoreFormats,
   type PlannerFilters,
 } from './plannerEngine';
+import { formatStudentTask } from '../data/formatsCatalog';
 import type { BookmarkEntry, ExamIdeaProject } from './projectCodec';
 
 export type ExportAbschnittTyp =
@@ -58,10 +44,21 @@ export interface ExportDocumentMeta {
   erlasshinweis: string;
 }
 
+/** Sprachtragende Rahmenlabels fuer die Renderer (Markdown/DOCX/ODT/Druck). */
+export interface ExportDocumentLabels {
+  context: string;
+  date: string;
+  address: string;
+  decree: string;
+  addressInformal: string;
+  addressFormal: string;
+}
+
 export interface ExportDocument {
   meta: ExportDocumentMeta;
   rahmenLabel: string;
   marke: StudentAddress;
+  labels: ExportDocumentLabels;
   abschnitte: readonly ExportAbschnitt[];
 }
 
@@ -70,113 +67,111 @@ export interface ExportOptions {
   datum?: string;
 }
 
-function findFormatBookmarkFormat(entry: BookmarkEntry) {
-  return EXAM_FORMATS.find((format) => format.id === entry.formatId) ?? null;
+function findFormatBookmarkFormat(catalog: Catalog, entry: BookmarkEntry) {
+  return catalog.formats.find((format) => format.id === entry.formatId) ?? null;
 }
 
 /**
- * Erzeugt ein sprachneutrales Dokumentmodell aus dem Projektzustand.
- * Alle Renderer (Markdown, DOCX, ODT, Druckkopfzeile) bauen darauf auf.
+ * Erzeugt das Dokumentmodell aus dem Projektzustand in der Sprache des
+ * Katalogs (#37). Alle Renderer (Markdown, DOCX, ODT, Druckkopfzeile) bauen
+ * darauf auf; gemerkte Eintraege behalten ihre gespeicherten Texte.
  */
 export function buildExportDocument(
   project: ExamIdeaProject,
+  catalog: Catalog = deCatalog,
   options: ExportOptions = {},
 ): ExportDocument {
   const filters: PlannerFilters = project.filters;
-  const sub = SUBJECTS[filters.subject];
-  const sf = SCHOOL_FORMS[filters.schoolForm];
-  const legal = getLegalGuidance(filters.schoolForm, filters.subject);
+  const { texts } = catalog;
+  const exp = texts.export;
+  const sub = catalog.subjects[filters.subject];
+  const sf = catalog.schoolForms[filters.schoolForm];
+  const legal = catalog.legal(filters.schoolForm, filters.subject);
   const datum = options.datum ?? new Date().toISOString();
   const cleanTopic = filters.topic.trim();
-  const context = buildContextLabel(filters);
+  const context = buildContextLabel(filters, catalog);
 
   const timeLabel =
-    TIME_OPTIONS.find((t) => t.id === filters.timeFrame)?.label ?? '';
+    catalog.timeOptions.find((t) => t.id === filters.timeFrame)?.label ?? '';
   const socialLabel =
-    SOCIAL_OPTIONS.find((s) => s.id === filters.socialForm)?.label ?? '';
+    catalog.socialOptions.find((s) => s.id === filters.socialForm)?.label ?? '';
   const techLabel =
-    TECH_OPTIONS.find((t) => t.id === filters.techLevel)?.label ?? '';
+    catalog.techOptions.find((t) => t.id === filters.techLevel)?.label ?? '';
   const aiLabel =
-    AI_ROLE_OPTIONS.find((k) => k.id === filters.aiRole)?.label ?? '';
-  const addressLabel = filters.studentAddress === 'sie' ? 'Sie' : 'du/ihr';
+    catalog.aiRoleOptions.find((k) => k.id === filters.aiRole)?.label ?? '';
+  const addressLabel =
+    filters.studentAddress === 'sie' ? exp.addressFormal : exp.addressInformal;
 
   const rahmenBullets = [
-    `Schulform: ${sf.name}`,
-    `Jahrgang: ${filters.grade}`,
-    `Fach: ${sub.name}`,
-    `Thema: ${cleanTopic || 'offen'}`,
-    `Zeitrahmen: ${timeLabel}`,
-    `Sozialform: ${socialLabel}`,
-    `Technik: ${techLabel}`,
-    `KI-Setzung: ${aiLabel}`,
-    `Ansprache: ${addressLabel}`,
+    `${exp.labelSchoolForm}: ${sf.name}`,
+    `${exp.labelGrade}: ${filters.grade}`,
+    `${exp.labelSubject}: ${sub.name}`,
+    `${exp.labelTopic}: ${cleanTopic || exp.topicOpen}`,
+    `${exp.labelTime}: ${timeLabel}`,
+    `${exp.labelSocial}: ${socialLabel}`,
+    `${exp.labelTech}: ${techLabel}`,
+    `${exp.labelAi}: ${aiLabel}`,
+    `${exp.labelAddress}: ${addressLabel}`,
   ];
-  const sliderNotes = describeActiveSliders(filters.sliders);
+  const sliderNotes = describeActiveSliders(filters.sliders, catalog);
   if (sliderNotes.length > 0) {
-    rahmenBullets.push(`Schieberegler: ${sliderNotes.join('; ')}`);
+    rahmenBullets.push(`${exp.labelSliders}: ${sliderNotes.join('; ')}`);
   }
   if (filters.agileMethods.length > 0) {
     const agile = filters.agileMethods
-      .map((id) => `${AGILE_METHODS[id].label}: ${AGILE_METHODS[id].description}`)
+      .map(
+        (id) =>
+          `${catalog.agileMethods[id].label}: ${catalog.agileMethods[id].description}`,
+      )
       .join('; ');
-    rahmenBullets.push(`Agile Methoden: ${agile}`);
+    rahmenBullets.push(`${exp.labelAgile}: ${agile}`);
   }
 
   const formatBookmarks = project.bookmarks.filter(
-    (b) => b.kind === 'format' && findFormatBookmarkFormat(b),
+    (b) => b.kind === 'format' && findFormatBookmarkFormat(catalog, b),
   );
-  const textBookmarks = project.bookmarks.filter(
-    (b) => b.kind !== 'format',
-  );
+  const textBookmarks = project.bookmarks.filter((b) => b.kind !== 'format');
 
-  const empfohlen = scoreFormats(filters)
+  const empfohlen = scoreFormats(filters, catalog)
     .filter((s) => s.isRecommended)
     .slice(0, 8)
     .map((s) => s.format.title);
 
   const formateAbschnitt: ExportAbschnitt = {
     typ: 'formate',
-    titel: 'Formate und Merkliste',
+    titel: exp.sectionFormats,
     absaetze:
       formatBookmarks.length === 0 && empfohlen.length === 0
-        ? ['Es sind noch keine Formate gemerkt oder empfohlen.']
+        ? [exp.formatsEmpty]
         : [],
     bullets: empfohlen,
     eintraege: formatBookmarks.map((entry) => {
-      const format = findFormatBookmarkFormat(entry)!;
-      const scored = scoreFormats(filters).find(
-        (s) => s.format.id === format.id,
-      );
-      const summary = scored
-        ? buildFormatSummaryText(scored, filters)
-        : entry.text;
+      const bullets =
+        entry.updatedAt && entry.updatedAt !== entry.savedAt
+          ? [fill(exp.contextUpdated, { date: entry.updatedAt.slice(0, 10) })]
+          : [];
       return {
         titel: entry.title,
-        absaetze: [summary],
-        bullets:
-          entry.updatedAt && entry.updatedAt !== entry.savedAt
-            ? [`Kontext aktualisiert am ${entry.updatedAt.slice(0, 10)}`]
-            : [],
+        // Gespeicherte Texte bleiben in ihrer Sprache (#31).
+        absaetze: [entry.text],
+        bullets,
       };
     }),
   };
 
   const aufgabenAbschnitt: ExportAbschnitt = {
     typ: 'aufgaben',
-    titel: 'Aufgabenimpulse (du/ihr und Sie)',
-    absaetze:
-      formatBookmarks.length === 0
-        ? ['Merke ein Format, um Aufgabenimpulse zu exportieren.']
-        : [],
+    titel: exp.sectionTasks,
+    absaetze: formatBookmarks.length === 0 ? [exp.tasksEmpty] : [],
     bullets: [],
     eintraege: formatBookmarks.map((entry) => {
-      const format = findFormatBookmarkFormat(entry)!;
+      const format = findFormatBookmarkFormat(catalog, entry)!;
       return {
         titel: entry.title,
         absaetze: [],
         bullets: [
-          `du/ihr: ${formatStudentTask(format, cleanTopic, 'du')}`,
-          `Sie: ${formatStudentTask(format, cleanTopic, 'sie')}`,
+          `${exp.addressInformal}: ${formatStudentTask(format, cleanTopic, 'du')}`,
+          `${exp.addressFormal}: ${formatStudentTask(format, cleanTopic, 'sie')}`,
         ],
       };
     }),
@@ -184,14 +179,16 @@ export function buildExportDocument(
 
   const bewertungAbschnitt: ExportAbschnitt = {
     typ: 'bewertung',
-    titel: 'Bewertungsbaukasten',
+    titel: exp.sectionAssessment,
     absaetze: [
-      `Konstanten des Aufgaben-Remix 5×4: ${REMIX_CONSTANTS.join(' | ')}`,
+      fill(exp.constantsLine, {
+        constants: catalog.remixConstants.join(' | '),
+      }),
     ],
     bullets: [],
     eintraege: formatBookmarks.map((entry) => {
-      const format = findFormatBookmarkFormat(entry)!;
-      const toolkit = buildEvaluationToolkit(format, filters);
+      const format = findFormatBookmarkFormat(catalog, entry)!;
+      const toolkit = buildEvaluationToolkit(format, filters, catalog);
       return {
         titel: entry.title,
         absaetze: [],
@@ -204,11 +201,8 @@ export function buildExportDocument(
 
   const merklisteAbschnitt: ExportAbschnitt = {
     typ: 'merkliste',
-    titel: 'Weitere Merklisteneinträge',
-    absaetze:
-      textBookmarks.length === 0
-        ? ['Die Merkliste enthält keine Remix- oder KI-Entwürfe.']
-        : [],
+    titel: exp.sectionBookmarks,
+    absaetze: textBookmarks.length === 0 ? [exp.bookmarksEmpty] : [],
     bullets: [],
     eintraege: textBookmarks.map((entry) => ({
       titel: entry.title,
@@ -219,7 +213,7 @@ export function buildExportDocument(
 
   return {
     meta: {
-      titel: cleanTopic || `Prüfungsideen ${sub.name}`,
+      titel: cleanTopic || fill(exp.titleFallback, { subject: sub.name }),
       schulform: sf.name,
       fach: sub.name,
       jahrgang: filters.grade,
@@ -229,16 +223,24 @@ export function buildExportDocument(
     },
     rahmenLabel: context,
     marke: filters.studentAddress,
+    labels: {
+      context: exp.labelContext,
+      date: exp.labelDate,
+      address: exp.labelAddress,
+      decree: exp.labelDecree,
+      addressInformal: exp.addressInformal,
+      addressFormal: exp.addressFormal,
+    },
     abschnitte: [
       {
         typ: 'rahmen',
-        titel: 'Rahmenbedingungen',
+        titel: exp.sectionFrame,
         absaetze: [],
         bullets: rahmenBullets,
       },
       {
         typ: 'erlass',
-        titel: 'Erlasshinweis',
+        titel: exp.sectionDecree,
         absaetze: [`${legal.badge}: ${legal.summary}`, legal.details, legal.generalNote],
         bullets: [],
       },
@@ -248,9 +250,9 @@ export function buildExportDocument(
       merklisteAbschnitt,
       {
         typ: 'pdca',
-        titel: 'An der Schule verankern (PDCA)',
+        titel: exp.sectionPdca,
         absaetze: [],
-        schritte: PDCA_STEPS.map((step) => `${step.phase}: ${step.text}`),
+        schritte: catalog.pdcaSteps.map((step) => `${step.phase}: ${step.text}`),
         bullets: [],
       },
     ],
@@ -299,3 +301,4 @@ export function buildExportFileStem(topic: string, subjectName: string): string 
     .slice(0, 48);
   return sanitized || 'pruefungsideen';
 }
+

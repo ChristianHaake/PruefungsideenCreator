@@ -1,9 +1,7 @@
 import type { CreatorLocale } from '../creator/creator-copy';
 
 /**
- * UI-Chrome-Texte der Stufe-1-Migration (#19).
- * Katalog- und Formatinhalte bleiben in dieser Etappe deutsch
- * und fallen fuer andere Locales auf de zurueck.
+ * UI- und Komponententexte fuer alle fuenf haak3-Zielsprachen (#19).
  */
 const de = {
   skipLink: 'Zum Hauptinhalt springen',
@@ -243,6 +241,12 @@ const de = {
   legalFrame: 'Rahmen',
   legalDecreeFrame: 'Erlassrahmen',
   gradeShort: 'Jahrgang {n}',
+  statusCatalogFallback:
+    'Katalog auf {language} konnte nicht geladen werden. Es werden deutsche Inhalte angezeigt.',
+  statusMigrationDropped:
+    '{n} Kompetenzbereiche aus der alten Projektdatei konnten keiner Kerncurriculum-Kompetenz zugeordnet werden und wurden entfernt.',
+  bookmarkLocaleBadge: 'Sprache: {label}',
+  bookmarkContextLocaleBadge: 'Kontext: {label}',
 } as const;
 
 export type UiKey = keyof typeof de;
@@ -354,8 +358,8 @@ const en: Record<UiKey, string> = {
   plannerTopicLabel: 'Topic / teaching unit',
   plannerTopicPlaceholder: 'e.g. short stories, linear functions, climate change',
   plannerAddressLabel: 'Address in student task prompts',
-  plannerAddressDu: 'informal (du / ihr)',
-  plannerAddressSie: 'formal (Sie)',
+  plannerAddressDu: 'Neutral / informal (secondary)',
+  plannerAddressSie: 'Formal (upper secondary)',
   addressInformalShort: 'informal',
   addressFormalShort: 'formal',
   plannerCompetenciesLabel: 'Curriculum competency areas (multiple choice)',
@@ -486,6 +490,12 @@ const en: Record<UiKey, string> = {
   legalFrame: 'Framework',
   legalDecreeFrame: 'Decree framework',
   gradeShort: 'Grade {n}',
+  statusCatalogFallback:
+    'The {language} catalog could not be loaded. German content is shown instead.',
+  statusMigrationDropped:
+    '{n} competency areas from the old project file could not be matched to a curriculum competency and were removed.',
+  bookmarkLocaleBadge: 'Language: {label}',
+  bookmarkContextLocaleBadge: 'Context: {label}',
 };
 
 const fr: Record<UiKey, string> = {
@@ -594,8 +604,8 @@ const fr: Record<UiKey, string> = {
   plannerTopicLabel: 'Thème / séquence pédagogique',
   plannerTopicPlaceholder: 'p. ex. nouvelles, fonctions linéaires, changement climatique',
   plannerAddressLabel: 'Adresse dans les consignes pour les élèves',
-  plannerAddressDu: 'tutoiement (du / ihr)',
-  plannerAddressSie: 'vouvoiement (Sie)',
+  plannerAddressDu: 'tu / vous (tutoiement)',
+  plannerAddressSie: 'vous (vouvoiement formel)',
   addressInformalShort: 'tutoiement',
   addressFormalShort: 'vouvoiement',
   plannerCompetenciesLabel: 'Domaines de compétences du programme (choix multiple)',
@@ -726,6 +736,12 @@ const fr: Record<UiKey, string> = {
   legalFrame: 'Cadre',
   legalDecreeFrame: 'Cadre réglementaire',
   gradeShort: 'Niveau {n}',
+  statusCatalogFallback:
+    'Impossible de charger le catalogue en {language}. Les contenus allemands s’affichent à la place.',
+  statusMigrationDropped:
+    '{n} domaines de compétence de l’ancien fichier de projet n’ont pas pu être attribués à une compétence du curriculum et ont été supprimés.',
+  bookmarkLocaleBadge: 'Langue : {label}',
+  bookmarkContextLocaleBadge: 'Contexte : {label}',
 };
 
 const es: Record<UiKey, string> = {
@@ -834,8 +850,8 @@ const es: Record<UiKey, string> = {
   plannerTopicLabel: 'Tema / unidad didáctica',
   plannerTopicPlaceholder: 'p. ej. relatos breves, funciones lineales, cambio climático',
   plannerAddressLabel: 'Tratamiento en las consignas para el alumnado',
-  plannerAddressDu: 'tú (du / ihr)',
-  plannerAddressSie: 'usted (Sie)',
+  plannerAddressDu: 'tú / vosotros (cercano)',
+  plannerAddressSie: 'usted / ustedes (formal)',
   addressInformalShort: 'tú',
   addressFormalShort: 'usted',
   plannerCompetenciesLabel: 'Áreas de competencia del currículo (opción múltiple)',
@@ -966,6 +982,12 @@ const es: Record<UiKey, string> = {
   legalFrame: 'Marco',
   legalDecreeFrame: 'Marco normativo',
   gradeShort: 'Curso {n}',
+  statusCatalogFallback:
+    'No se pudo cargar el catálogo en {language}. Se muestran los contenidos en alemán.',
+  statusMigrationDropped:
+    '{n} áreas de competencia del archivo de proyecto antiguo no se pudieron asignar a ninguna competencia del currículo y se eliminaron.',
+  bookmarkLocaleBadge: 'Idioma: {label}',
+  bookmarkContextLocaleBadge: 'Contexto: {label}',
 };
 
 const nl: Record<UiKey, string> = {
@@ -1074,9 +1096,9 @@ const nl: Record<UiKey, string> = {
   plannerTopicLabel: 'Thema / leseenheid',
   plannerTopicPlaceholder: 'bijv. korte verhalen, lineaire functies, klimaatverandering',
   plannerAddressLabel: 'Aanspreekvorm in opdrachten voor leerlingen',
-  plannerAddressDu: 'je/u (du / ihr)',
-  plannerAddressSie: 'u (Sie)',
-  addressInformalShort: 'je/u',
+  plannerAddressDu: 'je / jullie (informeel)',
+  plannerAddressSie: 'u (formeel)',
+  addressInformalShort: 'je/jullie',
   addressFormalShort: 'u',
   plannerCompetenciesLabel: 'Competentiegebieden van het curriculum (meerkeuze)',
   plannerBasisPrefix: 'Basis:',
@@ -1206,6 +1228,12 @@ const nl: Record<UiKey, string> = {
   legalFrame: 'Kader',
   legalDecreeFrame: 'Besluitkader',
   gradeShort: 'Jaargang {n}',
+  statusCatalogFallback:
+    'De catalogus in het {language} kon niet worden geladen. Duitse inhoud wordt getoond.',
+  statusMigrationDropped:
+    '{n} competentiegebieden uit het oude projectbestand konden aan geen enkele curriculumcompetentie worden gekoppeld en zijn verwijderd.',
+  bookmarkLocaleBadge: 'Taal: {label}',
+  bookmarkContextLocaleBadge: 'Context: {label}',
 };
 
 const resources: Record<CreatorLocale, Record<UiKey, string>> = {

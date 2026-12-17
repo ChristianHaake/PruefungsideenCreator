@@ -1,11 +1,11 @@
 ---
 name: pruefungsideen-config
-description: Erstellt oder prüft .pruefungsideen-Projektdateien (Schema-Version 1) für PruefungsideenCreator, damit Lehrkräfte oder externe KI-Tools Prüfungsplanungen lokal importieren können.
+description: Erstellt oder prüft .pruefungsideen-Projektdateien (Schema-Version 2) für PruefungsideenCreator, damit Lehrkräfte oder externe KI-Tools Prüfungsplanungen lokal importieren können.
 ---
 
 # PruefungsideenCreator Projektdatei-Skill
 
-Erzeuge eine valide `.pruefungsideen`-JSON-Datei (`schemaVersion: 1`), die
+Erzeuge eine valide `.pruefungsideen`-JSON-Datei (`schemaVersion: 2`), die
 Nutzende über `Projekt` → `Projekt laden …` direkt in `PruefungsideenCreator`
 (`https://pic.haak3.de`) importieren und dort weiterbearbeiten können.
 
@@ -23,19 +23,19 @@ einem lokalen Modell), ohne Bindung an einen Anbieter.
 3. **Datei importieren:** die erzeugte `.pruefungsideen`-Datei über
    `Projekt` → `Projekt laden …` in PruefungsideenCreator öffnen.
 
-## Pflichtstruktur (`schemaVersion: 1`)
+## Pflichtstruktur (`schemaVersion: 2`)
 
 ```json
 {
   "format": "haak3.pruefungsideen",
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "updatedAt": "2026-12-16T12:00:00.000Z",
   "filters": {
     "schoolForm": "obs",
     "subject": "de",
     "grade": 8,
     "topic": "Kurzgeschichten",
-    "selectedCompetencies": ["Sprechen und Zuhören", "Schreiben"],
+    "selectedCompetencyIds": ["de:sek1:0", "de:sek1:1"],
     "selectedK4": ["o", "r"],
     "timeFrame": "2",
     "socialForm": "x",
@@ -70,6 +70,7 @@ einem lokalen Modell), ohne Bindung an einen Anbieter.
 - `sliders`: Array mit genau 10 Ganzzahlen `0..4`
 - `agileMethods`: Teilmenge von `["kan", "scr", "dt"]`
 - `categoryFilter`: `"all"` | `"tx"` | `"fo"` | `"au"` | `"vi"` | `"pj"` | `"pr"`
+- `selectedCompetencyIds`: Array mit bis zu 30 Kompetenz-IDs der Form `"<subject>:<stage>:<index>"` (Stufen: `sek1`, `gs`, `go`; zum Beispiel `"de:sek1:0"`). Die IDs sind sprachneutral; die App zeigt sie in der aktiven Sprache an.
 - `studentAddress`: `"du"` | `"sie"`
 
 ## Ansprache für Lernende

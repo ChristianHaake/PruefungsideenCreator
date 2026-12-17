@@ -1,16 +1,17 @@
-import { SCHOOL_FORMS, SUBJECTS } from '../data/curriculaNds';
+import { deCatalog, fill, type Catalog } from '../data/catalog';
 import type { ExamFormat } from '../data/formatsCatalog';
 import { aiRoleLevel, type PlannerFilters } from './plannerEngine';
 
 /**
  * Schema-v5 compliant Feedbackbogen-Generator configuration payload.
  * Matches https://fbg.haak3.de/content/config/schema-v5.json strictly
- * (additionalProperties: false).
+ * (additionalProperties: false). Sprache und Labels folgen dem Katalog (#37);
+ * die Kategorie- und Item-IDs bleiben sprachunabhaengig und identisch zu de.
  */
 export interface FeedbackbogenConfigV5 {
   format: 'feedbackbogen-generator';
   schemaVersion: 5;
-  language: 'de';
+  language: 'de' | 'en' | 'fr' | 'es' | 'nl';
   selectedItems: { categoryId: string; itemId: string }[];
   selectedProductFormats: string[];
   defaultScaleId: string;
@@ -52,9 +53,12 @@ function sanitizeFbgId(raw: string): string {
 export function buildFeedbackbogenConfigV5(
   format: ExamFormat,
   filters: PlannerFilters,
+  catalog: Catalog = deCatalog,
 ): FeedbackbogenConfigV5 {
-  const sub = SUBJECTS[filters.subject];
-  const sf = SCHOOL_FORMS[filters.schoolForm];
+  const { texts } = catalog;
+  const fbg = texts.fbg;
+  const sub = catalog.subjects[filters.subject];
+  const sf = catalog.schoolForms[filters.schoolForm];
   const usesAi = format.aiLevelNeeded > 0 || aiRoleLevel(filters.aiRole) > 0;
   const includeLanguageCategory =
     sub.groups.includes('spr') ||
@@ -104,10 +108,12 @@ export function buildFeedbackbogenConfigV5(
     const customCatId = `produkt_${sanitizeFbgId(format.id)}`;
     customCategories.push({
       id: customCatId,
-      title:
+      title: fill(
         format.fbgCriteriaIds.length > 0
-          ? `Ergänzende Produktkriterien: ${format.title}`
-          : `Produktebene: ${format.title}`,
+          ? fbg.customCategoryExtra
+          : fbg.customCategoryProduct,
+        { title: format.title },
+      ),
     });
     for (const extra of format.fbgCustomCriteria) {
       customItems.push({
@@ -130,15 +136,17 @@ export function buildFeedbackbogenConfigV5(
     'eigeninitiative',
     'selbststaendigkeit',
   ]);
-  if (filters.selectedCompetencies.length > 0) {
+  if (filters.selectedCompetencyIds.length > 0) {
     const kcCatId = 'kc_bezug';
     customCategories.push({
       id: kcCatId,
-      title: `Kerncurriculum ${sub.name}`,
+      title: fill(fbg.customCategoryKc, { subject: sub.name }),
     });
-    const kcIds = filters.selectedCompetencies.map((comp, idx) => {
-      const id = `kc_${idx + 1}_${sanitizeFbgId(comp)}`.slice(0, 80);
-      customItems.push({ id, label: comp, categoryId: kcCatId, custom: true });
+    const kcIds = filters.selectedCompetencyIds.map((compId) => {
+      const id = `kc_${sanitizeFbgId(compId)}`.slice(0, 80);
+      const label =
+        catalog.competencyIndex.get(compId)?.label ?? compId;
+      customItems.push({ id, label, categoryId: kcCatId, custom: true });
       return id;
     });
     addCategoryItems(kcCatId, kcIds);
@@ -192,7 +200,7 @@ export function buildFeedbackbogenConfigV5(
   const config: FeedbackbogenConfigV5 = {
     format: 'feedbackbogen-generator',
     schemaVersion: 5,
-    language: 'de',
+    language: catalog.locale,
     selectedItems,
     selectedProductFormats,
     defaultScaleId: filters.schoolForm === 'go' ? 'notenpunkte_15' : 'verbal_5',
@@ -201,20 +209,24 @@ export function buildFeedbackbogenConfigV5(
     },
     header: {
       fields: [
-        { id: 'student_name', label: 'Name', value: '' },
+        { id: 'student_name', label: fbg.headerName, value: '' },
         {
           id: 'course_context',
-          label: 'Fach / Jahrgang',
-          value: `${sub.name} (${sf.name}, Jg. ${filters.grade})`,
+          label: fbg.headerCourse,
+          value: fill(fbg.headerCourseValue, {
+            subject: sub.name,
+            schoolForm: sf.name,
+            grade: filters.grade,
+          }),
         },
         {
           id: 'exam_format',
-          label: 'Prüfungsformat',
+          label: fbg.headerFormat,
           value: format.title,
         },
         {
           id: 'topic',
-          label: 'Thema',
+          label: fbg.headerTopic,
           value: filters.topic.trim(),
         },
       ],

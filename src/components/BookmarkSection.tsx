@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react';
 import { ClipboardCopy, RefreshCw, Search, Trash2 } from 'lucide-react';
-import { GLOSSARY, PDCA_STEPS } from '../data/remixAndGlossary';
+import { useCatalog } from '../data/catalogHooks';
 import { useLocaleContext, useT } from '../i18n/context';
+import { LOCALES } from '../i18n/locales';
 import type { BookmarkEntry } from '../domain/projectCodec';
 
 interface BookmarkSectionProps {
@@ -21,11 +22,12 @@ export function BookmarkSection({
 }: BookmarkSectionProps) {
   const t = useT();
   const { locale } = useLocaleContext();
+  const catalog = useCatalog();
   const [glossaryQuery, setGlossaryQuery] = useState('');
   const listRef = useRef<HTMLUListElement>(null);
 
   const normalizedQuery = glossaryQuery.trim().toLowerCase();
-  const filteredGlossary = [...GLOSSARY]
+  const filteredGlossary = [...catalog.glossary]
     .sort((a, b) => a.term.localeCompare(b.term, locale))
     .filter(
       (entry) =>
@@ -95,11 +97,33 @@ export function BookmarkSection({
             bookmarks.map((item, idx) => {
               const contextStale =
                 currentContext.length > 0 && item.context !== currentContext;
+              const localeLabel = (code: string) =>
+                LOCALES.find((meta) => meta.code === code)?.label ?? code;
+              const showsLocale = item.locale !== locale;
+              const showsContextLocale =
+                item.contextLocale !== locale &&
+                item.contextLocale !== item.locale;
               return (
               <li key={item.id} className="bookmark-item">
                 <div className="bookmark-item__head">
                   <div>
                     <strong>{item.title}</strong>
+                    {showsLocale && (
+                      <small
+                        className="bookmark-item__locale"
+                        title={t('bookmarkLocaleBadge', { label: localeLabel(item.locale) })}
+                      >
+                        {t('bookmarkLocaleBadge', { label: localeLabel(item.locale) })}
+                      </small>
+                    )}
+                    {showsContextLocale && (
+                      <small
+                        className="bookmark-item__locale"
+                        title={t('bookmarkContextLocaleBadge', { label: localeLabel(item.contextLocale) })}
+                      >
+                        {t('bookmarkContextLocaleBadge', { label: localeLabel(item.contextLocale) })}
+                      </small>
+                    )}
                     {item.context && (
                       <small className="bookmark-item__ctx">{item.context}</small>
                     )}
@@ -163,7 +187,7 @@ export function BookmarkSection({
         <h2 id="pdca-heading">{t('pdcaHeading')}</h2>
         <p className="field-hint">{t('pdcaIntro')}</p>
         <ol className="pdca-grid">
-          {PDCA_STEPS.map((step) => (
+          {catalog.pdcaSteps.map((step) => (
             <li key={step.phase} className="pdca-card">
               <strong>{step.phase}</strong>
               <p>{step.text}</p>

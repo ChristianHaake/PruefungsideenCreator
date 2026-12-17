@@ -7,17 +7,17 @@
 ## Démarrage rapide
 
 1. Choisissez à gauche le **type d’établissement**, la **matière**, le **niveau** et éventuellement les **compétences du programme**.
-2. Définissez la **durée**, la **forme sociale**, la **technique**, le **rôle de l’IA (`K01`–`K04`)**, l’**adresse pour les élèves (`du` / `Sie`)** et les **curseurs**.
+2. Définissez la **durée**, la **forme sociale**, la **technique**, le **rôle de l’IA (`K01`–`K04`)**, l’**adresse pour les élèves (`tu` / `vous`)** et les **curseurs**.
 3. Consultez l’**indication réglementaire** en haut, ouvrez les fiches adaptées parmi les **33 formats d’examen** et exportez si nécessaire une **config v5 du générateur de fiche d’évaluation (`.json`)** prête pour [fbg.haak3.de](https://fbg.haak3.de/).
 4. Utilisez le **remix de tâche 5×4** pour reconstruire localement une tâche existante ou copiez un **prompt pour l’IA scolaire** (telli, Fobizz, ChatGPT, Claude – ne saisissez aucune donnée personnelle d’élèves).
-5. Rassemblez votre sélection dans les **favoris**, imprimez-la ou enregistrez l’état complet via `Projet` → `Enregistrer le projet`.
+5. Rassemblez votre sélection dans les **favoris**, exportez-la via `Exporter` (Markdown `.md`, PDF d’impression, Word `.docx`, LibreOffice `.odt`) ou enregistrez l’état complet via `Projet` → `Enregistrer le projet (.pruefungsideen)`.
 
 ## Flux de travail avec l’IA scolaire
 
 Dans la section **Compétences IA pour votre IA scolaire** sous cette page, deux compétences sont disponibles en copie et téléchargement : la compétence d’élaboration pour le remix de tâche 5×4, la grille d’évaluation et les ébauches `.pruefungsideen` facultatives, ainsi que la compétence de configuration pour les fichiers projet `.pruefungsideen` valides.
 
 1. Copiez la compétence ou téléchargez le fichier `.md` et chargez-le dans votre IA scolaire.
-2. Élaborez une tâche avec le type d’établissement, la matière, le niveau, le thème, le rôle de l’IA et l’adresse (`du` / `ihr` ou `Sie`).
+2. Élaborez une tâche avec le type d’établissement, la matière, le niveau, le thème, le rôle de l’IA et l’adresse (`tu` / `vous`).
 3. Importez le fichier `.pruefungsideen` généré via `Projet` → `Charger un projet …`.
 
 Les compétences sont des fichiers texte statiques ; l’application n’envoie aucune donnée à des services d’IA. Ne saisissez pas de données personnelles d’élèves dans des outils IA externes.
@@ -35,7 +35,7 @@ Via `Projet` → `Réinitialiser` (avec dialogue de confirmation), vous supprime
 ## Appareils et fichiers pris en charge
 
 - Versions actuelles de Chromium/Chrome, Edge, Firefox et Safari (ordinateur, tablette et smartphone à partir de `320` pixels CSS de largeur).
-- Fichiers projet au format `.pruefungsideen` (JSON, version de schéma `1`) jusqu’à `2 Mo` de taille.
+- Fichiers projet au format `.pruefungsideen` (JSON, version de schéma `2` ; les fichiers plus anciens en version `1` sont migrés automatiquement à l’ouverture) jusqu’à `2 Mo` de taille.
 - En navigation privée ou avec stockage web bloqué, la modification fonctionne pendant la session ouverte ; enregistrez votre résultat avant de fermer l’onglet via `Projet` → `Enregistrer le projet`.
 
 ## Retour d’information

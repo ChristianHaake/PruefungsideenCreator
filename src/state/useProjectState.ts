@@ -1,9 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import {
-  getCompetenciesForSelection,
-  getSubjectsForSchoolForm,
-  SCHOOL_FORMS,
-} from '../data/curriculaNds';
+import { getSubjectsForSchoolForm } from '../data/curriculaNds';
+import { deCatalog, type Catalog } from '../data/catalog';
 import type { PlannerFilters, RemixDraftInput } from '../domain/plannerEngine';
 import {
   createEmptyProject,
@@ -23,10 +20,15 @@ interface HistoryState {
   future: ExamIdeaProject[];
   recoveredFromCorruptStorage: boolean;
   storageAvailable: boolean;
+  /** Deutsche Labels aus der Migrierung des gespeicherten v1-Stands (#31). */
+  migratedDroppedLabels: string[];
 }
 
-function normalizeFilters(filters: PlannerFilters): PlannerFilters {
-  const sf = SCHOOL_FORMS[filters.schoolForm];
+function normalizeFilters(
+  filters: PlannerFilters,
+  catalog: Catalog,
+): PlannerFilters {
+  const sf = catalog.schoolForms[filters.schoolForm];
   const [minG, maxG] = sf.gradeRange;
   const clampedGrade = Math.min(maxG, Math.max(minG, filters.grade));
   const validSubjects = getSubjectsForSchoolForm(filters.schoolForm, clampedGrade);
@@ -34,25 +36,25 @@ function normalizeFilters(filters: PlannerFilters): PlannerFilters {
     ? filters.subject
     : (validSubjects[0]?.id ?? 'de');
 
-  const { competencies } = getCompetenciesForSelection(
+  const { competencies } = catalog.competenciesForSelection(
     filters.schoolForm,
     nextSubject,
     clampedGrade,
   );
-  const validLabels = new Set(competencies.map((c) => c.label));
-  const filteredCompetencies = filters.selectedCompetencies.filter((label) =>
-    validLabels.has(label),
+  const validIds = new Set(competencies.map((c) => c.id));
+  const filteredCompetencyIds = filters.selectedCompetencyIds.filter((id) =>
+    validIds.has(id),
   );
 
   return {
     ...filters,
     grade: clampedGrade,
     subject: nextSubject,
-    selectedCompetencies: filteredCompetencies,
+    selectedCompetencyIds: filteredCompetencyIds,
   };
 }
 
-function readInitialState(): HistoryState {
+function readInitialState(catalog: Catalog): HistoryState {
   let storageAvailable = true;
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
@@ -63,6 +65,7 @@ function readInitialState(): HistoryState {
         future: [],
         recoveredFromCorruptStorage: false,
         storageAvailable: true,
+        migratedDroppedLabels: [],
       };
     }
 
@@ -72,11 +75,12 @@ function readInitialState(): HistoryState {
         past: [],
         present: {
           ...parsed.project,
-          filters: normalizeFilters(parsed.project.filters),
+          filters: normalizeFilters(parsed.project.filters, catalog),
         },
         future: [],
         recoveredFromCorruptStorage: false,
         storageAvailable: true,
+        migratedDroppedLabels: parsed.migration?.droppedCompetencyLabels ?? [],
       };
     }
 
@@ -93,6 +97,7 @@ function readInitialState(): HistoryState {
       future: [],
       recoveredFromCorruptStorage: true,
       storageAvailable,
+      migratedDroppedLabels: [],
     };
   } catch {
     return {
@@ -101,12 +106,15 @@ function readInitialState(): HistoryState {
       future: [],
       recoveredFromCorruptStorage: false,
       storageAvailable: false,
+      migratedDroppedLabels: [],
     };
   }
 }
 
-export function useProjectState() {
-  const [state, setState] = useState<HistoryState>(readInitialState);
+export function useProjectState(catalog: Catalog = deCatalog) {
+  const [state, setState] = useState<HistoryState>(() =>
+    readInitialState(catalog),
+  );
 
   useEffect(() => {
     try {
@@ -139,10 +147,10 @@ export function useProjectState() {
     (patch: Partial<PlannerFilters>) => {
       commitChange((present) => ({
         ...present,
-        filters: normalizeFilters({ ...present.filters, ...patch }),
+        filters: normalizeFilters({ ...present.filters, ...patch }, catalog),
       }));
     },
-    [commitChange],
+    [commitChange, catalog],
   );
 
   const updateRemix = useCallback(
@@ -204,7 +212,12 @@ export function useProjectState() {
   const updateBookmark = useCallback(
     (
       id: string,
-      patch: Partial<Pick<BookmarkEntry, 'context' | 'updatedAt' | 'text' | 'title'>>,
+      patch: Partial<
+        Pick<
+          BookmarkEntry,
+          'context' | 'contextLocale' | 'updatedAt' | 'text' | 'title' | 'locale'
+        >
+      >,
     ) => {
       commitChange((present) => ({
         ...present,
@@ -216,19 +229,23 @@ export function useProjectState() {
     [commitChange],
   );
 
-  const replaceProject = useCallback((project: ExamIdeaProject) => {
-    setState((current) => ({
-      ...current,
-      past: [...current.past, current.present].slice(-MAX_HISTORY_STEPS),
-      present: {
-        ...project,
-        filters: normalizeFilters(project.filters),
-        updatedAt: new Date().toISOString(),
-      },
-      future: [],
-      recoveredFromCorruptStorage: false,
-    }));
-  }, []);
+  const replaceProject = useCallback(
+    (project: ExamIdeaProject) => {
+      setState((current) => ({
+        ...current,
+        past: [...current.past, current.present].slice(-MAX_HISTORY_STEPS),
+        present: {
+          ...project,
+          filters: normalizeFilters(project.filters, catalog),
+          updatedAt: new Date().toISOString(),
+        },
+        future: [],
+        recoveredFromCorruptStorage: false,
+        migratedDroppedLabels: [],
+      }));
+    },
+    [catalog],
+  );
 
   const resetProject = useCallback(() => {
     try {
@@ -242,6 +259,7 @@ export function useProjectState() {
       present: createEmptyProject(),
       future: [],
       recoveredFromCorruptStorage: false,
+      migratedDroppedLabels: [],
     }));
   }, []);
 
@@ -277,6 +295,7 @@ export function useProjectState() {
     canRedo: state.future.length > 0,
     recoveredFromCorruptStorage: state.recoveredFromCorruptStorage,
     storageAvailable: state.storageAvailable,
+    migratedDroppedLabels: state.migratedDroppedLabels,
     updateFilters,
     updateRemix,
     toggleFormatBookmark,

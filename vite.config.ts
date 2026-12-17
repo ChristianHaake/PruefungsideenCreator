@@ -22,6 +22,23 @@ export default defineConfig({
               name: 'formats',
               test: /[\\/]src[\\/]data[\\/]formatsCatalog/,
             },
+            // Katalog-Overlays je Locale als eigene Chunks (M5, #22)
+            {
+              name: 'catalog-en',
+              test: /[\\/]src[\\/]data[\\/]locales[\\/]en[\\/]/,
+            },
+            {
+              name: 'catalog-fr',
+              test: /[\\/]src[\\/]data[\\/]locales[\\/]fr[\\/]/,
+            },
+            {
+              name: 'catalog-es',
+              test: /[\\/]src[\\/]data[\\/]locales[\\/]es[\\/]/,
+            },
+            {
+              name: 'catalog-nl',
+              test: /[\\/]src[\\/]data[\\/]locales[\\/]nl[\\/]/,
+            },
             {
               // React-Kern als stabilen Vendor-Chunk abtrennen
               name: 'vendor',

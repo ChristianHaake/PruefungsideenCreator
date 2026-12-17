@@ -22,9 +22,9 @@
 | Pfad | Verantwortung |
 | --- | --- |
 | `src/creator/` | Synchronisierte gemeinsame Creator-Komponenten (`CreatorShell`, `CreatorFooter`, `creator-copy`, `creator.css`). Nicht lokal editieren. |
-| `src/data/` | Niedersachsen-Schulformen, 25 Fächer, VORIS-Erlasshinweise (`curriculaNds.ts`), 33 Prüfungsformate (`formatsCatalog.ts`), 5×4-Remix, 10 Schieberegler und 31 Glossarbegriffe (`remixAndGlossary.ts`). |
-| `src/domain/` | Reines Projektmodell (`projectCodec.ts`), Scoring & 5×4-Remix (`plannerEngine.ts`), Feedbackbogen-Generator-v5-Export (`fbgExport.ts`) und KI-Prompt-Generatoren (`promptGenerator.ts`). |
-| `skill/` | KI-Skill (`skill/pruefungsideen-config/SKILL.md`) zur Erzeugung gültiger `.pruefungsideen`-Dateien in externen KI-Assistenten. |
+| `src/data/` | Kanonische deutsche Fachbasis (`curriculaNds.ts`, `formatsCatalog.ts`, `remixAndGlossary.ts`, `exampleProjects.ts`, `catalogTexts.de.ts`), Katalog-Loader (`catalog.ts`) und nachladbare Sprach-Overlays (`src/data/locales/{en,fr,es,nl}/`). |
+| `src/domain/` | Projektmodell & Schema-2-Migration (`projectCodec.ts`), Scoring & 5×4-Remix (`plannerEngine.ts`), Exportmodell & Writer (`exportDocument.ts`, `markdownExport.ts`, `docxExport.ts`, `odtExport.ts`, `fbgExport.ts`) sowie KI-Prompt-Generatoren (`promptGenerator.ts`). |
+| `skill/` | Zwei KI-Skills (`pruefungsideen-config`, `pruefungsideen-ausarbeitung`) in `de` (`SKILL.md`) sowie `locales/{en,fr,es,nl}/SKILL.md`, statisch gebündelt über `src/content/skills.ts`. |
 | `src/state/` | Lokale Persistenz, Korruptionssicherung und Undo/Redo-Zustandsverwaltung (`useProjectState.ts`). |
 | `src/i18n/` | Zentrale UI-Strings für `de|en|fr|es|nl` (`ui.ts`), Locale-Metadaten und Auflösung (`locales.ts`), Sprachzustand (`useLocale.ts`), React-Context (`context.ts`, `LocaleContext.tsx`) und Header-Sprachumschalter (`LanguageSwitch.tsx`). |
 | `src/content/` | Statisch gebündelte Markdown-Seiten und Routenzuordnung (`pages.ts`) mit Locale-Auflösung und deutschem Fallback. |
@@ -38,7 +38,7 @@
 
 - **In-Memory-State:** Ein zentraler History-State (`past`, `present`, `future`) hält das aktive Projekt und ermöglicht `Rückgängig` (`Undo`) sowie `Wiederholen` (`Redo`), auch während der Navigation auf interne Inhaltsseiten.
 - **Persistierte Schlüssel in `localStorage`:**
-  - `pic.project.v1`: JSON-Serialisierung des aktuellen Projekts (`schemaVersion: 1`).
+  - `pic.project.v1`: JSON-Serialisierung des aktuellen Projekts (`schemaVersion: 2`; bestehende `schemaVersion: 1`-Stände werden beim Lesen automatisch migriert).
   - `pic.project.corrupt-backup.v1`: Rohwert eines beim Start als ungültig erkannten `pic.project.v1`-Eintrags, bevor ein sauberes Ausgangsprojekt geladen wird.
   - `pic.intro-seen.v1`: Merkt sich lokal, ob das Einführungsbanner geschlossen wurde.
   - `pic.locale.v1`: Persistiert die gewählte Sprache (`de`, `en`, `fr`, `es`, `nl`); ein Link-Parameter `?lang=<code>` wird beim Start angewendet und danach aus der URL entfernt.
@@ -48,7 +48,10 @@
 ## Projektdateien
 
 - **Dateiendung & Typ:** `.pruefungsideen` (`application/json`, Import akzeptiert `.pruefungsideen` und `.json`).
-- **Formatkennung:** `format: "haak3.pruefungsideen"`, `schemaVersion: 1`.
+- **Formatkennung:** `format: "haak3.pruefungsideen"`, `schemaVersion: 2` (Dateien mit `schemaVersion: 1` bleiben lesbar und werden beim Import automatisch auf `schemaVersion: 2` migriert; nicht zuordenbare Kompetenz-Labels werden gezählt und über `CreatorStatus` gemeldet).
+- **Sprachneutrale Datenhaltung:**
+  - Gewählte Kompetenzen werden als deterministische IDs (`selectedCompetencyIds` im Format `<subject>:<stage>:<index>`) gespeichert statt als sprachabhängige Label-Strings.
+  - Merklisten-Einträge (`bookmarks`) speichern ihre Nutzer-/Snapshot-Texte (`title`, `context`, `text`) unverändert und kennzeichnen die Erzeugungssprache separat über `locale` und `contextLocale`. Beim Sprachwechsel werden bestehende Merklisten-Texte niemals automatisch übersetzt.
 - **Grenzwerte:**
   - Maximale Dateigröße beim Import: `2 * 1024 * 1024` Bytes (2 MB).
   - Maximale Zeichenlängen pro Feld sind in `src/domain/projectCodec.ts` explizit begrenzt.
@@ -60,7 +63,12 @@
 - **UI und Komponenten:** Alle sichtbaren Texte, Fehler- und Statusmeldungen laufen über `t(key)` aus dem Locale-Context; der Header-Sprachumschalter zeigt Flaggen, setzt `lang` je `<option>` und volle Sprachnamen als `aria-label`.
 - **Inhaltsseiten:** Alle sieben Seiten liegen in allen fünf Locales vor; fehlt eine Datei, greift die deutsche Fassung. Rechtstexte in `en|fr|es|nl` tragen den Verbindlichkeitshinweis mit Direktlink (`?lang=de`) auf die deutsche Fassung.
 - **Formatierung:** Exportdaten werden über `Intl.DateTimeFormat(locale)` formatiert (`formatExportDate`), mit `de` als Default.
-- **Ausnahme:** Formatkatalog, Curricula, Glossar und Skill-Texte bleiben deutsch; Details in [docs/standard-conformance.md](standard-conformance.md).
+- **Katalog- und Skill-Overlays (`#31`–`#36`):**
+  - **(a) Datenmodell für Katalogtexte:** Die deutschen Module bilden die kanonische Struktur- und Synchron-Fallback-Quelle (`deCatalog`). Für `en`, `fr`, `es` und `nl` lädt `loadCatalog(locale)` in `src/data/catalog.ts` dynamische Text-Overlays aus `src/data/locales/<locale>/` (`formats`, `curricula`, `remix`, `examples`, `texts`) sowie die lokalisierten Skills aus `skill/<id>/locales/<locale>/SKILL.md` in eigenen Chunks (`catalog-<locale>`, jeweils `< 500 kB`).
+  - **(b) Kompetenz-IDs:** Projektzustand und `.pruefungsideen`-Dateien referenzieren Kompetenzen ausschließlich über sprachneutrale IDs (`<subject>:<stage>:<index>`).
+  - **(c) Merklisten-Snapshots:** Gespeicherte Merklisten-Einträge bleiben beim Sprachwechsel unübersetzt erhalten und zeigen über `locale` / `contextLocale` ein Sprach-Badge, sobald Eintrags- und Oberflächensprache abweichen. Über die manuelle Kontext-Aktualisierung (`#13`) kann ein Format-Eintrag bewusst auf den aktuellen Katalogkontext aktualisiert werden.
+  - **(d) Prompts, Exporte und FBG-Payload (`#37`):** `promptGenerator.ts`, `exportDocument.ts`, `markdownExport.ts`, `docxExport.ts`, `odtExport.ts`, `fbgExport.ts` (Feld `language` folgt der aktiven Locale bei identischen FBG-Kategorie-/Item-IDs) sowie Validierungsfehler aus `projectCodec.ts` erzeugen ihre Ausgaben in der aktiven Sprache.
+- **Verbleibende Prüf-Gates:** Alle nicht-deutschen Katalog-, Skill- und Rechtstexte sind vollständige, test-gesicherte KI-Entwürfe bis zur fachlichen bzw. rechtlichen Betreiberfreigabe (`#39`, `#24`); Details in [docs/standard-conformance.md](standard-conformance.md).
 
 ## Netzwerk und Datenschutz
 

@@ -6,6 +6,12 @@ Alle wesentlichen Änderungen an `PruefungsideenCreator`.
 
 > Status: W5 und W6 sind als Commit `3db229d` umgesetzt, auf Stage deployt und geprüft. Die rechtliche Endfreigabe (AGB, Datenschutz, Impressum und alle KI-Übersetzungen), die Geräteprüfungen `B-1`–`B-7`, der Cloudflare-„Workers Builds“-Check und die Rollback-Build-Festlegung sind offen. Deshalb bleibt `package.json` auf `0.1.0`; dieser Stand ist nicht in Produktion deployt.
 
+### M5 – Katalog-Lokalisierung & Projektdatei Schema 2 (Arbeitszweig `feat/m5-katalog-lokalisierung`; Betreiber-Review #39 offen)
+
+- Fachinhalte in allen fünf Sprachen: 33 Formate, Curricula mit Kompetenz-Labels und Erlasshinweisen, 5×4-Remix, Glossar mit Sprach-Aliasen, Beispielprojekte, Domänen-/Prompt-/Exporttexte und beide KI-Skills als Text-Overlays unter `src/data/locales/<locale>/` bzw. `skill/<id>/locales/<locale>/`; Deutsch bleibt kanonische Struktur- und Fallback-Quelle (`deCatalog`), der Sprachwechsel lädt Overlay-Chunks nach (`catalog-en/fr/es/nl`, jeder unter `500 kB`).
+- Projektdatei Schema 2: Kompetenzen als sprachneutrale IDs (`<subject>:<stage>:<index>`, Snapshot-Test), Migration von v1 mit Zählbericht verworfener Labels, Merkliste mit Sprachmarkierung (`locale`/`contextLocale`), gespeicherte Texte werden nie übersetzt.
+- Exporte, Prompts, FBG-Payload und Validierungsfehler folgen der aktiven Sprache; FBG `language` nutzt die Locale, Kategorie- und Item-IDs bleiben identisch zu `de`.
+- Terminologielisten je Sprache in `docs/terminology-en|fr|es|nl.md`; alle Übersetzungen sind KI-Entwürfe bis zur fachlichen Betreiberprüfung (#39).
 ### M1 – Design-Audit, Mobile-UX & KI-Skills
 
 - Dark Mode über `prefers-color-scheme`, mobiler Filter-Drawer mit Escape/Fokusrückgabe, kuratierte Beispielbibliothek mit Überschreibschutz.

@@ -2,12 +2,13 @@ import { describe, expect, it } from 'vitest';
 import {
   SCHOOL_FORMS,
   SUBJECTS,
+  competencyId,
   getCompetenciesForSelection,
-  getLegalGuidance,
   getSubjectsForSchoolForm,
   type SchoolFormId,
   type SubjectId,
 } from '../data/curriculaNds';
+import { deCatalog } from '../data/catalog';
 import { EXAM_FORMATS, formatStudentTask } from '../data/formatsCatalog';
 import { buildFeedbackbogenConfigV5, buildFbgFilename } from './fbgExport';
 import {
@@ -40,12 +41,12 @@ describe('curriculaNds & plannerEngine', () => {
   });
 
   it('provides VORIS-accurate legal guidance for Gym/IGS/KGS vs. ObS and Sport', () => {
-    expect(getLegalGuidance('gym', 'de').requiresOralPresentationForReplacement).toBe(true);
-    expect(getLegalGuidance('igs', 'en').requiresOralPresentationForReplacement).toBe(true);
-    expect(getLegalGuidance('kgs', 'gesch').requiresOralPresentationForReplacement).toBe(true);
-    expect(getLegalGuidance('obs', 'de').requiresOralPresentationForReplacement).toBe(false);
+    expect(deCatalog.legal('gym', 'de').requiresOralPresentationForReplacement).toBe(true);
+    expect(deCatalog.legal('igs', 'en').requiresOralPresentationForReplacement).toBe(true);
+    expect(deCatalog.legal('kgs', 'gesch').requiresOralPresentationForReplacement).toBe(true);
+    expect(deCatalog.legal('obs', 'de').requiresOralPresentationForReplacement).toBe(false);
 
-    const sportGuidance = getLegalGuidance('gym', 'sp');
+    const sportGuidance = deCatalog.legal('gym', 'sp');
     expect(sportGuidance.badge).toContain('Sport');
   });
 
@@ -65,7 +66,7 @@ describe('curriculaNds & plannerEngine', () => {
   it('scores all 33 formats into bounded percentages', () => {
     const filters = createDefaultFilters();
     filters.topic = 'Demokratie in der Schule';
-    filters.selectedCompetencies = ['Argumentieren'];
+    filters.selectedCompetencyIds = [competencyId('de', 'sek1', 0)];
 
     const scored = scoreFormats(filters);
     expect(scored).toHaveLength(33);
@@ -138,7 +139,7 @@ describe('curriculaNds & plannerEngine', () => {
     expect(SCHOOL_FORMS.allgemein.gradeRange).toEqual([1, 13]);
     expect(SCHOOL_FORMS.allgemein.subjects).toHaveLength(25);
 
-    const legal = getLegalGuidance('allgemein', 'de');
+    const legal = deCatalog.legal('allgemein', 'de');
     expect(legal.requiresOralPresentationForReplacement).toBe(false);
     expect(legal.badge).toContain('Bundesland');
     expect(legal.summary).toContain('überregional');

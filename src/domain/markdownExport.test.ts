@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { EXAM_FORMATS } from '../data/formatsCatalog';
+import { deCatalog } from '../data/catalog';
 import { buildExportDocument } from './exportDocument';
 import { buildMarkdownFilename, renderMarkdown } from './markdownExport';
 import { createEmptyProject, type ExamIdeaProject } from './projectCodec';
@@ -20,6 +21,8 @@ function projectWithBookmarks(
       context: 'Oberschule, Jg. 8, Deutsch – Klimawandel',
       text: 'Zusammenfassung des Formats',
       savedAt: '2026-12-16T09:00:00.000Z',
+      locale: 'de',
+      contextLocale: 'de',
     },
     {
       id: 'remix-1',
@@ -28,6 +31,8 @@ function projectWithBookmarks(
       context: 'Oberschule, Jg. 8, Deutsch – Klimawandel',
       text: 'Remix-Text mit Stresstest und Kopplungs-Check.',
       savedAt: '2026-12-16T09:05:00.000Z',
+      locale: 'de',
+      contextLocale: 'de',
     },
   ];
   return project;
@@ -35,9 +40,13 @@ function projectWithBookmarks(
 
 describe('markdownExport', () => {
   it('renders an empty project with structure and no bookmark entries', () => {
-    const doc = buildExportDocument(createEmptyProject('2026-12-17T08:00:00.000Z'), {
-      datum: '2026-12-17T08:00:00.000Z',
-    });
+    const doc = buildExportDocument(
+      createEmptyProject('2026-12-17T08:00:00.000Z'),
+      deCatalog,
+      {
+        datum: '2026-12-17T08:00:00.000Z',
+      },
+    );
     const md = renderMarkdown(doc);
 
     expect(md).toContain('# Prüfungsideen Deutsch');
@@ -51,7 +60,7 @@ describe('markdownExport', () => {
   });
 
   it('renders bookmarks with summary, task impulses per address and evaluation', () => {
-    const doc = buildExportDocument(projectWithBookmarks('du'), {
+    const doc = buildExportDocument(projectWithBookmarks('du'), deCatalog, {
       datum: '2026-12-17T10:00:00.000Z',
     });
     const md = renderMarkdown(doc);
@@ -68,13 +77,14 @@ describe('markdownExport', () => {
   });
 
   it('follows the Sie address in the exported summary text', () => {
-    const doc = buildExportDocument(projectWithBookmarks('sie'), {
+    const doc = buildExportDocument(projectWithBookmarks('sie'), deCatalog, {
       datum: '2026-12-17T10:00:00.000Z',
     });
     const md = renderMarkdown(doc);
 
     expect(md).toContain('**Ansprache:** Sie');
-    expect(md).toContain('Sie-Ansprache');
+    // Gespeicherte Texte bleiben unveraendert; der Rahmen folgt der Locale.
+    expect(md).toContain('**Rahmen:** Oberschule');
   });
 
   it('builds a slugged .md filename from topic and subject', () => {
