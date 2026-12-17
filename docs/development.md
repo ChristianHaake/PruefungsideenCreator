@@ -1,6 +1,6 @@
 # Entwicklung und Prüfstatus
 
-## Stand 2026-12-17 (Wellen W0–W6; W5–W6 als Commit `3db229d`, auf Stage deployt)
+## Stand 2026-12-17 (Wellen W0–W6 + M3 + M5; Merge-Commit `c147693` auf `main` & Stage deployt)
 
 | Bereich | Stand |
 | --- | --- |
@@ -18,7 +18,7 @@
 | Produktions-Deploy | `BUILD_COMMIT=798d6f2… npm run build` Exit `0`; `npx wrangler deploy --env="" --domains pic.haak3.de --tag 798d6f2` Exit `0`, Version `affa49f8-a33b-4beb-a84a-3e1b15e7bdd9` |
 | Live-Verifikation Produktion | Alle 8 Routen auf `https://pic.haak3.de` liefern HTTP `200`; `build-commit` ist `798d6f20a2ccd0f2cafdc02c95365802cf1a51cd`; Security-Header inklusive `connect-src 'none'` entsprechen `public/_headers`. Prüfung per `curl --resolve` gegen den Cloudflare-Edge (`104.21.16.228`) |
 | Smoke-Produktion (`2026-12-17`) | `npm run smoke:production -- https://pic.haak3.de` Exit `0`: Startseite und alle sieben Routen HTTP `200`, alle geprüften Header inklusive `cross-origin-resource-policy`, `strict-transport-security` und `connect-src 'none'` bestanden. Die frühere DNS-Failure-Angabe ist nicht reproduzierbar |
-| Stage-Deploy und Live-Verifikation (`2026-12-17`) | Commit `3db229d` mit `BUILD_COMMIT=3db229dafeb48d5dc95f95e111e0f4b85609152e npm run build`; `npx wrangler deploy --env stage --domains stage.pic.haak3.de` Exit `0`, Worker `pruefungsideencreator-stage`, Version `c6eabb40-b254-4c4c-a757-1431aa0a691b` (`100 %` Traffic laut `deployments list`). `npm run smoke:production -- https://stage.pic.haak3.de 3db229dafeb48d5dc95f95e111e0f4b85609152e` Exit `0`: Startseite und sieben Routen HTTP `200`, `build-commit` gestempelt, alle geprüften Header inklusive HSTS, CORP und `connect-src 'none'` bestanden. `PLAYWRIGHT_BASE_URL=https://stage.pic.haak3.de npx playwright test tests/e2e/locale.spec.ts` `3/3` bestanden |
+| Stage-Deploy und Live-Verifikation (`2026-12-17`, M3 + M5) | Merge-Commit `c147693` auf `main` gepusht; GitHub Actions CI-Lauf `50046779768` (Node `22`) `success`. Build mit `BUILD_COMMIT=c147693cfb0937659e29828312d132af36801397 npm run build`; `npx wrangler deploy --env stage --domains stage.pic.haak3.de` Exit `0`, Worker `pruefungsideencreator-stage`, Version `fdda4ac3-9619-42cf-87c5-b698b2e796cf`. `npm run smoke:production -- https://stage.pic.haak3.de c147693cfb0937659e29828312d132af36801397` Exit `0` (Startseite und sieben Routen HTTP `200`, `build-commit` gestempelt, HSTS, CORP und `connect-src 'none'` bestanden). `PLAYWRIGHT_BASE_URL=https://stage.pic.haak3.de npx playwright test tests/e2e/locale.spec.ts` Exit `0` (`4/4` bestanden inkl. Live-Katalogwechsel & Merklisten-Sprachbadge) |
 | Offene Betreiber-Gates | Rechtliche Endfreigabe (AGB, Datenschutz, Impressum und alle KI-Übersetzungen), Geräteprüfungen `B-1`–`B-7`, Cloudflare-„Workers Builds“-Check, Rollback-Build-Festlegung, Produktions-Deploy der W5/W6-Änderungen; solange offen bleibt die Version `0.1.0` und 1.0.0 unveröffentlicht |
 
 ## Historisch: Stand 2026-12-16

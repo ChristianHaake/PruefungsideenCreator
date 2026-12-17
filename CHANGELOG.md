@@ -37,5 +37,5 @@ Alle wesentlichen Änderungen an `PruefungsideenCreator`.
 
 - Lokale Prüfung `2026-12-17`: `npm run verify` Exit `0` (Lint `0` Warnungen, Typecheck, `80` Unit-Tests, Build, Kontrast `44` Prüfungen/`0` Abweichungen, `29` E2E-Tests inklusive `tests/e2e/locale.spec.ts`).
 - `npm run smoke:production -- https://pic.haak3.de` Exit `0` gegen die zuletzt deployte Produktion (`798d6f2`).
-- Stage `https://stage.pic.haak3.de` am `2026-12-17` mit Commit `3db229d` deployt (Version `c6eabb40-b254-4c4c-a757-1431aa0a691b`, Build-Commit-Stempel `3db229dafeb48d5dc95f95e111e0f4b85609152e`): Stage-Smoke Exit `0` (Routen, Header, Stempel) und Live-`locale.spec.ts` `3/3` bestanden.
+- Stage `https://stage.pic.haak3.de` am `2026-12-17` mit Merge-Commit `c147693` deployt (Version `fdda4ac3-9619-42cf-87c5-b698b2e796cf`, Build-Commit-Stempel `c147693cfb0937659e29828312d132af36801397`): Stage-Smoke Exit `0` (Routen, Header, Stempel) und Live-`locale.spec.ts` `4/4` bestanden. GitHub Actions CI-Lauf `50046779768` auf `main` (Node 22) erfolgreich.
 - Commit-Referenzen: M1 über PR `#25` (`5a9e842`), KI-Skills über PR `#28` (`426d31f`), W0–W4/M2 über PR `#29` (`798d6f2`, live). W5/W6: Commit `3db229d` (Stage `c6eabb40-b254-4c4c-a757-1431aa0a691b`, Produktion unverändert).

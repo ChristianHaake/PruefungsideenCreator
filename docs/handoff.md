@@ -1,6 +1,6 @@
 # Agent Handoff: `PruefungsideenCreator`
 
-Stand: `2026-12-17` (W0–W4 gemergt und in Produktion; W5–W6 als Commit `3db229d` auf Stage deployt und live verifiziert; Betreiber-Gates offen)
+Stand: `2026-12-17` (W0–W4 in Produktion; W5–W6 + M3 + M5 als Merge-Commit `c147693` auf `main`, CI grün und auf Stage `stage.pic.haak3.de` deployt & live verifiziert; Betreiber-Gates offen)
 
 ## 0. Stand nach den Umsetzungswellen (2026-12-17)
 
@@ -16,7 +16,7 @@ Künftige Merges und Deploys brauchen weiterhin die ausdrückliche Freigabe des 
 | W4 | `#22` Chunks < `500 kB`, `#23` `workshop.spec.ts`, `#24` Produktionsroute in `wrangler.jsonc`; Stage-Worker und Rechtstexte bleiben Betreiber-Gates | Erledigt, Gates offen |
 | W5 | `#17`, `#19`, `#20`: i18n Stufe 2 für `de|en|fr|es|nl` (UI, Komponenten, sieben Inhalts- und Rechtsseiten je Sprache, Rechtshinweise mit Direktlink, standardkonformer Sprachumschalter, locale-abhängiges Exportdatum) | Als Commit `3db229d` umgesetzt und auf Stage verifiziert; Übersetzungen der Rechtstexte bleiben Entwürfe bis Betreiber-Freigabe |
 | W6 | `#21`, `#24`: `verify` mit `test:contrast`, Smoke um HSTS/CORP/`connect-src` erweitert, Stage-`assets`-Block in `wrangler.jsonc`, CHANGELOG und Checkliste/Doku aktualisiert | Stage deployt und live verifiziert; Version bleibt `0.1.0`, Produktions-Deploy bleibt Betreiber-Gate |
-| M3 + M5 | `#17`–`#20` & `#30`–`#38`: M3 vollständig validiert & nachgeschärft (Ansprache-Labels `ui.ts`, überregionale `ueber.md`/`hilfe.md` in 5 Sprachen); M5 (`#31`–`#38`) lokal auf `feat/m5-katalog-lokalisierung` komplettiert und verifiziert (`npm run verify` Exit `0`: `168` Unit-Tests, `30` E2E-Tests, Kontrast `44`/`0`); Epics `#1` und `#9` geschlossen | Lokal grün verifiziert (uncommitted auf `feat/m5-katalog-lokalisierung`); Commit/Merge/Deploy sowie `#39` bleiben Betreiber-Gates |
+| M3 + M5 | `#17`–`#20` & `#30`–`#38`: M3 vollständig validiert & nachgeschärft; M5 (`#31`–`#38`) als Merge-Commit `c147693` auf `main` gepusht, GitHub Actions CI `50046779768` (Node 22) grün, auf Stage `stage.pic.haak3.de` deployt (Version `fdda4ac3-9619-42cf-87c5-b698b2e796cf`) und live verifiziert (Smoke Exit `0`, Live-`locale.spec.ts` `4/4`). Issues `#1`, `#9`, `#17`, `#19`, `#20`, `#31`–`#38` geschlossen | Auf `main` & Stage live; `#16`, `#24`, `#39` sowie Produktions-Deploy bleiben Betreiber-Gates |
 
 Prüfnachweise: `docs/development.md` (Abschnitt Stand 2026-12-17). W5/W6: `npm run verify` Exit `0` (`80` Unit-Tests, `29` E2E-Tests inklusive `locale.spec.ts`, Kontrast `44`/`0`), `npm run smoke:production -- https://pic.haak3.de` Exit `0`; Commit `3db229d`, Stage-Deploy `2026-12-17` (Version `c6eabb40-b254-4c4c-a757-1431aa0a691b`), Stage-Smoke Exit `0`, Live-`locale.spec.ts` `3/3` bestanden. Kein Push in diesem Schritt.
 Abweichung zum Plan: Das Export-Menü zeigt sechs Einträge, der Plantext nannte sieben; der FBG-Export bleibt pro Karteikarte.
@@ -29,13 +29,13 @@ Abweichung zu `#24`: keine. Befund Cloudflare-Integration: Der Check „Workers 
 | Arbeitsverzeichnis | `/Users/christianhaake/Git-Repos/PruefungsideenCreator` |
 | GitHub-Repository | `https://github.com/ChristianHaake/PruefungsideenCreator` (`PUBLIC`) |
 | Live-URL | `https://pic.haak3.de` (veröffentlicht am `2026-12-16`) |
-| Stage-URL | `https://stage.pic.haak3.de` (Commit `3db229d`, Version `c6eabb40-b254-4c4c-a757-1431aa0a691b`, deployt `2026-12-17`) |
+| Stage-URL | `https://stage.pic.haak3.de` (Commit `c147693`, Version `fdda4ac3-9619-42cf-87c5-b698b2e796cf`, deployt `2026-12-17`) |
 | Cloudflare Worker | `pruefungsideencreator` |
 | Aktive Produktionsversion | `affa49f8-a33b-4beb-a84a-3e1b15e7bdd9`, Tag `798d6f2` (Deploy 2026-12-17) |
 | Build-Commit | `798d6f20a2ccd0f2cafdc02c95365802cf1a51cd` |
 | Standard-Referenz | `/Users/christianhaake/Gitea/Agent-Memory/25_Development/standards/haak3-webapps` (`1.2.0-draft`) |
 | Creator-Lock-Commit | `599dc4d59dfb52785d986decc53235a838a15af5` (`creator-source.lock.json`) |
-| Git-Arbeitszustand | `main` auf `798d6f2`, sauber (Merge PR `#29`); kein Push, Merge oder Deploy ohne ausdrückliche Freigabe |
+| Git-Arbeitszustand | `main` auf `c147693` (gepusht nach `origin/main`), sauber; Produktions-Deploy braucht ausdrückliche Freigabe |
 
 ## 2. Verbindliche Leitplanken
 
