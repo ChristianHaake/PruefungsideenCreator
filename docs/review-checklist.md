@@ -8,7 +8,7 @@ https://git.2p4.org/Christian/Agent-Memory/src/branch/main/25_Development/standa
 - **Version:** `0.1.0` (Release `1.0.0` vorbereitet; Bump erst nach Erfüllung der Betreiber-Gates)
 - **Prüfdatum:** `2026-12-17` (automatisierte Prüfung; Geräte- und Betreiber-Gates offen)
 - **Prüfende Person:** `Christian Haake`
-- **Stage-Revision / URL:** `https://stage.pic.haak3.de` (Version `c3dea180-6062-4fe9-8395-6f3cd5bae0d2`, W5/W6-Arbeitsstand Basis `062a365`, deployt und live verifiziert am `2026-12-17`)
+- **Stage-Revision / URL:** `https://stage.pic.haak3.de` (Commit `3db229d`, Version `c6eabb40-b254-4c4c-a757-1431aa0a691b`, Build-Stempel `3db229dafeb48d5dc95f95e111e0f4b85609152e`, deployt und live verifiziert am `2026-12-17`)
 - **Rollback-Build / Datenpfad:** Produktionsstand `798d6f2` (Version `affa49f8-a33b-4beb-a84a-3e1b15e7bdd9`); Rollback-Build für `1.0.0` vor Release festlegen (Betreiber-Gate)
 
 ## Produkt
@@ -63,7 +63,7 @@ Die automatisierten Screenreader- und Zoom-Pruefungen sind in `docs/accessibilit
 - [ ] `200 %` Zoom im echten Browser (Firefox, Edge, Safari) und auf dem Smartphone — `B-4` und `B-5`
 - [ ] Hochkontrastmodus und `prefers-contrast` — `B-6`
 - [ ] Dark Mode mit Screenreader durchlaufen — `B-7`
-- [x] Stage-DNS und Stage-Deploy für `https://stage.pic.haak3.de` (deployt am `2026-12-17`, Version `c3dea180-6062-4fe9-8395-6f3cd5bae0d2`; Stage-Smoke Exit `0`, Live-Locale-E2E `3/3`)
+- [x] Stage-DNS und Stage-Deploy für `https://stage.pic.haak3.de` (deployt am `2026-12-17`, Commit `3db229d`, Version `c6eabb40-b254-4c4c-a757-1431aa0a691b`; Stage-Smoke Exit `0`, Live-Locale-E2E `3/3`)
 - [ ] Cloudflare-„Workers Builds: pruefungsideencreator“-Check im Dashboard prüfen
 - [ ] Rollback-Build für `1.0.0` festlegen und Produktions-Deploy mit anschließender Live-Verifikation freigeben
 
