@@ -28,6 +28,7 @@ import {
   buildNewIdeasPrompt,
 } from '../domain/promptGenerator';
 import type { BookmarkEntry } from '../domain/projectCodec';
+import { useT } from '../i18n/context';
 import { GlossaryText } from './GlossaryText';
 
 interface FormatDeckProps {
@@ -51,6 +52,7 @@ export function FormatDeck({
   onCopyText,
   onSelectGlossaryTerm,
 }: FormatDeckProps) {
+  const t = useT();
   const recommendedCount = scoredFormats.filter((s) => s.isRecommended).length;
   const visibleLimit = filters.showAllFormats
     ? scoredFormats.length
@@ -58,7 +60,7 @@ export function FormatDeck({
   const visibleFormats = scoredFormats.slice(0, visibleLimit);
 
   const categoryEntries: ['all' | FormatCategoryId, string][] = [
-    ['all', 'Alle'],
+    ['all', t('formatCategoryAll')],
     ...(Object.entries(FORMAT_CATEGORIES) as [FormatCategoryId, string][]),
   ];
 
@@ -70,9 +72,12 @@ export function FormatDeck({
     <section aria-labelledby="deck-heading" className="format-deck-section">
       <div className="deck-header-bar">
         <h2 id="deck-heading">
-          Passende Formate{' '}
+          {t('formatDeckTitle')}{' '}
           <span className="deck-count">
-            ({recommendedCount} von {scoredFormats.length})
+            {t('formatDeckCount', {
+              recommended: recommendedCount,
+              total: scoredFormats.length,
+            })}
           </span>
         </h2>
         <button
@@ -81,19 +86,19 @@ export function FormatDeck({
           onClick={() =>
             onCopyText(
               buildNewIdeasPrompt(filters),
-              'Prompt für eigene Formatideen kopiert (für telli, Fobizz, Claude o. ä.).',
+              t('formatCopyNewPromptStatus'),
             )
           }
         >
           <Sparkles size={17} aria-hidden="true" />
-          <span>Prompt für neue Ideen kopieren</span>
+          <span>{t('formatCopyNewPrompt')}</span>
         </button>
       </div>
 
       <div
         className="category-bar"
         role="radiogroup"
-        aria-label="Produktdimension filtern"
+        aria-label={t('formatCategoryAria')}
       >
         {categoryEntries.map(([id, label]) => (
           <button
@@ -111,7 +116,7 @@ export function FormatDeck({
 
       {visibleFormats.length === 0 ? (
         <div className="empty-deck">
-          Keine Formate in dieser Kategorie gefunden.
+          {t('formatDeckEmpty')}
         </div>
       ) : (
         <div className="card-deck">
@@ -141,12 +146,12 @@ export function FormatDeck({
 
                 <div className="fit-meter">
                   <span className="fit-meter__label">
-                    Passung: <strong>{item.fitPercent}%</strong>
+                    {t('formatFitLabel')} <strong>{item.fitPercent}%</strong>
                   </span>
                   <div
                     className="fit-meter__track"
                     role="progressbar"
-                    aria-label={`Passung für ${format.title}`}
+                    aria-label={t('formatFitAria', { title: format.title })}
                     aria-valuemin={0}
                     aria-valuemax={100}
                     aria-valuenow={item.fitPercent}
@@ -200,7 +205,7 @@ export function FormatDeck({
                         text="Eigenleistung"
                         onSelectTerm={onSelectGlossaryTerm}
                       />{' '}
-                      sichtbar durch:
+                      {t('formatCouplingEvidenceSuffix')}
                     </strong>{' '}
                     <GlossaryText
                       text={item.coupling.evidenceSummary}
@@ -215,10 +220,16 @@ export function FormatDeck({
                 </div>
 
                 <details className="card-details" open={idx === 0}>
-                  <summary>Aufgabe, Ablauf &amp; Bewertungsbaukasten</summary>
+                  <summary>{t('formatDetailsSummary')}</summary>
                   <div className="card-details__body">
                     <div className="detail-k">
-                      Aufgabenimpuls ({filters.studentAddress === 'sie' ? 'Sie' : 'du/ihr'})
+                      {t('formatTaskPromptLabel', {
+                        address: t(
+                          filters.studentAddress === 'sie'
+                            ? 'addressFormalShort'
+                            : 'addressInformalShort',
+                        ),
+                      })}
                     </div>
                     <blockquote className="task-quote">{taskText}</blockquote>
 
@@ -227,7 +238,7 @@ export function FormatDeck({
                         text="Ausprägung"
                         onSelectTerm={onSelectGlossaryTerm}
                       />{' '}
-                      &amp; Varianten
+                      {t('formatVariantsSuffix')}
                     </div>
                     <p>
                       <GlossaryText
@@ -249,7 +260,7 @@ export function FormatDeck({
                         </ul>
                       )}
 
-                    <div className="detail-k">Ablauf: Wie funktioniert es?</div>
+                    <div className="detail-k">{t('formatFlowLabel')}</div>
                     <ol>
                       {format.steps.map((step) => (
                         <li key={step}>
@@ -261,7 +272,7 @@ export function FormatDeck({
                       ))}
                     </ol>
 
-                    <div className="detail-k">Praxisbeispiel</div>
+                    <div className="detail-k">{t('formatExampleLabel')}</div>
                     <p>
                       <GlossaryText
                         text={format.example}
@@ -271,7 +282,9 @@ export function FormatDeck({
 
                     {item.subjectHint && (
                       <>
-                        <div className="detail-k">Einsatz in {subjectName}</div>
+                        <div className="detail-k">
+                          {t('formatSubjectUse', { subject: subjectName })}
+                        </div>
                         <p>
                           <GlossaryText
                             text={item.subjectHint}
@@ -281,12 +294,12 @@ export function FormatDeck({
                       </>
                     )}
 
-                    <div className="detail-k">Werkzeugtypen</div>
+                    <div className="detail-k">{t('formatToolTypesLabel')}</div>
                     <p>{format.tools.join(' · ')}</p>
 
                     {format.sisterApp && (
                       <p className="sister-app-note">
-                        Passendes Werkzeug aus der haak3-Familie:{' '}
+                        {t('formatSisterAppPrefix')}{' '}
                         <a
                           href={format.sisterApp.url}
                           target="_blank"
@@ -300,7 +313,7 @@ export function FormatDeck({
 
                     {format.didacticWarning && (
                       <p className="didactic-warning">
-                        <strong>Wichtig:</strong> {format.didacticWarning}
+                        <strong>{t('formatImportantPrefix')}</strong> {format.didacticWarning}
                       </p>
                     )}
 
@@ -317,7 +330,7 @@ export function FormatDeck({
                       </p>
                     ))}
 
-                    <div className="detail-k">Rechtlicher Rahmen</div>
+                    <div className="detail-k">{t('formatLegalLabel')}</div>
                     <p>
                       <GlossaryText
                         text={LEGAL_CATEGORY_DESCRIPTIONS[format.legalCategory]}
@@ -334,7 +347,7 @@ export function FormatDeck({
                   {format.mediaCompetence !== '—' && (
                     <span>
                       <GlossaryText
-                        text={`Medienkompetenz: ${format.mediaCompetence}`}
+                        text={`${t('formatMediaCompetencePrefix')} ${format.mediaCompetence}`}
                         onSelectTerm={onSelectGlossaryTerm}
                       />
                     </span>
@@ -349,7 +362,9 @@ export function FormatDeck({
                     onClick={() => onToggleBookmark(item)}
                   >
                     <Star size={16} aria-hidden="true" />
-                    <span>{isSaved ? 'Gemerkt' : 'Merken'}</span>
+                    <span>
+                      {isSaved ? t('formatBookmarkSaved') : t('formatBookmarkAdd')}
+                    </span>
                   </button>
 
                   <button
@@ -358,22 +373,22 @@ export function FormatDeck({
                     onClick={() =>
                       onCopyText(
                         buildFormatElaborationPrompt(format, filters),
-                        `KI-Prompt für „${format.title}“ kopiert (ohne direkte KI-Bindung).`,
+                        t('formatCopyPromptStatus', { title: format.title }),
                       )
                     }
                   >
                     <ClipboardCopy size={16} aria-hidden="true" />
-                    <span>Prompt für KI</span>
+                    <span>{t('formatCopyPromptButton')}</span>
                   </button>
 
                   <button
                     type="button"
                     className="secondary-btn"
                     onClick={() => onDownloadFbgConfig(format)}
-                    title={`Fertige Config v5 für Feedbackbogen-Generator (${format.title}) herunterladen`}
+                    title={t('formatFbgDownloadTitle', { title: format.title })}
                   >
                     <Download size={16} aria-hidden="true" />
-                    <span>Bewertungsbogen (.json)</span>
+                    <span>{t('formatFbgDownloadButton')}</span>
                   </button>
 
                   <a
@@ -381,7 +396,7 @@ export function FormatDeck({
                     href="https://fbg.haak3.de/"
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label={`Feedbackbogen-Generator öffnen für ${format.title} (öffnet in neuem Tab)`}
+                    aria-label={t('formatFbgOpenAria', { title: format.title })}
                   >
                     <span>fbg.haak3.de</span>
                     <ExternalLink size={15} aria-hidden="true" />
@@ -403,8 +418,8 @@ export function FormatDeck({
             }
           >
             {filters.showAllFormats
-              ? 'Nur die passendsten zeigen'
-              : `Alle ${scoredFormats.length} Formate zeigen`}
+              ? t('formatShowLess')
+              : t('formatShowAll', { n: scoredFormats.length })}
           </button>
         </div>
       )}

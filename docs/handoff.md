@@ -1,6 +1,6 @@
 # Agent Handoff: `PruefungsideenCreator`
 
-Stand: `2026-12-17` (Wellen W0–W4 umgesetzt, unveröffentlicht auf Branch `feat/export-suite`)
+Stand: `2026-12-17` (W0–W4 gemergt und in Produktion; W5–W6 im Arbeitsstand, nicht committet, auf Stage deployt und live verifiziert; Betreiber-Gates offen)
 
 ## 0. Stand nach den Umsetzungswellen (2026-12-17)
 
@@ -14,8 +14,10 @@ Künftige Merges und Deploys brauchen weiterhin die ausdrückliche Freigabe des 
 | W2 | `#15`: Konstanten auf Issue-Fassung, 5×4-Matrix mit Live-Ampel; `#16`: Prüfliste als Issue-Kommentar (Betreiber-Gate offen) | Erledigt, Gate offen |
 | W3 | `#18` Schulform `allgemein`, `#19` i18n Stufe 1, `#20` `content/en/` + Locale-Fallback (`fr`/`es`/`nl` offen) | Erledigt, Teilumfang |
 | W4 | `#22` Chunks < `500 kB`, `#23` `workshop.spec.ts`, `#24` Produktionsroute in `wrangler.jsonc`; Stage-Worker und Rechtstexte bleiben Betreiber-Gates | Erledigt, Gates offen |
+| W5 | `#17`, `#19`, `#20`: i18n Stufe 2 für `de|en|fr|es|nl` (UI, Komponenten, sieben Inhalts- und Rechtsseiten je Sprache, Rechtshinweise mit Direktlink, standardkonformer Sprachumschalter, locale-abhängiges Exportdatum) | Im Arbeitsstand umgesetzt; Übersetzungen der Rechtstexte bleiben Entwürfe bis Betreiber-Freigabe |
+| W6 | `#21`, `#24`: `verify` mit `test:contrast`, Smoke um HSTS/CORP/`connect-src` erweitert, Stage-`assets`-Block in `wrangler.jsonc`, CHANGELOG und Checkliste/Doku aktualisiert | Stage deployt und live verifiziert; Version bleibt `0.1.0`, Produktions-Deploy bleibt Betreiber-Gate |
 
-Prüfnachweise: `docs/development.md` (Abschnitt Stand 2026-12-17).
+Prüfnachweise: `docs/development.md` (Abschnitt Stand 2026-12-17). W5/W6: `npm run verify` Exit `0` (`80` Unit-Tests, `29` E2E-Tests inklusive `locale.spec.ts`, Kontrast `44`/`0`), `npm run smoke:production -- https://pic.haak3.de` Exit `0`; Stage-Deploy `2026-12-17` (Version `c3dea180-6062-4fe9-8395-6f3cd5bae0d2`), Stage-Smoke Exit `0`, Live-`locale.spec.ts` `3/3` bestanden. Kein Commit oder Push in diesem Schritt.
 Abweichung zum Plan: Das Export-Menü zeigt sechs Einträge, der Plantext nannte sieben; der FBG-Export bleibt pro Karteikarte.
 Abweichung zu `#24`: keine. Befund Cloudflare-Integration: Der Check „Workers Builds: pruefungsideencreator“ schlaegt bereits auf dem `main`-Kopf (`8eca96c`) fehl, also unabhaengig von diesem Branch und unabhaengig von der `wrangler.jsonc`-Route. Pruefung im Cloudflare-Dashboard ist ein Betreiber-Gate. Die Produktionsroute bleibt zusaetzlich per CLI (`--domains pic.haak3.de`) gesetzt.
 
@@ -26,7 +28,7 @@ Abweichung zu `#24`: keine. Befund Cloudflare-Integration: Der Check „Workers 
 | Arbeitsverzeichnis | `/Users/christianhaake/Git-Repos/PruefungsideenCreator` |
 | GitHub-Repository | `https://github.com/ChristianHaake/PruefungsideenCreator` (`PUBLIC`) |
 | Live-URL | `https://pic.haak3.de` (veröffentlicht am `2026-12-16`) |
-| Stage-URL | `https://stage.pic.haak3.de` (nicht bereitgestellt) |
+| Stage-URL | `https://stage.pic.haak3.de` (W5/W6-Arbeitsstand, Version `c3dea180-6062-4fe9-8395-6f3cd5bae0d2`, deployt `2026-12-17`) |
 | Cloudflare Worker | `pruefungsideencreator` |
 | Aktive Produktionsversion | `affa49f8-a33b-4beb-a84a-3e1b15e7bdd9`, Tag `798d6f2` (Deploy 2026-12-17) |
 | Build-Commit | `798d6f20a2ccd0f2cafdc02c95365802cf1a51cd` |
@@ -71,7 +73,7 @@ Die Anwendung ist seit `2026-12-16` unter `https://pic.haak3.de` veröffentlicht
 Der Worker `pruefungsideencreator` liefert Version `6a16ac72-cf9c-4bb3-b22a-054fb06da3e2` mit Tag `426d31f` zu `100 %` Traffic aus.
 Die Custom Domain `pic.haak3.de` wurde beim Deploy angehängt.
 
-### Zuletzt ausgeführte Prüfungen (`2026-12-16`)
+### Zuletzt ausgeführte Prüfungen (Stand `2026-12-17`)
 
 Lokale Umgebung: Node `v26.8.1`, npm `11.19.0` (CI-Ziel in `.node-version`: Node `22.13.0`).
 
@@ -87,7 +89,10 @@ Lokale Umgebung: Node `v26.8.1`, npm `11.19.0` (CI-Ziel in `.node-version`: Node
 | GitHub Actions `verify` auf `main` | GitHub Actions, Node 22 | Exit `0`, Lauf `49923228408`, `verify` in `59 s`, `18` E2E-Tests bestanden |
 | `npx wrangler deploy --env="" --domains pic.haak3.de --tag 426d31f --message "Deploy main 426d31f6d5041f79fcc05615a8e34998a4e06ece"` | Lokale Sitzung | Exit `0`, Version `6a16ac72-cf9c-4bb3-b22a-054fb06da3e2`, `100 %` Traffic laut `wrangler deployments list` |
 | Live-Prüfung `https://pic.haak3.de` | Cloudflare-Edge über `curl --resolve` gegen `104.21.16.228` | `/`, `/hilfe`, `/ueber`, `/kontakt`, `/unterstuetzung`, `/agb`, `/datenschutz`, `/impressum` liefern HTTP `200`; `build-commit` ist `426d31f6d5041f79fcc05615a8e34998a4e06ece`; Skill-Titel ist im Bundle; CSP- und Security-Header entsprechen `public/_headers` |
-| `npm run smoke:production` | Lokale Sitzung | Nicht ausgeführt: Der lokale Router-Resolver löst `pic.haak3.de` noch nicht auf. DoH liefert die A-Records `104.21.16.228` und `172.67.216.130`; die Live-Prüfung erfolgte deshalb direkt am Edge |
+| `npm run smoke:production -- https://pic.haak3.de` | Lokale Sitzung (`2026-12-17`) | Exit `0`: Startseite und sieben Routen HTTP `200`, Header inklusive `cross-origin-resource-policy`, `strict-transport-security` und `connect-src 'none'` bestanden. Die frühere Aussage, der lokale Router-Resolver löse `pic.haak3.de` nicht auf, ist nicht reproduzierbar |
+| `npx wrangler deploy --env stage --domains stage.pic.haak3.de` | Lokale Sitzung (`2026-12-17`, Arbeitsstand W5/W6, Basis `062a365`, nicht committet) | Exit `0`, Worker `pruefungsideencreator-stage`, Version `c3dea180-6062-4fe9-8395-6f3cd5bae0d2`, `100 %` Traffic laut `deployments list` |
+| `npm run smoke:production -- https://stage.pic.haak3.de 062a365a1dfb3f0e57929c74352ed248ba4e585e` | Stage (`2026-12-17`) | Exit `0`: Startseite und sieben Routen HTTP `200`, `build-commit` gestempelt, Header inklusive HSTS, CORP und `connect-src 'none'` bestanden |
+| `PLAYWRIGHT_BASE_URL=https://stage.pic.haak3.de npx playwright test tests/e2e/locale.spec.ts` | Stage (`2026-12-17`) | Exit `0`, `3/3` Tests bestanden (Sprachumschalter, Rechtshinweis mit DE-Link, Inhaltsseite/Rücklink) |
 
 ## 4. Bestätigte Produktentscheidungen
 
@@ -121,12 +126,12 @@ Epic `#1` und Epic `#6` sind abgeschlossen, gemergt und auf `main` geprüft.
 Der Produktionsstand `426d31f` ist unter `https://pic.haak3.de` veröffentlicht.
 Deploy und weitere Commits benötigen eine ausdrückliche Freigabe.
 
-1. Prüfe den offenen Git-Stand mit `git status` und lies die offenen M2-Issues (`#9`–`#16`).
-2. Beginne mit M2 (`#9`–`#16`), sofern der Nutzer die nächsten Schritte freigibt.
-3. Führe nach jeder Änderung `npm run typecheck`, `npm run lint`, `npm run test`, `npm run build`, `npm run test:contrast` und `npm run test:e2e:chromium` aus.
+1. Prüfe den offenen Git-Stand mit `git status` und die offenen Betreiber-Gates aus Abschnitt 7.
+2. W5/W6 sind im Arbeitsstand umgesetzt, nicht committet, aber auf Stage deployt und live verifiziert; Commit, Push, Merge und Produktions-Deploy brauchen ausdrückliche Betreiber-Freigabe.
+3. Führe nach jeder Änderung `npm run verify` (lint, typecheck, test, build, test:contrast, test:e2e) aus.
 4. Setze für Produktions-Deploys `BUILD_COMMIT=$(git rev-parse HEAD)` beim Build und übergib `--domains pic.haak3.de` an `wrangler deploy`.
 5. Prüfe nach jedem Deploy den Stempel `meta name="build-commit"` und alle öffentlichen Routen.
-6. Dark Mode folgt bewusst nur der Systemvorgabe. Ein manueller Umschalter mit `localStorage`-Persistenz ist für M3 (`#19`/`#20`) vorgesehen.
+6. Dark Mode folgt bewusst nur der Systemvorgabe; die Sprachwahl ist über `pic.locale.v1` persistiert und wird nicht über einen Theme-Umschalter gesteuert.
 7. Wenn der Nutzer die 33 Formate kommentiert, arbeite die Korrekturen in `src/data/formatsCatalog.ts` (`#16`) ein.
 8. Aktualisiere `docs/development.md` nach jeder abgeschlossenen Meilenstein-Prüfung.
 
@@ -135,9 +140,10 @@ Deploy und weitere Commits benötigen eine ausdrückliche Freigabe.
 - Screenreader und 200-%-Zoom sind automatisiert geprüft. Das Protokoll liegt in `docs/accessibility-pruefung.md`. Die Geräteprüfung mit VoiceOver, NVDA, Safari und Smartphone bleibt offen (`B-1` bis `B-7`).
 - Der Dark Mode ist gemessen, aber visuell am echten Gerät noch nicht abgenommen (OLED-Kontrast).
 - Die Beispieldaten sind fachliche Inhalte. Der Betreiber prüft die Curricula-Zuordnung der fünf Beispiele vor der Veröffentlichung.
-- Der Bundle-Baustein liegt bei `666.73 kB`. Code-Splitting bleibt Issue `#22` in M4.
-- Die Produktionsroute `pic.haak3.de` wurde per CLI-Option `--domains` an den Worker gehängt. `wrangler.jsonc` definiert diese Route nicht. Prüfe künftige Deploys oder ergänze die Route in der Konfiguration.
-- Stage unter `https://stage.pic.haak3.de` ist nicht bereitgestellt. `wrangler.jsonc` enthält die Stage-Domain `stage.pic.haak3.de`, aber es existiert noch kein Stage-Worker.
-- Der lokale Router-Resolver löste `pic.haak3.de` zum Zeitpunkt der Übergabe noch nicht auf. DoH und der Cloudflare-Edge antworten korrekt.
-- Ob eine konkrete Schul-KI (telli, Fobizz, ChatGPT, Claude, lokales Modell) die beiden Skills ohne Nacharbeit einbindet, prüft der Betreiber. Die Oberfläche bleibt bis M3 deutschsprachig (Exception 1 in `docs/standard-conformance.md`).
-- `docs/development.md` enthält noch die Angabe, dass Live-Smoke und Veröffentlichung ausstehen. Aktualisiere die Tabelle nach der nächsten Prüfung.
+- Der Bundle-Baustein ist mit W5/W6 unter `500 kB` je Chunk (`index` `281.97 kB`, `vendor` `229.81 kB`, `formats` `110.58 kB`, `ContentPageView` lazy `179.45 kB`).
+- Die Produktionsroute `pic.haak3.de` ist seit `235a21f` in `wrangler.jsonc` eingetragen und wurde zusätzlich per CLI-Option `--domains` gesetzt. Die frühere gegenteilige Aussage ist überholt.
+- Stage unter `https://stage.pic.haak3.de` ist mit dem W5/W6-Arbeitsstand deployt und live verifiziert (Version `c3dea180-6062-4fe9-8395-6f3cd5bae0d2`, Smoke Exit `0`, Locale-E2E `3/3`). Ein Produktions-Deploy der W5/W6-Änderungen bleibt Betreiber-Gate.
+- Der Smoke-Lauf gegen Produktion besteht lokal (Exit `0`); die frühere DNS-Failure-Angabe ist nicht reproduzierbar.
+- Ob eine konkrete Schul-KI (telli, Fobizz, ChatGPT, Claude, lokales Modell) die beiden Skills ohne Nacharbeit einbindet, prüft der Betreiber. Die Oberfläche ist in allen fünf Zielsprachen verfügbar; Formatkatalog, Curricula, Glossar und Skill-Texte bleiben deutsch (dokumentierte Ausnahme in `docs/standard-conformance.md`).
+- Die KI-übersetzten Rechtstexte (`en`, `fr`, `es`, `nl`) tragen den exakten Verbindlichkeitshinweis und bleiben bis zur Prüfung von Original und Übersetzungen durch den Betreiber Entwürfe.
+- Version `0.1.0` bleibt bis zur Erfüllung der Betreiber-Gates bestehen; die 1.0.0-Einträge in `CHANGELOG.md` und der Checkliste sind vorbereitet, aber nicht als Release freigegeben. Ein Commit, Push, Merge oder Produktions-Deploy von W5/W6 braucht ausdrückliche Betreiber-Freigabe.

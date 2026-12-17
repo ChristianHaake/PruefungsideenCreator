@@ -1,5 +1,6 @@
 import { ClipboardCopy, Download } from 'lucide-react';
 import { SKILLS } from '../content/skills';
+import { useT } from '../i18n/context';
 
 interface SkillLibraryProps {
   onCopyText: (text: string, message: string) => void;
@@ -10,30 +11,20 @@ export function SkillLibrary({
   onCopyText,
   onDownloadFile,
 }: SkillLibraryProps) {
+  const t = useT();
   return (
     <section className="skill-library" aria-labelledby="skill-library-heading">
-      <h2 id="skill-library-heading">KI-Skills für deine Schul-KI</h2>
-      <p className="skill-library__intro">
-        Diese Skills sind statische Textdateien. PruefungsideenCreator sendet
-        nichts an eine Schul-KI und ruft keine KI-Schnittstelle auf; Kopieren und
-        Download funktionieren ohne Anmeldung und ohne Netzwerkverbindung.
-      </p>
+      <h2 id="skill-library-heading">{t('skillLibraryTitle')}</h2>
+      <p className="skill-library__intro">{t('skillLibraryIntro')}</p>
       <ol className="skill-steps">
         <li>
-          <strong>Skill laden:</strong> Kopiere den gewünschten Skill oder lade
-          die <code>.md</code>-Datei herunter und füge beides in deiner Schul-KI
-          ein.
+          <strong>{t('skillStep1Label')}</strong> {t('skillStep1Text')}
         </li>
         <li>
-          <strong>Aufgabe erarbeiten:</strong> Nenne Schulform, Jahrgang, Fach,
-          Thema, Zeitrahmen, KI-Rolle und Ansprache (<code>du</code>/
-          <code>ihr</code> oder <code>Sie</code>). Die Schul-KI erarbeitet
-          Aufgabe, Bewertungsraster und Kopplungs-Check.
+          <strong>{t('skillStep2Label')}</strong> {t('skillStep2Text')}
         </li>
         <li>
-          <strong>Projektdatei importieren (optional):</strong> Lade eine
-          erzeugte <code>.pruefungsideen</code>-Datei über <code>Projekt</code> →{' '}
-          <code>Projekt laden …</code> in PruefungsideenCreator.
+          <strong>{t('skillStep3Label')}</strong> {t('skillStep3Text')}
         </li>
       </ol>
 
@@ -47,7 +38,7 @@ export function SkillLibrary({
             <h3 id={`skill-${skill.id}-title`}>{skill.title}</h3>
             <p className="skill-card__purpose">{skill.purpose}</p>
             <p className="skill-card__file">
-              Dateiname: <code>{skill.fileName}</code>
+              {t('skillFileNameLabel')} <code>{skill.fileName}</code>
             </p>
             <div className="skill-card__actions">
               <button
@@ -56,12 +47,12 @@ export function SkillLibrary({
                 onClick={() =>
                   onCopyText(
                     skill.content,
-                    `Skill „${skill.title}“ kopiert – in deiner Schul-KI einfügen (bitte keine personenbezogenen Schülerdaten eingeben).`,
+                    t('skillCopyStatus', { title: skill.title }),
                   )
                 }
               >
                 <ClipboardCopy size={17} aria-hidden="true" />
-                <span>Kopieren</span>
+                <span>{t('skillCopyButton')}</span>
               </button>
               <button
                 type="button"
@@ -69,15 +60,17 @@ export function SkillLibrary({
                 onClick={() => onDownloadFile(skill.fileName, skill.content)}
               >
                 <Download size={17} aria-hidden="true" />
-                <span>Download (.md)</span>
+                <span>{t('skillDownloadButton')}</span>
               </button>
             </div>
             <details className="remix-box skill-preview">
-              <summary>Vorschau: {skill.fileName}</summary>
+              <summary>
+                {t('skillPreviewSummary', { name: skill.fileName })}
+              </summary>
               <pre
                 className="skill-preview__content"
                 tabIndex={0}
-                aria-label={`Vollständiger Inhalt von ${skill.fileName}`}
+                aria-label={t('skillPreviewAria', { name: skill.fileName })}
               >
                 {skill.content}
               </pre>

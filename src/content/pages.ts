@@ -1,4 +1,5 @@
 import type { CreatorLocale } from '../creator/creator-copy';
+import type { UiKey } from '../i18n/ui';
 
 export type ContentSlug =
   | 'hilfe'
@@ -12,7 +13,6 @@ export type ContentSlug =
 export interface ContentPageMeta {
   slug: ContentSlug;
   path: `/${ContentSlug}`;
-  label: string;
   group: 'info' | 'legal';
 }
 
@@ -22,8 +22,13 @@ const files = import.meta.glob('../../content/**/*.md', {
   eager: true,
 }) as Record<string, string>;
 
+export function hasLocalePage(slug: ContentSlug, locale: CreatorLocale): boolean {
+  if (locale === 'de') return files[`../../content/${slug}.md`] !== undefined;
+  return files[`../../content/${locale}/${slug}.md`] !== undefined;
+}
+
 /**
- * Liefert die lokalisierte Seite (#20). Ohne locale-Fassung gilt die
+ * Liefert die lokalisierte Seite (#20). Ohne Locale-Fassung gilt die
  * deutsche Seite als Fallback; Rechtstexte nennen sie als massgeblich.
  */
 export function pageMarkdown(
@@ -35,29 +40,24 @@ export function pageMarkdown(
   return files[`../../content/${slug}.md`] ?? '';
 }
 
+export const CONTENT_PAGE_LABEL_KEYS: Record<ContentSlug, UiKey> = {
+  hilfe: 'contentPageHilfe',
+  ueber: 'contentPageUeber',
+  kontakt: 'contentPageKontakt',
+  unterstuetzung: 'contentPageUnterstuetzung',
+  agb: 'contentPageAgb',
+  datenschutz: 'contentPageDatenschutz',
+  impressum: 'contentPageImpressum',
+};
+
 export const CONTENT_PAGES: readonly ContentPageMeta[] = [
-  { slug: 'hilfe', path: '/hilfe', label: 'Hilfe', group: 'info' },
-  { slug: 'ueber', path: '/ueber', label: 'Über die App', group: 'info' },
-  { slug: 'kontakt', path: '/kontakt', label: 'Kontakt', group: 'info' },
-  {
-    slug: 'unterstuetzung',
-    path: '/unterstuetzung',
-    label: 'Unterstützen',
-    group: 'info',
-  },
-  { slug: 'agb', path: '/agb', label: 'AGB', group: 'legal' },
-  {
-    slug: 'datenschutz',
-    path: '/datenschutz',
-    label: 'Datenschutz',
-    group: 'legal',
-  },
-  {
-    slug: 'impressum',
-    path: '/impressum',
-    label: 'Impressum',
-    group: 'legal',
-  },
+  { slug: 'hilfe', path: '/hilfe', group: 'info' },
+  { slug: 'ueber', path: '/ueber', group: 'info' },
+  { slug: 'kontakt', path: '/kontakt', group: 'info' },
+  { slug: 'unterstuetzung', path: '/unterstuetzung', group: 'info' },
+  { slug: 'agb', path: '/agb', group: 'legal' },
+  { slug: 'datenschutz', path: '/datenschutz', group: 'legal' },
+  { slug: 'impressum', path: '/impressum', group: 'legal' },
 ] as const;
 
 export interface ResolvedContentPage extends ContentPageMeta {

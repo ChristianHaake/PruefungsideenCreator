@@ -1,7 +1,30 @@
-# About the app
+# About PruefungsideenCreator
 
-`PruefungsideenCreator` is a free, local-first web app by haak3. Everything runs in your browser; no project data reaches a server.
+## Purpose
 
-- Source code: GPL-3.0-only, public on GitHub.
-- Adapted OER model content (task remix 5×4, Haake & Hegermann 2025 references): CC BY-SA 4.0.
-- The German interface text is the reference for all translations.
+`PruefungsideenCreator` is a free education tool from the `haak3` web app family. The app helps teachers, teacher training seminars and subject teams plan alternative exam formats for general schools in Lower Saxony with a sound didactic, legal and assessment basis.
+
+## How it works and privacy
+
+- **No login:** All core functions are available directly in the browser without an account.
+- **Local processing:** Your drafts are edited and cached locally in the browser. There is no server-side project database and no direct AI API connection.
+- **Open project format & FBG export:** Projects can be saved at any time as a versioned `.pruefungsideen` file; each exam format also provides a ready **Feedbackbogen-Generator export (config v5 `.json`)** for [fbg.haak3.de](https://fbg.haak3.de/).
+- **AI skills in the help section:** Two statically bundled text files (`skill/pruefungsideen-ausarbeitung/SKILL.md` and `skill/pruefungsideen-config/SKILL.md`) can be copied or downloaded as `.md` files on `/hilfe`. They work vendor-neutral in any school AI; the app calls no AI interface.
+
+## Open source and licences (dual licensing)
+
+- **Web app source code:** **GNU General Public License v3.0 only (`GPL-3.0-only`)**.
+  Source repository: `https://github.com/ChristianHaake/PruefungsideenCreator`
+- **Educational OER content and model adaptations:** **Creative Commons Attribution-ShareAlike 4.0 International (`CC BY-SA 4.0`)**. This includes the adapted OER parts in the AI skills (task remix 5×4); the app source code remains `GPL-3.0-only`.
+
+### Sources & references
+
+- **Task remix 5×4 (v2.2):** Adapted from Hauke Pölert (*unterrichten.digital*, `CC BY-SA 4.0`), based on Manuel Flick's 3×3 task remix (`CC BY 4.0`).
+- **Didactic foundations & AI settings:** Haake, Christian & Hegermann, Sarah (2025): Open Educational Resources publications on Zenodo (including modern assessment and AI-supported exam culture).
+- **Legal framework:** General basic and working decrees of the Lower Saxony Ministry of Education (VORIS status).
+
+## Responsibility
+
+A project by Christian Haake ([haak3.de](https://haak3.de/)).
+
+Contact for questions and feedback: [apps@haak3.de](mailto:apps@haak3.de).

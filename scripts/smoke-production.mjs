@@ -66,8 +66,10 @@ if (expectedCommit) {
 const expectedHeaders = {
   'content-security-policy': "default-src 'self'",
   'cross-origin-opener-policy': 'same-origin',
+  'cross-origin-resource-policy': 'same-origin',
   'permissions-policy': 'camera=()',
   'referrer-policy': 'strict-origin-when-cross-origin',
+  'strict-transport-security': 'max-age=31536000',
   'x-content-type-options': 'nosniff',
   'x-frame-options': 'DENY',
 };
@@ -76,6 +78,10 @@ for (const [name, expectedValue] of Object.entries(expectedHeaders)) {
   const actualValue = root.headers.get(name) ?? '';
   check(actualValue.includes(expectedValue), `${name} enthaelt ${expectedValue}`);
 }
+check(
+  (root.headers.get('content-security-policy') ?? '').includes("connect-src 'none'"),
+  "content-security-policy enthaelt connect-src 'none'",
+);
 
 const routes = [
   '/hilfe',

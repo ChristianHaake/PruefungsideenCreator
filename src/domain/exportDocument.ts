@@ -257,17 +257,34 @@ export function buildExportDocument(
   };
 }
 
-const DATUM_FORMATTER = new Intl.DateTimeFormat('de-DE', {
-  year: 'numeric',
-  month: '2-digit',
-  day: '2-digit',
-});
+const DATE_FORMATTERS = new Map<string, Intl.DateTimeFormat>();
 
-/** Formatiert das Export-Datum als lesbares de-DE-Datum. */
-export function formatExportDate(datum: string): string {
+function getDateFormatter(locale: string): Intl.DateTimeFormat {
+  let formatter = DATE_FORMATTERS.get(locale);
+  if (!formatter) {
+    try {
+      formatter = new Intl.DateTimeFormat(locale, {
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+      });
+    } catch {
+      formatter = new Intl.DateTimeFormat('de', {
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+      });
+    }
+    DATE_FORMATTERS.set(locale, formatter);
+  }
+  return formatter;
+}
+
+/** Formatiert das Export-Datum in der aktiven Locale; de bleibt Fallback. */
+export function formatExportDate(datum: string, locale = 'de'): string {
   const parsed = new Date(datum);
   if (Number.isNaN(parsed.getTime())) return datum;
-  return DATUM_FORMATTER.format(parsed);
+  return getDateFormatter(locale).format(parsed);
 }
 
 /** Erzeugt einen sicheren Dateinamen-Stamm aus Thema und Fach. */

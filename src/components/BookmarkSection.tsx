@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { ClipboardCopy, RefreshCw, Search, Trash2 } from 'lucide-react';
 import { GLOSSARY, PDCA_STEPS } from '../data/remixAndGlossary';
+import { useLocaleContext, useT } from '../i18n/context';
 import type { BookmarkEntry } from '../domain/projectCodec';
 
 interface BookmarkSectionProps {
@@ -18,12 +19,14 @@ export function BookmarkSection({
   onUpdateBookmark,
   onCopyText,
 }: BookmarkSectionProps) {
+  const t = useT();
+  const { locale } = useLocaleContext();
   const [glossaryQuery, setGlossaryQuery] = useState('');
   const listRef = useRef<HTMLUListElement>(null);
 
   const normalizedQuery = glossaryQuery.trim().toLowerCase();
   const filteredGlossary = [...GLOSSARY]
-    .sort((a, b) => a.term.localeCompare(b.term, 'de'))
+    .sort((a, b) => a.term.localeCompare(b.term, locale))
     .filter(
       (entry) =>
         !normalizedQuery ||
@@ -62,7 +65,7 @@ export function BookmarkSection({
       <section className="lower-section" aria-labelledby="merkliste-heading">
         <div className="deck-header-bar">
           <h2 id="merkliste-heading">
-            Merkliste{' '}
+            {t('bookmarkListTitle')}{' '}
             {bookmarks.length > 0 && (
               <span className="deck-count">({bookmarks.length})</span>
             )}
@@ -74,20 +77,19 @@ export function BookmarkSection({
             onClick={() =>
               onCopyText(
                 bookmarks.map((b) => b.text).join('\n\n———\n\n'),
-                'Alle gemerkten Prüfungsideen als Text kopiert.',
+                t('bookmarkCopyAllStatus'),
               )
             }
           >
             <ClipboardCopy size={17} aria-hidden="true" />
-            <span>Alle als Text kopieren</span>
+            <span>{t('copyAllBookmarks')}</span>
           </button>
         </div>
 
         <ul ref={listRef} className="bookmark-list">
           {bookmarks.length === 0 ? (
             <li className="bookmark-empty">
-              Noch nichts gemerkt. Mit „Merken“ auf einer Karte oder im
-              Aufgaben-Remix legst du Entwürfe für die Fachkonferenz hier ab.
+              {t('bookmarkEmpty')}
             </li>
           ) : (
             bookmarks.map((item, idx) => {
@@ -103,7 +105,7 @@ export function BookmarkSection({
                     )}
                     {contextStale && (
                       <p className="bookmark-item__stale-hint">
-                        Planungskontext geändert: {currentContext}
+                        {t('bookmarkContextChanged', { context: currentContext })}
                       </p>
                     )}
                   </div>
@@ -112,41 +114,41 @@ export function BookmarkSection({
                       <button
                         type="button"
                         className="secondary-btn"
-                        aria-label={`„${item.title}“ an den aktuellen Kontext anpassen`}
+                        aria-label={t('bookmarkUpdateAria', { title: item.title })}
                         onClick={() => handleUpdate(item.id, idx)}
                       >
                         <RefreshCw size={16} aria-hidden="true" />
-                        <span>Aktualisieren</span>
+                        <span>{t('bookmarkUpdateButton')}</span>
                       </button>
                     )}
                     <button
                       type="button"
                       className="secondary-btn"
-                      aria-label={`„${item.title}“ als Text kopieren`}
+                      aria-label={t('bookmarkCopyAria', { title: item.title })}
                       onClick={() =>
                         onCopyText(
                           item.text,
-                          `„${item.title}“ in die Zwischenablage kopiert.`,
+                          t('bookmarkCopyStatus', { title: item.title }),
                         )
                       }
                     >
                       <ClipboardCopy size={16} aria-hidden="true" />
-                      <span>Kopieren</span>
+                      <span>{t('bookmarkCopyButton')}</span>
                     </button>
                     <button
                       type="button"
                       data-remove-bookmark=""
                       className="secondary-btn secondary-btn--danger"
-                      aria-label={`„${item.title}“ von der Merkliste entfernen`}
+                      aria-label={t('bookmarkRemoveAria', { title: item.title })}
                       onClick={() => handleRemove(item.id, idx)}
                     >
                       <Trash2 size={16} aria-hidden="true" />
-                      <span>Entfernen</span>
+                      <span>{t('bookmarkRemoveButton')}</span>
                     </button>
                   </div>
                 </div>
                 <details className="bookmark-item__preview">
-                  <summary>Entwurfstext anzeigen</summary>
+                  <summary>{t('bookmarkShowDraft')}</summary>
                   <pre className="bookmark-item__pre">{item.text}</pre>
                 </details>
               </li>
@@ -158,13 +160,8 @@ export function BookmarkSection({
 
       {/* PDCA / Schulentwicklung */}
       <section className="lower-section" aria-labelledby="pdca-heading">
-        <h2 id="pdca-heading">An der Schule verankern (PDCA)</h2>
-        <p className="field-hint">
-          Alternative Leistungsnachweise gelingen nachhaltig als gemeinsamer
-          Schulentwicklungsprozess: Die Schulkonferenz setzt den Rahmen, die
-          Fachkonferenz beschließt konkrete Formate und Kriterien (in
-          Niedersachsen: §§ 34/35 NSchG).
-        </p>
+        <h2 id="pdca-heading">{t('pdcaHeading')}</h2>
+        <p className="field-hint">{t('pdcaIntro')}</p>
         <ol className="pdca-grid">
           {PDCA_STEPS.map((step) => (
             <li key={step.phase} className="pdca-card">
@@ -182,31 +179,30 @@ export function BookmarkSection({
         aria-labelledby="glossar-heading"
       >
         <div className="deck-header-bar">
-          <h2 id="glossar-heading">Begriffe von A bis Z</h2>
+          <h2 id="glossar-heading">{t('glossaryHeading')}</h2>
           <div className="glossary-search" role="search">
             <label htmlFor="pic-glossary-search">
               <Search size={16} aria-hidden="true" />
-              <span>Begriff suchen</span>
+              <span>{t('glossarySearchLabel')}</span>
             </label>
             <input
               id="pic-glossary-search"
               className="text-input"
               type="search"
-              placeholder="z. B. Evidenz, Setzung, Kolloquium"
+              placeholder={t('glossarySearchPlaceholder')}
               value={glossaryQuery}
               onChange={(event) => setGlossaryQuery(event.target.value)}
             />
           </div>
         </div>
         <p className="field-hint">
-          Gepunktet unterstrichene Fachbegriffe in der Werkstatt öffnen ihre
-          Erklärung direkt per Klick oder Tastatur.
+          {t('glossaryHint')}
         </p>
         <dl className="glossary-grid">
           {filteredGlossary.length === 0 ? (
             <div className="glossary-card">
-              <dt>Kein Treffer</dt>
-              <dd>Bitte passe deinen Suchbegriff an.</dd>
+              <dt>{t('glossaryNoResultTitle')}</dt>
+              <dd>{t('glossaryNoResultBody')}</dd>
             </div>
           ) : (
             filteredGlossary.map((entry) => (

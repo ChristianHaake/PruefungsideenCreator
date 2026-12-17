@@ -16,6 +16,12 @@ test('Creator shell, menu Escape return, responsive footer and direct legal rout
   await expect(menuTrigger).toHaveAttribute('aria-expanded', 'false');
   await expect(menuTrigger).toBeFocused();
 
+  // Outside pointerdown closes the menu
+  await menuTrigger.click();
+  await expect(menuTrigger).toHaveAttribute('aria-expanded', 'true');
+  await page.locator('.app-local-badge').click();
+  await expect(menuTrigger).toHaveAttribute('aria-expanded', 'false');
+
   // Icon-only Undo/Redo contract
   await expect(page.getByRole('button', { name: 'Rückgängig', exact: true })).toHaveText('');
   await expect(page.getByRole('button', { name: 'Wiederholen', exact: true })).toHaveText('');

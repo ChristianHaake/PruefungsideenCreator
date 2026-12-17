@@ -14,9 +14,9 @@ export interface UseLocaleResult {
 }
 
 /**
- * Stufe-1-Hook der Sprachmigration (#19).
- * Setzt document.documentElement.lang und persistiert die Wahl
- * unter pic.locale.v1.
+ * Sprachzustand der App (#19, Stufe 2).
+ * Setzt document.documentElement.lang und persistiert die Wahl unter pic.locale.v1.
+ * Ein einmaliger Link-Parameter ?lang=<code> wird nach der Anwendung entfernt.
  */
 export function useLocale(): UseLocaleResult {
   const [locale, setLocaleState] = useState<CreatorLocale>(resolveInitialLocale);
@@ -24,6 +24,15 @@ export function useLocale(): UseLocaleResult {
   useEffect(() => {
     document.documentElement.lang = locale;
     persistLocale(locale);
+    const url = new URL(window.location.href);
+    if (url.searchParams.has('lang')) {
+      url.searchParams.delete('lang');
+      window.history.replaceState(
+        window.history.state,
+        '',
+        `${url.pathname}${url.search}${url.hash}`,
+      );
+    }
   }, [locale]);
 
   const setLocale = useCallback((next: CreatorLocale) => {

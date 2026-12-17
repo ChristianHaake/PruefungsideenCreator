@@ -19,6 +19,8 @@ import {
   type K4Id,
 } from '../data/remixAndGlossary';
 import type { PlannerFilters } from '../domain/plannerEngine';
+import { useT } from '../i18n/context';
+import type { UiKey } from '../i18n/ui';
 import { GlossaryText } from './GlossaryText';
 
 interface PlannerSidebarProps {
@@ -33,12 +35,19 @@ function toggleItem<T>(list: readonly T[], value: T): T[] {
     : [...list, value];
 }
 
-function describeSliderPosition(value: number, left: string, right: string): string {
-  if (value === 0) return `Stark links: ${left} (0 von 4)`;
-  if (value === 1) return `Eher links: ${left} (1 von 4)`;
-  if (value === 2) return `Ausgewogen in der Mitte (2 von 4)`;
-  if (value === 3) return `Eher rechts: ${right} (3 von 4)`;
-  return `Stark rechts: ${right} (4 von 4)`;
+type Translate = (key: UiKey, vars?: Record<string, string | number>) => string;
+
+function describeSliderPosition(
+  value: number,
+  left: string,
+  right: string,
+  t: Translate,
+): string {
+  if (value === 0) return t('sliderPos0', { value: left, n: 0 });
+  if (value === 1) return t('sliderPos1', { value: left, n: 1 });
+  if (value === 2) return t('sliderPos2', { n: 2 });
+  if (value === 3) return t('sliderPos3', { value: right, n: 3 });
+  return t('sliderPos4', { value: right, n: 4 });
 }
 
 export function PlannerSidebar({
@@ -46,6 +55,7 @@ export function PlannerSidebar({
   onUpdateFilters,
   onSelectGlossaryTerm,
 }: PlannerSidebarProps) {
+  const t = useT();
   const sf = SCHOOL_FORMS[filters.schoolForm];
   const [minGrade, maxGrade] = sf.gradeRange;
   const grades = Array.from(
@@ -64,7 +74,7 @@ export function PlannerSidebar({
   const activeAiOption = AI_ROLE_OPTIONS.find((a) => a.id === filters.aiRole);
 
   return (
-    <aside className="planner-sidebar" aria-label="Planungsfilter für Prüfungsformate">
+    <aside className="planner-sidebar" aria-label={t('plannerFiltersAria')}>
       <form
         className="planner-form"
         onSubmit={(event) => event.preventDefault()}
@@ -74,11 +84,11 @@ export function PlannerSidebar({
         <fieldset className="planner-fieldset">
           <legend>
             <span className="legend-num" aria-hidden="true">1</span>
-            Rahmen
+            {t('plannerSectionFrame')}
           </legend>
 
           <div className="field-group">
-            <label htmlFor="pic-school-form">Schulform &amp; Rahmen</label>
+            <label htmlFor="pic-school-form">{t('plannerSchoolFormLabel')}</label>
             <select
               id="pic-school-form"
               className="text-input"
@@ -99,7 +109,7 @@ export function PlannerSidebar({
 
           <div className="row-subject-grade">
             <div className="field-group">
-              <label htmlFor="pic-subject">Fach</label>
+              <label htmlFor="pic-subject">{t('plannerSubjectLabel')}</label>
               <select
                 id="pic-subject"
                 className="text-input"
@@ -120,7 +130,7 @@ export function PlannerSidebar({
             </div>
 
             <div className="field-group">
-              <label htmlFor="pic-grade">Jahrgang</label>
+              <label htmlFor="pic-grade">{t('plannerGradeLabel')}</label>
               <select
                 id="pic-grade"
                 className="text-input"
@@ -131,7 +141,7 @@ export function PlannerSidebar({
               >
                 {grades.map((g) => (
                   <option key={g} value={g}>
-                    Jg. {g}
+                    {t('plannerGradeOption', { n: g })}
                   </option>
                 ))}
               </select>
@@ -139,13 +149,13 @@ export function PlannerSidebar({
           </div>
 
           <div className="field-group">
-            <label htmlFor="pic-topic">Thema / Unterrichtseinheit</label>
+            <label htmlFor="pic-topic">{t('plannerTopicLabel')}</label>
             <input
               id="pic-topic"
               className="text-input"
               type="text"
               maxLength={200}
-              placeholder="z. B. Kurzgeschichten, Lineare Funktionen, Klimawandel"
+              placeholder={t('plannerTopicPlaceholder')}
               value={filters.topic}
               onChange={(event) =>
                 onUpdateFilters({ topic: event.target.value })
@@ -155,7 +165,7 @@ export function PlannerSidebar({
 
           <div className="field-group">
             <span id="pic-address-label" className="group-label">
-              Ansprache in Aufgabenimpulsen für Lernende
+              {t('plannerAddressLabel')}
             </span>
             <div
               className="seg-group seg-group--2"
@@ -168,7 +178,7 @@ export function PlannerSidebar({
                 aria-checked={filters.studentAddress === 'du'}
                 onClick={() => onUpdateFilters({ studentAddress: 'du' })}
               >
-                du / ihr (Sek I / GS)
+                {t('plannerAddressDu')}
               </button>
               <button
                 type="button"
@@ -176,7 +186,7 @@ export function PlannerSidebar({
                 aria-checked={filters.studentAddress === 'sie'}
                 onClick={() => onUpdateFilters({ studentAddress: 'sie' })}
               >
-                Sie (Oberstufe / formal)
+                {t('plannerAddressSie')}
               </button>
             </div>
           </div>
@@ -186,12 +196,12 @@ export function PlannerSidebar({
         <fieldset className="planner-fieldset">
           <legend>
             <span className="legend-num" aria-hidden="true">2</span>
-            Ziel
+            {t('plannerSectionGoal')}
           </legend>
 
           <div className="field-group">
             <span id="pic-kc-label" className="group-label">
-              Kompetenzbereiche des Kerncurriculums (Mehrfachwahl)
+              {t('plannerCompetenciesLabel')}
             </span>
             <div className="chip-group" role="group" aria-labelledby="pic-kc-label">
               {competencies.map((comp) => {
@@ -217,13 +227,13 @@ export function PlannerSidebar({
               })}
             </div>
             <p className="field-hint">
-              Grundlage: <GlossaryText text={kcSource} onSelectTerm={onSelectGlossaryTerm} />
+              {t('plannerBasisPrefix')} <GlossaryText text={kcSource} onSelectTerm={onSelectGlossaryTerm} />
             </p>
           </div>
 
           <div className="field-group">
             <span id="pic-k4-label" className="group-label">
-              Zukunftskompetenzen (4K)
+              {t('plannerK4Label')}
             </span>
             <div className="chip-group" role="group" aria-labelledby="pic-k4-label">
               {(Object.entries(K4_LABELS) as [K4Id, string][]).map(
@@ -254,11 +264,11 @@ export function PlannerSidebar({
         <fieldset className="planner-fieldset">
           <legend>
             <span className="legend-num" aria-hidden="true">3</span>
-            Bedingungen
+            {t('plannerSectionConditions')}
           </legend>
 
           <div className="field-group">
-            <span id="pic-time-label" className="group-label">Zeitrahmen</span>
+            <span id="pic-time-label" className="group-label">{t('plannerTimeLabel')}</span>
             <div
               className="seg-group seg-group--3"
               role="radiogroup"
@@ -279,7 +289,7 @@ export function PlannerSidebar({
           </div>
 
           <div className="field-group">
-            <span id="pic-social-label" className="group-label">Sozialform</span>
+            <span id="pic-social-label" className="group-label">{t('plannerSocialLabel')}</span>
             <div
               className="seg-group seg-group--3"
               role="radiogroup"
@@ -301,7 +311,7 @@ export function PlannerSidebar({
 
           <div className="field-group">
             <span id="pic-tech-label" className="group-label">
-              Technik in der Lerngruppe
+              {t('plannerTechLabel')}
             </span>
             <div
               className="seg-group seg-group--3"
@@ -324,7 +334,9 @@ export function PlannerSidebar({
 
           <div className="field-group">
             <span id="pic-ai-label" className="group-label">
-              Rolle der KI (WOMIT? – <GlossaryText text="Setzung" onSelectTerm={onSelectGlossaryTerm} />)
+              {t('plannerAiRolePrefix')}
+              <GlossaryText text="Setzung" onSelectTerm={onSelectGlossaryTerm} />
+              {t('plannerAiRoleSuffix')}
             </span>
             <div
               className="seg-group seg-group--2"
@@ -346,7 +358,7 @@ export function PlannerSidebar({
             {activeAiOption && (
               <p className="field-hint">
                 <GlossaryText
-                  text={`${activeAiOption.description} Je offener KI genutzt wird, desto verbindlicher muss die Evidenz sein (Kopplung).`}
+                  text={`${activeAiOption.description} ${t('plannerAiCouplingHint')}`}
                   onSelectTerm={onSelectGlossaryTerm}
                 />
               </p>
@@ -358,16 +370,14 @@ export function PlannerSidebar({
         <fieldset className="planner-fieldset">
           <legend>
             <span className="legend-num" aria-hidden="true">4</span>
-            Ausprägung
+            {t('plannerSectionProfile')}
           </legend>
 
           <details className="slider-disclosure">
-            <summary>Schieberegler-Modell der Aufgabengestaltung</summary>
+            <summary>{t('plannerSlidersSummary')}</summary>
             <div className="slider-disclosure__body">
               <p className="field-hint">
-                Links traditionell, rechts zukunftsorientiert (Haake &amp;
-                Hegermann 2025, nach Krommer). Die Regler beeinflussen Sortierung
-                und KI-Prompts.
+                {t('plannerSlidersHint')}
               </p>
               <div className="slider-list">
                 {SLIDER_DIMENSIONS.map((dim, idx) => {
@@ -389,6 +399,7 @@ export function PlannerSidebar({
                           val,
                           dim.leftPole,
                           dim.rightPole,
+                          t,
                         )}
                         onChange={(event) => {
                           const next = [...filters.sliders];
@@ -414,14 +425,14 @@ export function PlannerSidebar({
                 }
               >
                 <RotateCcw size={16} aria-hidden="true" />
-                <span>Regler zurücksetzen</span>
+                <span>{t('plannerSlidersReset')}</span>
               </button>
             </div>
           </details>
 
           <div className="field-group">
             <span id="pic-agile-label" className="group-label">
-              Agile Arbeitsweise (optional)
+              {t('plannerAgileLabel')}
             </span>
             <div className="chip-group" role="group" aria-labelledby="pic-agile-label">
               {(

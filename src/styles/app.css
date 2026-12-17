@@ -1578,15 +1578,29 @@ textarea {
   color: var(--text-muted);
 }
 
+.lang-switch__label {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
 .lang-switch select {
-  min-block-size: 32px;
+  min-block-size: 44px;
+  min-inline-size: 44px;
   padding: 0.25rem 0.4rem;
   border: 1px solid var(--control-border);
   border-radius: var(--radius-sm);
   background: var(--surface);
   color: var(--text);
   font: inherit;
-  font-size: 0.85rem;
+  font-size: 1.05rem;
+  text-align: center;
 }
 
 /* 5×4-Matrix im Aufgaben-Remix (#15) */

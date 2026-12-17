@@ -19,6 +19,7 @@ import {
   type RemixDraftInput,
 } from '../domain/plannerEngine';
 import { buildRemixPrompt } from '../domain/promptGenerator';
+import { useT } from '../i18n/context';
 import { GlossaryText } from './GlossaryText';
 
 interface RemixWorkshopProps {
@@ -49,6 +50,7 @@ export function RemixWorkshop({
   onCopyText,
   onSelectGlossaryTerm,
 }: RemixWorkshopProps) {
+  const t = useT();
   const [result, setResult] = useState<LocalRemixOutput | null>(null);
   const [taskError, setTaskError] = useState('');
   const [aiPasteOpen, setAiPasteOpen] = useState(false);
@@ -96,7 +98,7 @@ export function RemixWorkshop({
 
   const handleGenerateLocal = () => {
     if (!remix.originalTask.trim()) {
-      setTaskError('Bitte füge zuerst eine bestehende Aufgabenstellung ein.');
+      setTaskError(t('remixTaskRequiredError'));
       document.getElementById('rm-task')?.focus();
       return;
     }
@@ -108,7 +110,7 @@ export function RemixWorkshop({
     const prompt = buildRemixPrompt(remix, filters);
     onCopyText(
       prompt,
-      'Remix-Prompt für Schul-KI kopiert (bitte keine Schülerdaten in externe KI eingeben).',
+      t('remixCopyPromptStatus'),
     );
   };
 
@@ -117,8 +119,8 @@ export function RemixWorkshop({
     if (!trimmed) return;
     const base = remix.originalTask.trim();
     const title = base
-      ? `KI-Remix: ${base.slice(0, 48)}${base.length > 48 ? ' …' : ''}`
-      : 'Externer KI-Entwurf';
+      ? `${t('remixAiTitlePrefix')} ${base.slice(0, 48)}${base.length > 48 ? ' …' : ''}`
+      : t('remixAiTitleFallback');
     onSaveAiImportBookmark(title, trimmed);
     setAiPasteText('');
     setAiPasteOpen(false);
@@ -126,26 +128,24 @@ export function RemixWorkshop({
 
   return (
     <details className="remix-box">
-      <summary>
-        Bestehende Aufgabe remixen – Stresstest &amp; Umbau nach dem Aufgaben-Remix 5×4
-      </summary>
+      <summary>{t('remixSummary')}</summary>
       <div className="remix-box__body">
         <p className="field-hint">
           <GlossaryText
-            text="Füge eine bisherige Aufgabe ein. Die Werkstatt prüft lokal die KI-Anfälligkeit und baut sie mit deiner KI-Setzung (links), einem Zug im Kern und einem Zug in WORAN um. Optional kannst du einen herstellerneutralen Prompt für telli, Fobizz oder andere KI-Tools kopieren."
+            text={t('remixIntro')}
             onSelectTerm={onSelectGlossaryTerm}
           />
         </p>
 
         <div className="field-group">
-          <label htmlFor="rm-task">Bisherige Aufgabe im Wortlaut</label>
+          <label htmlFor="rm-task">{t('remixTaskLabel')}</label>
           <textarea
             id="rm-task"
             className="text-area"
             rows={3}
             aria-invalid={taskError ? 'true' : undefined}
             aria-describedby={taskError ? 'rm-task-err' : undefined}
-            placeholder="z. B. „Verfasse eine Erörterung zum Thema Handyverbot an Schulen. Abgabe in zwei Wochen.“"
+            placeholder={t('remixTaskPlaceholder')}
             value={remix.originalTask}
             onChange={(event) => {
               if (taskError) setTaskError('');
@@ -160,13 +160,13 @@ export function RemixWorkshop({
         </div>
 
         <div className="field-group">
-          <label htmlFor="rm-kern">Kernleistung (optional, ein Satz)</label>
+          <label htmlFor="rm-kern">{t('remixCoreLabel')}</label>
           <input
             id="rm-kern"
             className="text-input"
             type="text"
             maxLength={500}
-            placeholder="Was sollen Lernende können, das ihnen keine KI abnehmen soll?"
+            placeholder={t('remixCorePlaceholder')}
             value={remix.corePerformance}
             onChange={(event) =>
               onUpdateRemix({ corePerformance: event.target.value })
@@ -176,7 +176,7 @@ export function RemixWorkshop({
 
         <div className="remix-select-row">
           <div className="field-group">
-            <label htmlFor="rm-zug">Zug im Kern (WOZU, WAS, WIE)</label>
+            <label htmlFor="rm-zug">{t('remixCoreMoveLabel')}</label>
             <select
               id="rm-zug"
               className="text-input"
@@ -185,7 +185,7 @@ export function RemixWorkshop({
                 onUpdateRemix({ coreMoveCode: event.target.value })
               }
             >
-              <option value="">Automatisch passend wählen</option>
+              <option value="">{t('remixCoreMoveAuto')}</option>
               {coreGroups.map((grp) => (
                 <optgroup key={grp.key} label={grp.title}>
                   {grp.moves.map((m) => (
@@ -199,7 +199,7 @@ export function RemixWorkshop({
           </div>
 
           <div className="field-group">
-            <label htmlFor="rm-ev">Zug in WORAN (Evidenz)</label>
+            <label htmlFor="rm-ev">{t('remixEvidenceMoveLabel')}</label>
             <select
               id="rm-ev"
               className="text-input"
@@ -208,7 +208,7 @@ export function RemixWorkshop({
                 onUpdateRemix({ evidenceMoveCode: event.target.value })
               }
             >
-              <option value="">Automatisch passend zur Setzung</option>
+              <option value="">{t('remixEvidenceMoveAuto')}</option>
               {evidenceMoves.map((m) => (
                 <option key={m.code} value={m.code}>
                   {m.code} {m.name}
@@ -220,9 +220,9 @@ export function RemixWorkshop({
 
         {/* 5×4-Matrix (Iteration 1, Issue #15) */}
         <div className="remix-matrix-wrap">
-          <h3 className="remix-matrix__title">5×4-Matrix: Züge direkt wählen</h3>
+          <h3 className="remix-matrix__title">{t('remixMatrixTitle')}</h3>
           <p className="remix-matrix__constants">
-            <strong>Konstanten:</strong> {REMIX_CONSTANTS.join(' · ')}
+            <strong>{t('remixConstantsLabel')}</strong> {REMIX_CONSTANTS.join(' · ')}
           </p>
           {livePreview && (
             <p
@@ -235,14 +235,14 @@ export function RemixWorkshop({
             >
               <CheckCircle2 size={16} aria-hidden="true" />
               <span>
-                <strong>Kopplungs-Check (live):</strong>{' '}
+                <strong>{t('remixCouplingLive')}</strong>{' '}
                 {livePreview.couplingNote}
               </span>
             </p>
           )}
           <div
             role="grid"
-            aria-label="Aufgaben-Remix 5×4-Matrix"
+            aria-label={t('remixMatrixAria')}
             className="remix-matrix"
           >
             {REMIX_DIMENSIONS.map((dim) => (
@@ -278,7 +278,7 @@ export function RemixWorkshop({
             ))}
           </div>
           <p className="field-hint">
-            Ein Klick wählt den Zug. Ein erneuter Klick auf einen gewählten Zug kehrt zur automatischen Auswahl zurück.
+            {t('remixMatrixHint')}
           </p>
         </div>
 
@@ -289,7 +289,7 @@ export function RemixWorkshop({
             onClick={handleGenerateLocal}
           >
             <Wrench size={17} aria-hidden="true" />
-            <span>Stresstest &amp; Remix lokal erzeugen</span>
+            <span>{t('remixGenerateButton')}</span>
           </button>
           <button
             type="button"
@@ -297,7 +297,7 @@ export function RemixWorkshop({
             onClick={handleCopyPrompt}
           >
             <ClipboardCopy size={17} aria-hidden="true" />
-            <span>Prompt für Schul-KI kopieren</span>
+            <span>{t('remixCopyPromptButton')}</span>
           </button>
           <button
             type="button"
@@ -306,20 +306,20 @@ export function RemixWorkshop({
             onClick={() => setAiPasteOpen((o) => !o)}
           >
             <Sparkles size={17} aria-hidden="true" />
-            <span>KI-Ergebnis auf Merkliste übernehmen</span>
+            <span>{t('remixOpenAiPasteButton')}</span>
           </button>
         </div>
 
         {aiPasteOpen && (
           <div className="ai-paste-panel">
             <label htmlFor="rm-ai-paste">
-              Antwort deiner Schul-KI hier einfügen (bleibt lokal im Browser)
+              {t('remixAiPasteLabel')}
             </label>
             <textarea
               id="rm-ai-paste"
               className="text-area"
               rows={4}
-              placeholder="Füge hier die Ausarbeitung aus telli, Fobizz, ChatGPT oder Claude ein …"
+              placeholder={t('remixAiPastePlaceholder')}
               value={aiPasteText}
               onChange={(event) => setAiPasteText(event.target.value)}
             />
@@ -331,35 +331,37 @@ export function RemixWorkshop({
                 onClick={handleSaveExternalAi}
               >
                 <BookmarkPlus size={17} aria-hidden="true" />
-                <span>Auf Merkliste speichern</span>
+                <span>{t('remixSaveAiButton')}</span>
               </button>
             </div>
           </div>
         )}
 
         {result && (
-          <div className="remix-result" aria-label="Ergebnis des lokalen Aufgaben-Remix">
-            <h3>1. Lokaler Stresstest</h3>
+          <div className="remix-result" aria-label={t('remixResultAria')}>
+            <h3>{t('remixResultStep1')}</h3>
             <p>
-              <strong>KI-Anfälligkeit: {result.susceptibility}.</strong>{' '}
+              <strong>
+                {t('remixResultSusceptibility', { value: result.susceptibility })}
+              </strong>{' '}
               {result.susceptibilityReason}
             </p>
 
-            <h3>2. Kernleistung</h3>
+            <h3>{t('remixResultStep2')}</h3>
             <p>{result.corePerformance}</p>
 
-            <h3>3. Bausteine (Aufgaben-Remix 5×4)</h3>
+            <h3>{t('remixResultStep3')}</h3>
             <ul className="remix-moves-list">
               <li>
-                <strong>Setzung (WOMIT):</strong> {result.settingMove.code}{' '}
+                <strong>{t('remixSettingLabel')}</strong> {result.settingMove.code}{' '}
                 {result.settingMove.name} – {result.settingMove.description}
               </li>
               <li>
-                <strong>Zug im Kern:</strong> {result.coreMove.code}{' '}
+                <strong>{t('remixCoreMoveResultLabel')}</strong> {result.coreMove.code}{' '}
                 {result.coreMove.name} – {result.coreMove.description}
               </li>
               <li>
-                <strong>Zug in WORAN:</strong> {result.evidenceMove.code}{' '}
+                <strong>{t('remixEvidenceMoveResultLabel')}</strong> {result.evidenceMove.code}{' '}
                 {result.evidenceMove.name} – {result.evidenceMove.description}
               </li>
             </ul>
@@ -370,23 +372,23 @@ export function RemixWorkshop({
               <CheckCircle2 size={16} aria-hidden="true" />
               <span>
                 <strong>
-                  Kopplungs-Check{' '}
+                  {t('remixCouplingLabel')}{' '}
                   {result.couplingPassed
-                    ? 'bestanden:'
-                    : 'nachschärfen empfohlen:'}
+                    ? t('remixCouplingPassed')
+                    : t('remixCouplingWarn')}
                 </strong>{' '}
                 {result.couplingNote}
               </span>
             </p>
 
-            <h3>4. Umgebaute Aufgabenstellung (mit den 3 Konstanten)</h3>
+            <h3>{t('remixResultStep4')}</h3>
             <blockquote className="task-quote">{result.remixedStudentTask}</blockquote>
 
             <p className="field-hint">
-              <strong>Konstanten:</strong> {REMIX_CONSTANTS.join(' · ')}
+              <strong>{t('remixConstantsLabel')}</strong> {REMIX_CONSTANTS.join(' · ')}
             </p>
             <p className="field-hint">
-              <strong>Passende Formate:</strong>{' '}
+              <strong>{t('remixRecommendedFormatsLabel')}</strong>{' '}
               {result.recommendedFormats.join(' · ')}
             </p>
 
@@ -397,30 +399,30 @@ export function RemixWorkshop({
                 onClick={() => onSaveRemixBookmark(result)}
               >
                 <BookmarkPlus size={17} aria-hidden="true" />
-                <span>Remix auf die Merkliste</span>
+                <span>{t('remixSaveBookmarkButton')}</span>
               </button>
               <button
                 type="button"
                 className="secondary-btn"
                 onClick={() =>
-                  onCopyText(result.summaryText, 'Aufgaben-Remix in die Zwischenablage kopiert.')
+                  onCopyText(result.summaryText, t('remixCopyStatus'))
                 }
               >
                 <ClipboardCopy size={17} aria-hidden="true" />
-                <span>Als Text kopieren</span>
+                <span>{t('remixCopyTextButton')}</span>
               </button>
             </div>
           </div>
         )}
 
         <p className="field-hint">
-          Hintergrund:{' '}
+          {t('remixBackgroundPrefix')}{' '}
           <a
             href="https://unterrichten.digital/wp-content/uploads/2026/11/Aufgaben-Remix-5x4-KI.html"
             target="_blank"
             rel="noopener noreferrer"
           >
-            Aufgaben-Remix 5×4 von Hauke Pölert (unterrichten.digital)
+            {t('remixBackgroundLink')}
           </a>
         </p>
       </div>

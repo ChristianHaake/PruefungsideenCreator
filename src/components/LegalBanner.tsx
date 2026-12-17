@@ -6,6 +6,7 @@ import {
   type SubjectId,
 } from '../data/curriculaNds';
 import type { GlossaryEntry } from '../data/remixAndGlossary';
+import { useT } from '../i18n/context';
 import { GlossaryText } from './GlossaryText';
 
 interface LegalBannerProps {
@@ -21,6 +22,7 @@ export function LegalBanner({
   grade,
   onSelectGlossaryTerm,
 }: LegalBannerProps) {
+  const t = useT();
   const guidance = getLegalGuidance(schoolForm, subject);
   const sfName = SCHOOL_FORMS[schoolForm].name;
 
@@ -29,8 +31,8 @@ export function LegalBanner({
       <div className="legal-banner__head">
         <Scale size={18} aria-hidden="true" />
         <h2 id="legal-banner-heading">
-          {schoolForm === 'allgemein' ? 'Rahmen' : 'Erlassrahmen'}: {sfName},
-          Jahrgang {grade}
+          {t(schoolForm === 'allgemein' ? 'legalFrame' : 'legalDecreeFrame')}:{' '}
+          {sfName}, {t('gradeShort', { n: grade })}
         </h2>
       </div>
       <p className="legal-banner__badge-row">

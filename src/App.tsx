@@ -38,7 +38,11 @@ import {
   CreatorStatus,
 } from './creator/CreatorShell';
 import { APP_CONFIG } from './config/appConfig';
-import { CONTENT_PAGES, resolveRoute } from './content/pages';
+import {
+  CONTENT_PAGES,
+  CONTENT_PAGE_LABEL_KEYS,
+  resolveRoute,
+} from './content/pages';
 import { SUBJECTS } from './data/curriculaNds';
 import { EXAMPLE_PROJECTS, type ExampleProject } from './data/exampleProjects';
 import type { ExamFormat } from './data/formatsCatalog';
@@ -67,6 +71,7 @@ import {
   type ExamIdeaProject,
 } from './domain/projectCodec';
 import { LanguageSwitch } from './i18n/LanguageSwitch';
+import { LocaleProvider } from './i18n/LocaleContext';
 import { useLocale } from './i18n/useLocale';
 import { BookmarkSection } from './components/BookmarkSection';
 import { FormatDeck } from './components/FormatDeck';
@@ -140,7 +145,8 @@ function readInitialIntroOpen(): boolean {
 }
 
 export function App() {
-  const { locale, setLocale, t } = useLocale();
+  const localeState = useLocale();
+  const { locale, setLocale, t } = localeState;
   const {
     project,
     canUndo,
@@ -210,11 +216,11 @@ export function App() {
   useEffect(() => {
     const titleSuffix = APP_CONFIG.appName;
     if (activeContentPage) {
-      document.title = `${activeContentPage.label} | ${titleSuffix}`;
+      document.title = `${t(CONTENT_PAGE_LABEL_KEYS[activeContentPage.slug])} | ${titleSuffix}`;
     } else if (isUnknownRoute) {
       document.title = `${t('notFoundTitle')} | ${titleSuffix}`;
     } else {
-      document.title = `${titleSuffix} — Prüfungsideen lokal im Browser entwickeln`;
+      document.title = `${titleSuffix} — ${t('homeTitleSuffix')}`;
     }
   }, [activeContentPage, isUnknownRoute, t]);
 
@@ -646,7 +652,8 @@ export function App() {
   const legalRoutes = CONTENT_PAGES.filter((page) => page.group === 'legal');
 
   return (
-    <>
+    <LocaleProvider value={localeState}>
+      <>
       <a href="#main-content" className="skip-link">
         {t('skipLink')}
       </a>
@@ -664,7 +671,7 @@ export function App() {
             </span>
             <span className="app-brand__text">
               <span className="app-brand__title">{APP_CONFIG.appName}</span>
-              <span className="app-brand__tagline">{APP_CONFIG.tagline}</span>
+              <span className="app-brand__tagline">{t('appTagline')}</span>
             </span>
           </a>
         }
@@ -702,7 +709,7 @@ export function App() {
                       }
                       onClick={(event) => handleInternalLink(event, route.path)}
                     >
-                      {route.label}
+                      {t(CONTENT_PAGE_LABEL_KEYS[route.slug])}
                     </a>
                   ))}
                   <hr className="menu-divider" />
@@ -717,7 +724,7 @@ export function App() {
                       }
                       onClick={(event) => handleInternalLink(event, route.path)}
                     >
-                      {route.label}
+                      {t(CONTENT_PAGE_LABEL_KEYS[route.slug])}
                     </a>
                   ))}
                 </>
@@ -744,7 +751,7 @@ export function App() {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                Feedbackbogen-Generator
+                {t('feedbackGeneratorLink')}
               </a>
               .
             </p>
@@ -837,8 +844,8 @@ export function App() {
             >
               <p className="print-header__title">{exportDoc.meta.titel}</p>
               <p className="print-header__meta">
-                {exportDoc.rahmenLabel} · Stand{' '}
-                {formatExportDate(exportDoc.meta.datum)}
+                {exportDoc.rahmenLabel} · {t('printStand')}{' '}
+                {formatExportDate(exportDoc.meta.datum, locale)}
               </p>
             </div>
             <div className="filter-bar">
@@ -968,7 +975,7 @@ export function App() {
                 type="button"
                 data-creator-icon-button=""
                 aria-label={t('undo')}
-                title={`${t('undo')} (Strg/Cmd+Z)`}
+                title={`${t('undo')} (${t('undoShortcut')})`}
                 disabled={!canUndo}
                 onClick={() => {
                   undo();
@@ -983,7 +990,7 @@ export function App() {
                 type="button"
                 data-creator-icon-button=""
                 aria-label={t('redo')}
-                title={`${t('redo')} (Strg/Cmd+Umschalt+Z)`}
+                title={`${t('redo')} (${t('redoShortcut')})`}
                 disabled={!canRedo}
                 onClick={() => {
                   redo();
@@ -1203,6 +1210,7 @@ export function App() {
           ) : null
         }
       />
-    </>
+      </>
+    </LocaleProvider>
   );
 }
