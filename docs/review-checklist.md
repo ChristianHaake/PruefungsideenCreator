@@ -8,7 +8,7 @@ https://git.2p4.org/Christian/Agent-Memory/src/branch/main/25_Development/standa
 - **Version:** `0.1.0` (Release `1.0.0` vorbereitet; Bump erst nach Erfüllung der Betreiber-Gates)
 - **Prüfdatum:** `2026-12-17` (automatisierte Prüfung; Geräte- und Betreiber-Gates offen)
 - **Prüfende Person:** `Christian Haake`
-- **Stage-Revision / URL:** `https://stage.pic.haak3.de` (Commit `2cb03f70db98ada4e0386fdf46f36e5ebde47e83`, Version `b61e47a9-d3e1-4c7d-b726-8fc38dc6b9aa`, live verifiziert am `2026-12-17`)
+- **Stage-Revision / URL:** `https://stage.pic.haak3.de` (Commit `9d91979e4c27e09ddb3c186e93f9ea2ffcd4843e`, Version `117f144f-0ede-4830-abfb-dfbd9bf447fa`, live verifiziert am `2026-12-17`)
 - **Rollback-Build / Datenpfad:** Produktionsstand `798d6f2` (Version `affa49f8-a33b-4beb-a84a-3e1b15e7bdd9`); ausgewählter Rollback-Build für `1.0.0`, Build-Stempel erneut geprüft am `2026-12-17`
 
 ## Produkt
@@ -71,15 +71,15 @@ Die automatisierten Screenreader- und Zoom-Pruefungen sind in `docs/accessibilit
 - [ ] `200 %` Zoom im echten Browser (Firefox, Edge, Safari) und auf dem Smartphone — `B-4` und `B-5`
 - [ ] Hochkontrastmodus und `prefers-contrast` — `B-6`
 - [ ] Dark Mode mit Screenreader durchlaufen — `B-7`
-- [x] Stage-DNS und Stage-Deploy der Änderungen aus #16 und #39 prüfen. Commit `2cb03f7` läuft auf Version `b61e47a9-d3e1-4c7d-b726-8fc38dc6b9aa` mit `100 %` Traffic. `npm run smoke:production -- https://stage.pic.haak3.de 2cb03f70db98ada4e0386fdf46f36e5ebde47e83` besteht auf macOS mit Node `22.23.3` und Exit `0`. `PLAYWRIGHT_BASE_URL=https://stage.pic.haak3.de npx playwright test tests/e2e/locale.spec.ts tests/e2e/shell.spec.ts` besteht mit Exit `0` und `6/6` Chromium-Tests.
-- [x] Cloudflare Workers Build für `2cb03f7` prüfen. Der [Preview-Build `13fbd433`](https://dash.cloudflare.com/61b8f620d91231592cb7cded73f0dc46/workers/services/view/pruefungsideencreator/production/previews/stage/builds/13fbd433-af75-4779-a2d8-9a41643c29fb) ist `Ready`. Der Preview-Build hat keine aktive URL. Der separate Wrangler-Deploy bedient die Stage-Domain.
+- [x] Stage-DNS und Stage-Deploy der Änderungen aus #16 und #39 prüfen. Commit `9d91979` läuft auf Version `117f144f-0ede-4830-abfb-dfbd9bf447fa` mit `100 %` Traffic. `npm run smoke:production -- https://stage.pic.haak3.de 9d91979e4c27e09ddb3c186e93f9ea2ffcd4843e` besteht auf macOS mit Node `22.23.3` und Exit `0`. Der zweite Lauf von `PLAYWRIGHT_BASE_URL=https://stage.pic.haak3.de npx playwright test tests/e2e/locale.spec.ts tests/e2e/shell.spec.ts tests/e2e/workshop.spec.ts` besteht mit Exit `0` und `9/9` Chromium-Tests. Der erste Lauf meldete zwei Fehler; beide Tests bestanden bei gezielter Wiederholung. Die Ursache ist nicht abschließend geklärt.
+- [x] Cloudflare Workers Build für `9d91979` prüfen. Der [Preview-Build `edef5218`](https://dash.cloudflare.com/61b8f620d91231592cb7cded73f0dc46/workers/services/view/pruefungsideencreator/production/previews/stage/builds/edef5218-79ae-4d18-8913-94d7911bb290) ist `Ready`. Der Preview-Build hat keine aktive URL. Der separate Wrangler-Deploy bedient die Stage-Domain.
 - [x] Rollback-Build für `1.0.0` festlegen: bisheriger Produktionsstand `798d6f20a2ccd0f2cafdc02c95365802cf1a51cd`. Der Smoke-Test mit erwartetem Build-Stempel besteht am `2026-12-17` (macOS, Node `22.23.3`, Exit `0`). `wrangler deployments list` (Wrangler `4.174.0`, Exit `0`) bestätigt Version `affa49f8-a33b-4beb-a84a-3e1b15e7bdd9` mit 100 % Traffic.
 - [ ] Produktions-Deploy mit anschließender Live-Verifikation freigeben.
 - [ ] KI-Übersetzungen der Katalog-Fachinhalte und Skills fachlich freigeben (#39; vier Sprachen, siehe oben)
 
 ## Engineering und Creator-Sync
 
-- [x] `npm run verify` besteht lokal (macOS, Node `22.23.3`, npm `10.9.9`, `2026-12-17`, Exit `0`). Unit-Tests: `173/173`. Chromium-E2E: `31/31`. Kontrast: `44/44`. Der Prüfstand enthält die Änderungen aus #16 und #39. Für `2cb03f7` bestehen Unit-Tests, Lint, Typprüfung und Build. Der separate Chromium-Lauf besteht mit `31/31` Tests und Exit `0`.
+- [x] `npm run verify` besteht für den Prüfstand von `9d91979` lokal (macOS, Node `22.23.3`, npm `10.9.9`, `2026-12-17`, Exit `0`). Unit-Tests: `176/176`. Chromium-E2E: `31/31`. Kontrast: `44/44`.
 - [x] Erneuter Aufruf von `node scripts/sync-creator.mjs` auf denselben Commit ergibt ein leeres Diff. (`2026-12-17`, Exit `0`, `Changed files including ledger: 0`)
 - [x] `LICENSE`, `README.md` und `package.json` deklarieren einheitlich `GPL-3.0-only`. (`LICENSE` vorhanden, `README.md` und `package.json` geprüft)
 - [x] Produktions-Header (`public/_headers`) und Cache-Regeln wurden gegen den gebauten Stand geprüft. (`dist/_headers` identisch mit `public/_headers`; `npm run smoke:production -- https://pic.haak3.de` am `2026-12-17` Exit `0` inklusive HSTS, CORP und `connect-src 'none'`)
