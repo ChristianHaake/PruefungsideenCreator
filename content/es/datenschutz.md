@@ -2,53 +2,86 @@
 
 Esta traducción al español se ha generado con inteligencia artificial. Solo la versión alemana es jurídicamente vinculante. [Abrir la versión alemana](/datenschutz?lang=de)
 
-Estado: `2026-12-16` (traducción basada en el borrador alemán)
+## 1. Responsable del tratamiento
 
-## 1. Responsable
+Responsable del tratamiento de datos en este sitio web:
 
-Christian Haake
-*(Dirección a completar antes de la publicación según el aviso legal)*
+Christian Haake  
+Alte Ziegelei 7  
+26197 Großenkneten  
+Alemania
 
-Correo: [apps@haak3.de](mailto:apps@haak3.de)
+Correo electrónico: [apps@haak3.de](mailto:apps@haak3.de)
 
-## 2. Alojamiento y datos técnicos de conexión
+## 2. Provisión del sitio web y alojamiento
 
-La aplicación web está diseñada para el suministro estático mediante Cloudflare. Al acceder al sitio, el proveedor de alojamiento procesa los datos técnicos necesarios (en particular dirección IP, fecha y hora del acceso, archivo/URL solicitado, código de estado HTTP y datos de navegador y sistema operativo) para entregar la aplicación de forma segura y protegerla frente a abusos.
+Esta aplicación web se ofrece como servicio web estático mediante **Cloudflare Workers Assets**.
 
-*(Base jurídica, plazo de conservación y datos del contrato de encargo a completar por el operador antes de la publicación.)*
+Al acceder al sitio web, el proveedor de alojamiento procesa datos de conexión técnicamente necesarios (en particular dirección IP, fecha y hora de acceso, recurso/URL solicitado, código de estado HTTP y datos del navegador y sistema operativo) para entregar la aplicación de forma segura, estable y protegida frente a abusos.
 
-## 3. Tratamiento de contenidos de proyecto
+El tratamiento se basa en el **art. 6, apdo. 1, letra f del RGPD**. El interés legítimo reside en la provisión segura, estable y eficiente de la oferta web y en la protección de la infraestructura técnica.
 
-Todos los textos, estructuras y archivos de proyecto `.pruefungsideen` abiertos que se introducen en `PruefungsideenCreator` se procesan exclusivamente de forma local en tu navegador. La aplicación no transmite contenidos de proyecto a servidores del operador ni a terceros.
+**Proveedor de alojamiento, DNS y protección de red:**  
+Cloudflare Inc.  
+101 Townsend St.  
+San Francisco, CA 94107  
+EE. UU.  
+Política de privacidad: [https://www.cloudflare.com/privacypolicy/](https://www.cloudflare.com/privacypolicy/)
 
-## 4. Almacenamiento local en el navegador (`localStorage`)
+## 3. Sin analítica web ni conexiones salientes en tiempo de ejecución
 
-La aplicación no utiliza cookies de seguimiento, pero usa el almacenamiento local del navegador (`localStorage`) en tu dispositivo para el funcionamiento inmediato de la app:
+Cloudflare Web Analytics y cualquier otro servicio de análisis o seguimiento están desactivados para `pic.haak3.de`. La Política de Seguridad de Contenidos (`public/_headers`) impone `connect-src 'none'`, impidiendo conexiones salientes desde el código de la aplicación.
 
-- `pic.project.v1`: guarda localmente el estado de trabajo actual para que los datos se conserven al recargar.
-- `pic.project.corrupt-backup.v1`: guarda una vez un estado de almacenamiento local dañado si los datos no se pudieron leer al inicio.
-- `pic.intro-seen.v1`: recuerda si el banner de introducción ya se cerró.
-- `pic.locale.v1`: guarda un idioma de interfaz elegido manualmente.
+## 4. Procesamiento local de contenidos y exportaciones
 
-## 5. Cookies y análisis
+Todos los textos introducidos en `PruefungsideenCreator`, filtros elegidos, favoritos, archivos `.pruefungsideen` abiertos y archivos exportados (`.pruefungsideen`, `.md`, PDF de impresión, `.docx`, `.odt` y JSON de Feedbackbogen-Generator) se procesan exclusivamente de forma local en tu navegador. Los contenidos del proyecto no se transmiten al operador ni a terceros.
 
-En la configuración estándar del repositorio (`public/_headers`, `connect-src 'none'`) no están activos herramientas de análisis de terceros, análisis de alojamiento ni API de IA directas. Si pegas prompts de IA copiados en una IA escolar externa (p. ej. telli, Fobizz, ChatGPT o Claude), esto ocurre fuera de esta aplicación web bajo tu responsabilidad: no introduzcas nunca datos personales del alumnado. Si el operador activa *Cloudflare Web Analytics* sin cookies antes de la publicación, esta sección se adaptará y revisará antes de la salida en vivo.
+La aplicación no llama a interfaces de IA. Las habilidades de IA (`.md`) disponibles en `/hilfe` y los prompts copiables son plantillas de texto locales. Si pegas prompts en una IA escolar externa (p. ej. telli, Fobizz, ChatGPT o Claude), esto ocurre fuera de esta aplicación bajo tu propia responsabilidad: nunca introduzcas datos personales del alumnado.
 
-## 6. Enlaces externos
+## 5. Almacenamiento local en el navegador (`localStorage`)
 
-Las páginas *Ayuda*, *Contacto* y *Apoyar*, así como el pie de página, contienen enlaces externos normales a:
+La aplicación no utiliza cookies publicitarias, de marketing ni de seguimiento, pero emplea el almacenamiento local (`localStorage`) en tu dispositivo para su funcionamiento inmediato:
 
-- `haak3.de` (resumen de otras apps escolares),
-- *Atlassian* (formularios opcionales de errores y sugerencias),
+- `pic.project.v1`: guarda localmente el estado de trabajo actual (filtros, remix de tareas, favoritos) para conservar los datos tras recargar.
+- `pic.project.corrupt-backup.v1`: guarda una sola vez un estado local ilegible antes de reinicializar para evitar pérdidas silenciosas.
+- `pic.intro-seen.v1`: recuerda localmente si se ha cerrado el aviso de introducción.
+- `pic.locale.v1`: guarda el idioma de interfaz seleccionado (`de`, `en`, `fr`, `es`, `nl`).
+
+Estas entradas permanecen en tu dispositivo sin fecha fija de caducidad hasta que las restablezcas o borres los datos del sitio en tu navegador. Mediante `Proyecto` → `Restablecer` (con confirmación) eliminas el proyecto actual en este navegador; los archivos descargados en tu dispositivo no se ven afectados.
+
+Cuando componentes técnicos de infraestructura establezcan cookies técnicamente necesarias, ello se basa en el interés legítimo conforme al art. 6, apdo. 1, letra f del RGPD.
+
+## 6. Enlaces externos y apoyo voluntario
+
+Las páginas informativas y el pie de página contienen enlaces externos normales a:
+
+- `haak3.de` y `fbg.haak3.de` (otras aplicaciones educativas libres),
+- `github.com` (repositorio público de código fuente),
+- *Atlassian* (formularios opcionales para errores y sugerencias),
 - *Buy Me a Coffee* (apoyo voluntario),
 - *LinkedIn*, *Instagram* y *Threads* (perfiles externos).
 
-No se insertan widgets externos, píxeles de seguimiento ni scripts de estos servicios en la app. Solo se transmiten datos al proveedor correspondiente tras hacer clic activamente en un enlace externo.
+No se incrustan scripts, imágenes, píxeles ni widgets de terceros en la aplicación. Antes de hacer clic activamente en un enlace externo no se transmiten datos al proveedor correspondiente; tras el clic rige su política de privacidad.
 
-## 7. Eliminación de datos locales
+## 7. Transferencias internacionales de datos
 
-Puedes eliminar en cualquier momento los datos de proyecto almacenados localmente dentro de la aplicación mediante `Proyecto` → `Restablecer` o mediante la configuración de datos de sitio de tu navegador.
+Al distribuir el sitio mediante Cloudflare no puede descartarse el tratamiento de datos técnicos de conexión en EE. UU. Según Cloudflare, las transferencias internacionales se apoyan en garantías adecuadas, en particular las Cláusulas Contractuales Tipo de la Comisión Europea (art. 46 RGPD) o el Marco de Privacidad de Datos UE-EE. UU. cuando resulte aplicable.
 
-## 8. Derechos de las personas afectadas
+## 8. Derechos de las personas interesadas
 
-Respecto a los datos personales procesados técnicamente (p. ej. datos de conexión del servidor o consultas por correo a `apps@haak3.de`), tienes derechos de acceso, rectificación, supresión, limitación del tratamiento, oposición y reclamación ante una autoridad de control de protección de datos conforme al RGPD.
+Respecto a los datos personales tratados técnicamente (p. ej. datos de conexión o consultas por correo a `apps@haak3.de`), tienes los siguientes derechos conforme al RGPD:
+
+- Derecho de acceso (art. 15 RGPD)
+- Derecho de rectificación (art. 16 RGPD)
+- Derecho de supresión (art. 17 RGPD)
+- Derecho a la limitación del tratamiento (art. 18 RGPD)
+- Derecho a la portabilidad de los datos (art. 20 RGPD)
+- Derecho de oposición (art. 21 RGPD)
+
+Asimismo, tienes derecho a presentar una reclamación ante una autoridad de control de protección de datos (art. 77 RGPD).
+
+## 9. Versión y cambios
+
+Esta política de privacidad se actualizará cuando cambios técnicos o legales lo requieran. Rige la versión vigente publicada en este sitio web.
+
+Actualizado: `17 de diciembre de 2026`

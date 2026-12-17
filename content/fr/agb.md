@@ -4,26 +4,26 @@ Cette traduction française a été générée par une intelligence artificielle
 
 ## 1. Champ d’application
 
-Les présentes conditions d’utilisation s’appliquent à la mise à disposition gratuite de l’application web `PruefungsideenCreator` (prévue à `https://pic.haak3.de`). L’application s’adresse aux enseignants, aux établissements éducatifs et aux apprenants pour concevoir et documenter des idées d’examen et des formats d’examen.
+Les présentes conditions s’appliquent à la mise à disposition gratuite de l’application web `PruefungsideenCreator` (`https://pic.haak3.de` et `https://stage.pic.haak3.de`). L’application s’adresse aux enseignants, séminaires de formation, équipes disciplinaires, établissements d’enseignement et apprenants pour la conception et la documentation d’idées et de formats d’examen.
 
-## 2. Étendue des services et utilisation locale
+## 2. Étendue des fonctionnalités et traitement local
 
-1. `PruefungsideenCreator` est fourni gratuitement, sans inscription et sans stockage de projets côté serveur.
-2. Tous les contenus de projet saisis sont traités localement dans le navigateur utilisé. Les utilisateurs sont responsables de la sauvegarde durable de leur travail via le téléchargement de fichiers projet (`.pruefungsideen`).
-3. L’application ne remplace pas un examen de droit scolaire ou de droit des examens par l’école ou l’autorité compétente.
+1. `PruefungsideenCreator` est fourni gratuitement, sans inscription et sans stockage serveur de projets. Tout soutien financier volontaire est facultatif et n’ouvre droit à aucune prestation supplémentaire.
+2. Tous les contenus saisis sont traités localement dans le navigateur utilisé. Il appartient aux utilisateurs d’assurer la sauvegarde durable de leurs travaux (`Projet` → `Enregistrer le projet (.pruefungsideen)` ou exports locaux).
+3. Les indications réglementaires et curriculaires (notamment l’exemple de référence des décrets de Basse-Saxe) servent uniquement d’orientation didactique et ne remplacent pas une vérification juridique ou réglementaire par l’établissement ou l’autorité compétente.
 
 ## 3. Utilisation responsable
 
-Les utilisateurs veillent à respecter le droit applicable en matière de protection des données et de droits d’auteur ainsi que les règles de leur établissement éducatif lors de l’utilisation, de l’export et de la transmission des documents créés.
+Les utilisateurs vérifient sous leur propre responsabilité l’adéquation des formats, consignes et critères d’évaluation avec leur enseignement, leur groupe d’apprenants et la réglementation locale. Lors de l’utilisation d’outils d’IA scolaires externes avec des prompts copiés ou des compétences IA téléchargées, aucune donnée personnelle d’élèves ne doit être saisie ; le droit de la protection des données, le droit d’auteur et les règles de l’établissement s’appliquent.
 
-## 4. Disponibilité et garantie
+## 4. Open source, licences et garantie
 
-Il n’existe aucun droit à une disponibilité ininterrompue ni à certaines fonctions. Le code source est disponible sous licence `GPL-3.0-only`, les composants de modèles OER adaptés sous `CC BY-SA 4.0` ; les dispositions de licence et de responsabilité respectives s’appliquent en complément dans la mesure permise par la loi.
+Il n’existe aucun droit à une disponibilité ininterrompue ou à des fonctionnalités particulières. Le code source de l’application est publié sous licence **GNU General Public License v3.0 only (`GPL-3.0-only`)** et les composants OER adaptés (notamment le *remix de tâche 5×4*) sous licence **Creative Commons Attribution-ShareAlike 4.0 International (`CC BY-SA 4.0`)**. S’appliquent en complément les dispositions de responsabilité et de garantie des licences libres respectives, dans les limites autorisées par la loi.
 
-## 5. Contact et mentions de l’exploitant
+## 5. Contact et mentions légales
 
-Les mentions complètes de l’exploitant figurent dans les mentions légales. Contact : [apps@haak3.de](mailto:apps@haak3.de).
+Les coordonnées complètes de l’exploitant selon § 5 DDG figurent dans les [Mentions légales](/impressum). Contact : [apps@haak3.de](mailto:apps@haak3.de).
 
-## Version
+## Mise à jour
 
-Traduction basée sur le brouillon allemand du `2026-12-16` (à vérifier par l’exploitant avant publication).
+`17 décembre 2026`

@@ -29,6 +29,7 @@
     "test:contrast": "node scripts/contrast-check.mjs",
     "test:e2e:chromium": "playwright test --project=chromium",
     "smoke:production": "node scripts/smoke-production.mjs",
+    "review:tables": "node --experimental-strip-types scripts/generate-review-tables.mjs",
     "verify": "npm run lint && npm run typecheck && npm run test && npm run build && npm run test:contrast && npm run test:e2e"
   },
   "dependencies": {

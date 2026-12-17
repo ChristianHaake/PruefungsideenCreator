@@ -4,20 +4,23 @@ Cette traduction française a été générée par une intelligence artificielle
 
 ## Informations selon § 5 DDG
 
-Christian Haake
-*(Rue et numéro à compléter avant publication)*
-*(Code postal et ville à compléter avant publication)*
+Christian Haake  
+Alte Ziegelei 7  
+26197 Großenkneten  
+Allemagne
 
 ## Contact
 
-E-mail : [apps@haak3.de](mailto:apps@haak3.de)
+E-mail : [apps@haak3.de](mailto:apps@haak3.de)  
 Web : [https://haak3.de](https://haak3.de/)
 
 ## Responsable du contenu selon § 18 al. 2 MStV
 
-Christian Haake
-*(Adresse comme ci-dessus — à compléter avant publication)*
+Christian Haake  
+Alte Ziegelei 7  
+26197 Großenkneten  
+Allemagne
 
-## Note sur l’offre
+## Remarque sur l’offre
 
-`PruefungsideenCreator` est un projet éducatif open source privé et indépendant de Christian Haake (`haak3.de`) et n’est pas mandaté par une institution officielle.
+`PruefungsideenCreator` (`https://pic.haak3.de`) est un projet éducatif open source privé et indépendant de Christian Haake (`haak3.de`), proposé hors de toute mission officielle ou institutionnelle.
