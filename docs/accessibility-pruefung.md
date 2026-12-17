@@ -10,7 +10,7 @@ Pruefung gehoert zur Abnahme vor Release `1.0.0` und zum Gate des Meilensteins M
 | --- | --- |
 | Browser | Chromium 160 (Playwright-Binary `chromium-headless-shell v1259`) |
 | Playwright | `1.61.0`, Projekt `chromium` |
-| Node | `v26.8.1` (CI-Ziel `22.13.0`) |
+| Node | `v26.8.1` (damaliges CI-Ziel `22.13.0`) |
 | Testdatei | `tests/e2e/a11y.spec.ts` (7 Screenreader-Tests, 4 Zoom-Tests) |
 | Aufruf | `npm run test:e2e:chromium` |
 | Ergebnis | `16/16` Tests bestanden (davon 11 neue Barrierefreiheitstests) |
@@ -89,6 +89,11 @@ Die Tests belegen Struktur, Namen, Zustaende und Fokusverhalten. Sie belegen nic
 | B-7 | Dark Mode mit Screenreader durchlaufen | VoiceOver, NVDA | offen |
 
 Diese Punkte bleiben vor dem Release `1.0.0` offen und sind in `docs/review-checklist.md` vermerkt.
+
+## Teilprüfung am 2026-12-17
+
+- Safari unter macOS: Stage-Startseite geöffnet und Accessibility-Baum des englischen Arbeitsbereichs gelesen. Der Aufgabenimpuls enthielt bei leerem Thema einen deutschen Platzhalter. Die lokale Korrektur nutzt sprachabhängige Standardtexte.
+- Die visuelle Safari-Zoomprüfung blieb unvollständig. Die Computer-Schnittstelle lieferte keinen Screenshot. Die anderen Geräte- und Screenreader-Prüfungen B-1 bis B-7 stehen weiter aus.
 
 ## Wiederholbarkeit
 

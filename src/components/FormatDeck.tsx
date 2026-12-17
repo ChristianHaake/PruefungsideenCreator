@@ -136,6 +136,7 @@ export function FormatDeck({
               format,
               filters.topic,
               filters.studentAddress,
+              catalog.texts.context,
             );
             const subjectName = catalog.subjects[filters.subject].name;
 

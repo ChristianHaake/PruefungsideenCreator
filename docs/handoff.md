@@ -76,7 +76,7 @@ Die Custom Domain `pic.haak3.de` wurde beim Deploy angehängt.
 
 ### Zuletzt ausgeführte Prüfungen (Stand `2026-12-17`)
 
-Lokale Umgebung: Node `v26.8.1`, npm `11.19.0` (CI-Ziel in `.node-version`: Node `22.13.0`).
+Lokale Umgebung des damaligen Prüflaufs: Node `v26.8.1`, npm `11.19.0`. Das aktuelle CI-Ziel steht in `.node-version`.
 
 | Befehl | Umgebung | Ergebnis |
 | --- | --- | --- |

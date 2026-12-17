@@ -1,14 +1,14 @@
 import fs from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { registerHooks } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-// Erlaubt endungslose relative TypeScript-Importe in src/data/** unter Node --experimental-strip-types
+// Löst relative TypeScript-Importe ohne .ts-Endung für Node --experimental-strip-types auf.
 registerHooks({
   resolve(specifier, context, nextResolve) {
     if (
       (specifier.startsWith('./') || specifier.startsWith('../')) &&
-      !path.extname(specifier) &&
       context.parentURL?.startsWith('file:')
     ) {
       const parentDir = path.dirname(fileURLToPath(context.parentURL));
@@ -30,49 +30,63 @@ function readArg(flag, fallback) {
 }
 
 const outPath = readArg('--out', '');
-const defaultFbgPath = path.resolve(
-  repoRoot,
-  '../Feedbackbogen-Generator/content/de/product-formats.json',
-);
-const fbgPath = readArg('--fbg', defaultFbgPath);
+const fbgRepo = path.resolve(repoRoot, '../Feedbackbogen-Generator');
+const fbgPath = readArg('--fbg', '');
+const fbgReference = fbgPath || 'Feedbackbogen-Generator@2.2.0:content/de/product-formats.json';
+const fbgRaw = JSON.parse(fbgPath
+  ? fs.readFileSync(fbgPath, 'utf8')
+  : execFileSync('git', ['-C', fbgRepo, 'show', '2.2.0:content/de/product-formats.json'], { encoding: 'utf8' }));
 
 const { EXAM_FORMATS } = await import('../src/data/formatsCatalog.ts');
 const { EXAMPLE_PROJECTS } = await import('../src/data/exampleProjects.ts');
 const {
   SCHOOL_FORMS,
   SUBJECTS,
+  COMPETENCY_TAG_LABELS,
   competencyId,
   resolveCompetencyStage,
 } = await import('../src/data/curriculaNds.ts');
 const {
   EVIDENCE_LABELS,
   FORMAT_CATEGORIES,
+  GLOSSARY,
+  TIME_OPTIONS,
+  SOCIAL_OPTIONS,
+  TECH_OPTIONS,
+  AI_ROLE_OPTIONS,
+  SLIDER_DIMENSIONS,
+  AGILE_METHODS,
+  PDCA_STEPS,
   K4_LABELS,
   LEGAL_CATEGORY_DESCRIPTIONS,
   REMIX_CONSTANTS,
   REMIX_DIMENSIONS,
 } = await import('../src/data/remixAndGlossary.ts');
 
+const { DE_TEXTS } = await import('../src/data/catalogTexts.de.ts');
+
 const NON_DE = ['en', 'fr', 'es', 'nl'];
 const overlays = {};
 for (const loc of NON_DE) {
-  const [{ formatsOverlay }, { curriculaOverlay }, { remixOverlay }, { examplesOverlay }] =
+  const [{ formatsOverlay }, { curriculaOverlay }, { remixOverlay }, { examplesOverlay }, { textsOverlay }] =
     await Promise.all([
       import(`../src/data/locales/${loc}/formats.ts`),
       import(`../src/data/locales/${loc}/curricula.ts`),
       import(`../src/data/locales/${loc}/remix.ts`),
       import(`../src/data/locales/${loc}/examples.ts`),
+      import(`../src/data/locales/${loc}/texts.ts`),
     ]);
   overlays[loc] = {
     formats: formatsOverlay,
     curricula: curriculaOverlay,
     remix: remixOverlay,
     examples: examplesOverlay,
+    texts: textsOverlay,
   };
 }
 
 function escCell(val) {
-  if (!val) return '—';
+  if (val === undefined || val === null || val === '') return '—';
   return String(val)
     .replace(/\|/g, '\\|')
     .replace(/\r?\n+/g, '<br>');
@@ -105,9 +119,8 @@ const lines = [
 // ============================================================================
 lines.push('## 1. Automatischer Abgleich mit `Feedbackbogen-Generator` Release 2.2 (`#16`)', '');
 
-if (fs.existsSync(fbgPath)) {
-  const fbgRaw = JSON.parse(fs.readFileSync(fbgPath, 'utf8'));
-  const fbgFormats = new Map();
+const fbgFormats = new Map();
+{
   for (const group of fbgRaw.groups ?? []) {
     for (const fmt of group.formats ?? []) {
       fbgFormats.set(fmt.id, fmt);
@@ -145,7 +158,7 @@ if (fs.existsSync(fbgPath)) {
   });
 
   lines.push(
-    `- **Geprüfte Referenzdatei:** \`${fbgPath}\` (\`${fbgFormats.size}\` FBG-Produktformate)`,
+    `- **Geprüfte Referenzdatei:** \`${fbgReference}\` (\`${fbgFormats.size}\` FBG-Produktformate)`,
     `- **Ergebnis:** \`${EXAM_FORMATS.length - brokenFormats}/${EXAM_FORMATS.length}\` Format-IDs gefunden · **\`${brokenFormats}\` fehlende Format-IDs** · **\`${brokenCriteria}\` ungültige Kriterien-IDs**`,
     '',
     '| # | ID | Titel (`de`) | `fbgId` | FBG-Kriterien | Eigene Zusatzkriterien (`fbgCustomCriteria`) | Prüfstatus |',
@@ -153,12 +166,7 @@ if (fs.existsSync(fbgPath)) {
     ...rows,
     '',
   );
-} else {
-  lines.push(
-    `> [!NOTE]`,
-    `> Lokale Referenzdatei \`${fbgPath}\` nicht gefunden – FBG-Direktabgleich übersprungen.`,
-    '',
-  );
+  if (brokenFormats || brokenCriteria) process.exitCode = 1;
 }
 
 // ============================================================================
@@ -221,11 +229,35 @@ EXAMPLE_PROJECTS.forEach((ex, idx) => {
   );
   for (const cid of compIds) {
     lines.push(
-      `| **KC \`${cid}\`** | ${escCell(deCompMap.get(cid))} | ${escCell(overlays.en.curricula.competencies?.[cid])} | ${escCell(overlays.fr.curricula.competencies?.[cid])} | ${escCell(overlays.es.curricula.competencies?.[cid])} | ${escCell(overlays.nl.curricula.competencies?.[cid])} |`,
+      `| **KC \`${cid}\`** | ${escCell(deCompMap.get(cid))} | ${escCell(overlays.en.curricula.subjects?.[f.subject]?.competencies?.[cid])} | ${escCell(overlays.fr.curricula.subjects?.[f.subject]?.competencies?.[cid])} | ${escCell(overlays.es.curricula.subjects?.[f.subject]?.competencies?.[cid])} | ${escCell(overlays.nl.curricula.subjects?.[f.subject]?.competencies?.[cid])} |`,
     );
   }
   lines.push('');
 });
+
+function comparisonHeader() {
+  lines.push('| Feld | Deutsch (`de`) | English (`en`) | Français (`fr`) | Español (`es`) | Nederlands (`nl`) |',
+    '| --- | --- | --- | --- | --- | --- |');
+}
+
+function comparisonRow(label, german, alternatives) {
+  const cells = [label, german, ...alternatives].map(escCell);
+  lines.push(`| ${cells.join(' | ')} |`);
+}
+
+// Vergleich jedes Textfeldes der kanonischen Struktur, auch bei verschachtelten Daten.
+function compareFields(label, base, localized) {
+  const example = base ?? localized.find((entry) => entry != null);
+  if (example == null) return;
+  if (typeof example === 'object') {
+    const keys = new Set([base, ...localized].flatMap((entry) => Object.keys(entry ?? {})));
+    for (const key of keys) {
+      compareFields(`${label}.${key}`, base?.[key], localized.map((entry) => entry?.[key]));
+    }
+  } else {
+    comparisonRow(label, base, localized);
+  }
+}
 
 // ============================================================================
 // TEIL 4: Alle 33 Prüfungsformate in 5 Sprachen (#16 & #39)
@@ -261,8 +293,84 @@ EXAM_FORMATS.forEach((f, idx) => {
       `| **Warnhinweis** | ${escCell(f.didacticWarning)} | ${escCell(enF.didacticWarning)} | ${escCell(frF.didacticWarning)} | ${escCell(esF.didacticWarning)} | ${escCell(nlF.didacticWarning)} |`,
     );
   }
+  const translations = [enF, frF, esF, nlF];
+  for (const field of ['mediaCompetence', 'variants', 'tools', 'productCriteria']) {
+    compareFields(field, f[field], translations.map((entry) => entry[field]));
+  }
+  compareFields('subjectHints', f.subjectHints, translations.map((entry) => entry.subjectHints));
+  if (f.sisterApp?.note) comparisonRow('sisterApp.note', f.sisterApp.note, translations.map((entry) => entry.sisterAppNote));
+  for (const criterion of f.fbgCustomCriteria ?? []) {
+    comparisonRow(`FBG Zusatzkriterium ${criterion.id}`, criterion.label, translations.map((entry) => entry.fbgCustomCriteria?.find((item) => item.id === criterion.id)?.label));
+  }
+  lines.push('', '| FBG-Kriterien-ID (2.2.0) | Deutsches Referenzkriterium | Beschreibung | Verwendet |', '| --- | --- | --- | --- |');
+  for (const criterion of fbgFormats.get(f.fbgId)?.criteria ?? []) {
+    lines.push(`| ${escCell(criterion.id)} | ${escCell(criterion.label)} | ${escCell(criterion.description)} | ${f.fbgCriteriaIds.includes(criterion.id) ? 'Ja' : 'Nein'} |`);
+  }
   lines.push('');
 });
+
+lines.push('---', '', '## 5. Vollständige Curricula und Kompetenz-Tags (#39)', '',
+  'Offizielle Quellenangaben bleiben im deutschen Original, sofern keine lokalisierte Quellenangabe vorliegt.', '');
+comparisonHeader();
+for (const [id, form] of Object.entries(SCHOOL_FORMS)) {
+  comparisonRow(`Schulform ${id}`, form.name, NON_DE.map((loc) => overlays[loc].curricula.schoolForms?.[id]));
+}
+compareFields('Kompetenz-Tag', COMPETENCY_TAG_LABELS, NON_DE.map((loc) => overlays[loc].curricula.competencyTags));
+for (const [id, subject] of Object.entries(SUBJECTS)) {
+  lines.push('', `### Fach: ${subject.name} (${id})`, '');
+  comparisonHeader();
+  const translated = NON_DE.map((loc) => overlays[loc].curricula.subjects?.[id]);
+  comparisonRow('Fachname', subject.name, translated.map((entry) => entry?.name));
+  for (const stage of ['gs', 'sek1', 'go']) {
+    const block = subject[stage];
+    if (!block) continue;
+    comparisonRow(`Quelle ${stage}`, block.source, translated.map((entry) => entry?.sources?.[stage] ?? block.source));
+    block.competencies.forEach((item, index) => {
+      const key = competencyId(id, stage, index);
+      comparisonRow(key, item.label, translated.map((entry) => entry?.competencies?.[key]));
+    });
+  }
+}
+
+lines.push('', '---', '', '## 6. Vollständiges Glossar und Remix-Texte (#39)', '');
+comparisonHeader();
+for (const entry of GLOSSARY) {
+  compareFields(entry.id, { term: entry.term, aliases: entry.aliases, definition: entry.definition }, NON_DE.map((loc) => overlays[loc].remix.glossary?.[entry.id]));
+}
+const optionLabels = (options) => Object.fromEntries(options.map(({ id, label }) => [id, label]));
+const remixFields = {
+  formatCategories: FORMAT_CATEGORIES,
+  timeOptions: optionLabels(TIME_OPTIONS), socialOptions: optionLabels(SOCIAL_OPTIONS), techOptions: optionLabels(TECH_OPTIONS),
+  aiRoles: Object.fromEntries(AI_ROLE_OPTIONS.map(({ id, label, description }) => [id, { label, description }])),
+  evidenceLabels: EVIDENCE_LABELS,
+  remixDimensions: Object.fromEntries(REMIX_DIMENSIONS.map(({ key, title, moves }) => [key, { title, moves: Object.fromEntries(moves.map(({ code, name, description }) => [code, { name, description }])) }])),
+  sliderDimensions: SLIDER_DIMENSIONS, agileMethods: AGILE_METHODS,
+  legalCategoryDescriptions: LEGAL_CATEGORY_DESCRIPTIONS, pdcaSteps: PDCA_STEPS,
+};
+for (const [field, base] of Object.entries(remixFields)) {
+  compareFields(field, base, NON_DE.map((loc) => overlays[loc].remix[field]));
+}
+lines.push('', '---', '', '## 7. Erlasshinweise und weitere Domänen-Texte (#39)', '');
+comparisonHeader();
+compareFields('Domäne', DE_TEXTS, NON_DE.map((loc) => overlays[loc].texts));
+
+lines.push('', '---', '', '## 8. Vollständige KI-Skills und Terminologie (#39)', '');
+for (const skill of ['pruefungsideen-config', 'pruefungsideen-ausarbeitung']) {
+  lines.push(`### ${skill}`, '');
+  comparisonHeader();
+  const readSkill = (loc) => fs.readFileSync(path.join(repoRoot, 'skill', skill, ...(loc === 'de' ? [] : ['locales', loc]), 'SKILL.md'), 'utf8');
+  const splitSkill = (loc) => readSkill(loc).split(/(?=^#{1,3} )/m);
+  const sections = ['de', ...NON_DE].map(splitSkill);
+  const count = Math.max(...sections.map((entry) => entry.length));
+  for (let index = 0; index < count; index += 1) {
+    comparisonRow(`Abschnitt ${index + 1}`, sections[0][index], sections.slice(1).map((entry) => entry[index]));
+  }
+  lines.push('');
+}
+for (const loc of NON_DE) {
+  lines.push(`### Terminologie ${loc}`, '', fs.readFileSync(path.join(repoRoot, 'docs', `terminology-${loc}.md`), 'utf8'), '');
+}
+lines.push('## 9. Betreiberfreigaben', '', '- [ ] #16: Deutsche Formate und Bewertungskriterien', ...NON_DE.map((loc) => `- [ ] #39: ${loc} – Formate, Curricula, Glossar, Beispiele, Domänen-Texte und Skills`), '');
 
 const output = lines.join('\n');
 if (outPath) {

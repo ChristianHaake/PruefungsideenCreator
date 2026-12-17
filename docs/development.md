@@ -4,7 +4,7 @@
 
 | Bereich | Stand |
 | --- | --- |
-| Lokale Prüf-Runtime | Node.js `v26.8.1`, npm `11.19.0` (Ziel-Runtime `22.13.0`; CI nutzt Node `22`) |
+| Lokale Prüf-Runtime | Node.js `v26.8.1`, npm `11.19.0` (Ziel-Runtime jetzt `22.23.3`) |
 | W0 (`feat/m1-closeout`) | `npm run typecheck`, `npm run lint`, `npm run test` (`40/40`), `npm run test:contrast` (`44`, `0` Abweichungen), `npm run build`, `npm run test:e2e:chromium` (`18`) — alle Exit `0` |
 | W1 Export-Suite (`#10`–`#13`) | `markdownExport`, `docxExport`, `odtExport` mit `fflate@0.8.4` (MIT, dynamischer Import); Druckmodi `merkliste`/`gesamt` mit `@page` und `.print-header`; Merklisten-Kontext-Update mit `updatedAt`; 6 Menüeinträge; Tests: `13` Export-Tests, E2E `exports.spec.ts` (`3`) — Exit `0` |
 | W2 Remix (`#15`) | `REMIX_CONSTANTS` auf Issue-Fassung umgestellt (Kriterientransparenz, Quellen-/KI-Transparenz, Eigenleistung); tastaturbedienbare 5×4-Matrix mit `aria-pressed`, `role="grid"` und Live-Kopplungs-Ampel; `fbgExport.test.ts` deckt alle `33` Formate ab; `#16`-Prüfliste als Issue-Kommentar (Betreiber-Gate) |
@@ -25,7 +25,7 @@
 
 | Bereich | Stand (2026-12-16) |
 | --- | --- |
-| Ziel-Runtime (CI & `.node-version`) | Node.js `22.13.0` (`>=22.13.0 <23`), npm `>=10` |
+| Ziel-Runtime (CI & `.node-version`) | Node.js `22.23.3` (`>=22.19.0 <23`), npm `>=10` |
 | Lokale Prüf-Runtime in dieser Sitzung | Node.js `v26.8.1`, npm `11.19.0` (Abweichung zur Ziel-Runtime `22.x`; CI nutzt Node `22`) |
 | Installation (`npm install`) | In dieser Sitzung nicht erneut ausgeführt; Abhaengigkeiten unveraendert aus dem Bestand vom `2026-12-16` |
 | Creator-Referenz-Sync (`scripts/sync-creator.mjs`) | Erfolgreich (`node scripts/sync-creator.mjs /Users/christianhaake/Gitea/Agent-Memory 599dc4d59dfb52785d986decc53235a838a15af5`, Exit `0`, `Changed files including ledger: 0`) |

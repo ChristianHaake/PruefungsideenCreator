@@ -59,7 +59,7 @@
 
 ## Mehrsprachigkeit
 
-- **Ziel-Locales:** `de`, `en`, `fr`, `es`, `nl`; unbekannte gespeicherte Werte fallen auf die Browsersprache, dann auf `de`.
+- **Ziel-Locales:** `de`, `en`, `fr`, `es`, `nl`. Die Freigabeliste `APPROVED_LOCALES` enthält derzeit `de`. Stage und lokale Vorschauen erlauben Sprachentwürfe zur Prüfung. Unzulässige URL-Parameter und Speicherwerte fallen auf eine zulässige Browsersprache oder `de` zurück. Die Sprachauswahl fehlt, wenn nur eine Sprache verfügbar ist.
 - **UI und Komponenten:** Alle sichtbaren Texte, Fehler- und Statusmeldungen laufen über `t(key)` aus dem Locale-Context; der Header-Sprachumschalter zeigt Flaggen, setzt `lang` je `<option>` und volle Sprachnamen als `aria-label`.
 - **Inhaltsseiten:** Alle sieben Seiten liegen in allen fünf Locales vor; fehlt eine Datei, greift die deutsche Fassung. Rechtstexte in `en|fr|es|nl` tragen den Verbindlichkeitshinweis mit Direktlink (`?lang=de`) auf die deutsche Fassung.
 - **Formatierung:** Exportdaten werden über `Intl.DateTimeFormat(locale)` formatiert (`formatExportDate`), mit `de` als Default.

@@ -8,8 +8,8 @@ https://git.2p4.org/Christian/Agent-Memory/src/branch/main/25_Development/standa
 - **Version:** `0.1.0` (Release `1.0.0` vorbereitet; Bump erst nach Erfüllung der Betreiber-Gates)
 - **Prüfdatum:** `2026-12-17` (automatisierte Prüfung; Geräte- und Betreiber-Gates offen)
 - **Prüfende Person:** `Christian Haake`
-- **Stage-Revision / URL:** `https://stage.pic.haak3.de` (Commit `5816735`, Version `7e822841-081e-4c5f-9b38-56aa70d04800`, Build-Stempel `58167354acb223dbb0b97a05a76316a35e7fde53`, deployt und live verifiziert am `2026-12-17`)
-- **Rollback-Build / Datenpfad:** Produktionsstand `798d6f2` (Version `affa49f8-a33b-4beb-a84a-3e1b15e7bdd9`); Rollback-Build für `1.0.0` vor Release festlegen (Betreiber-Gate)
+- **Stage-Revision / URL:** `https://stage.pic.haak3.de` (Commit `73627f9`, Version `d485ae09-92ad-4dd8-9a52-22bef8cc83e3`, Build-Stempel `73627f9a5bf1eb653f0a8f77bd9c630c2f8d5165`, live verifiziert am `2026-12-17`)
+- **Rollback-Build / Datenpfad:** Produktionsstand `798d6f2` (Version `affa49f8-a33b-4beb-a84a-3e1b15e7bdd9`); ausgewählter Rollback-Build für `1.0.0`, Build-Stempel erneut geprüft am `2026-12-17`
 
 ## Produkt
 
@@ -27,8 +27,15 @@ https://git.2p4.org/Christian/Agent-Memory/src/branch/main/25_Development/standa
 - [x] Kernablauf funktioniert bei `320px`, `360px`, `390px`, `768px` und `1440px` sowie bei `200%` Zoom ohne horizontalen Seitenüberlauf. (automatisiert geprüft am `2026-12-17`, `tests/e2e/responsive.spec.ts` und `tests/e2e/a11y.spec.ts`; Geräteprüfung bleibt offen)
 - [x] Header-Informationsmenü (`≥ 44×44` px) exponiert `aria-expanded`, schließt mit `Escape` (inkl. Fokusrückgabe) sowie Außenklick und bündelt Informations- und Rechtsseiten. (`tests/e2e/shell.spec.ts`, `tests/e2e/a11y.spec.ts`)
 - [x] Kompakter Footer enthält `haak3`-Attribution, wahre Lokal-Verarbeitungsnotiz, aktiv-orangen `Unterstützen`-Link (`≥ 44×44` px) und `Weitere Apps` (`≥ 44×44` px). (automatisiert geprüft am `2026-12-16`, erneut durch `tests/e2e/shell.spec.ts` am `2026-12-17`)
-- [x] Sprachauswahl zeigt ausschließlich vollständig übersetzte Sprachen. (UI-Chrome und sieben Inhaltsseiten vollständig seit W5; Katalog-Fachinhalte seit M5/#31–#36 als Overlays für `en`, `fr`, `es`, `nl` vollständig und test-erzwungen; `tests/e2e/locale.spec.ts`, `src/data/catalog.test.ts`; Übersetzungsqualität als KI-Entwurf offen in #39, siehe `docs/standard-conformance.md`)
+- [x] Die Freigabeliste begrenzt öffentliche Hosts auf freigegebene Sprachen (`APPROVED_LOCALES`, derzeit `de`). Stage und lokale Vorschauen markieren Sprachentwürfe. Unit-Tests prüfen die Freigabe und die Locale-Auflösung.
 - [ ] Fachliche Betreiberprüfung der Katalog-Übersetzungen je Sprache (#39): Terminologie (`docs/terminology-en|fr|es|nl.md`), 33 Formate, Curricula, Glossar und KI-Skills gegen die deutsche Fassung prüfen und freigeben.
+- [ ] Fachliche Betreiberprüfung der 33 deutschen Formate und Bewertungskriterien (#16).
+- [ ] `en` fachlich geprüft und freigegeben (#39).
+- [ ] `fr` fachlich geprüft und freigegeben (#39).
+- [ ] `es` fachlich geprüft und freigegeben (#39).
+- [ ] `nl` fachlich geprüft und freigegeben (#39).
+
+Erzeuge die vollständige Prüfsynopse mit `npm run review:tables -- --out <Datei>`. Der Generator liest standardmäßig den FBG-Tag `2.2.0` aus dem benachbarten Checkout. Mit `--fbg <Datei>` ist ein expliziter Referenzabzug möglich. Dokumentiere Prüfer, Datum und Korrekturen je Freigabe.
 
 ## Barrierefreiheit
 
@@ -64,14 +71,16 @@ Die automatisierten Screenreader- und Zoom-Pruefungen sind in `docs/accessibilit
 - [ ] `200 %` Zoom im echten Browser (Firefox, Edge, Safari) und auf dem Smartphone — `B-4` und `B-5`
 - [ ] Hochkontrastmodus und `prefers-contrast` — `B-6`
 - [ ] Dark Mode mit Screenreader durchlaufen — `B-7`
-- [x] Stage-DNS und Stage-Deploy für `https://stage.pic.haak3.de` (deployt am `2026-12-17`, Commit `5816735`, Version `7e822841-081e-4c5f-9b38-56aa70d04800`; Stage-Smoke Exit `0`, Live-Playwright `5/5`)
-- [ ] Cloudflare-„Workers Builds: pruefungsideencreator“-Check im Dashboard prüfen
-- [ ] Rollback-Build für `1.0.0` festlegen und Produktions-Deploy mit anschließender Live-Verifikation freigeben
+- [x] Stage-DNS und aktueller Stage-Deploy (`73627f9`, Version `d485ae09-92ad-4dd8-9a52-22bef8cc83e3`). Cloudflare und Build-Stempel stimmen überein. Stage-Smoke Exit `0`, Live-Playwright `5/5`, macOS Node `22.23.3`.
+- [ ] Stage-Deploy der lokalen Änderungen aus #16 und #39 mit neuer Revision verifizieren.
+- [ ] Cloudflare-„Workers Builds: pruefungsideencreator“-Check nach der Runtime-Korrektur erneut prüfen. Build `dd06990d` scheiterte mit Node `22.13.0`. Wrangler verlangt mindestens `22.19.0`. Die lokale `.node-version` nutzt `22.23.3`. Ein neuer Cloudflare-Build steht aus.
+- [x] Rollback-Build für `1.0.0` festlegen: bisheriger Produktionsstand `798d6f20a2ccd0f2cafdc02c95365802cf1a51cd`. Der Smoke-Test mit erwartetem Build-Stempel besteht am `2026-12-17` (macOS, Node `22.23.3`, Exit `0`). `wrangler deployments list` (Wrangler `4.174.0`, Exit `0`) bestätigt Version `affa49f8-a33b-4beb-a84a-3e1b15e7bdd9` mit 100 % Traffic.
+- [ ] Produktions-Deploy mit anschließender Live-Verifikation freigeben.
 - [ ] KI-Übersetzungen der Katalog-Fachinhalte und Skills fachlich freigeben (#39; vier Sprachen, siehe oben)
 
 ## Engineering und Creator-Sync
 
-- [x] `npm run lint`, `npm run typecheck`, `npm run test` und `npm run build` bestehen. (`npm run verify` am `2026-12-17` Exit `0`: `80` Unit-Tests, `29` E2E-Tests, Kontrast `44`/`0`, Build ohne Chunk-Warnung über `500 kB`)
+- [x] `npm run verify` besteht lokal (macOS, Node `22.23.3`, npm `10.9.9`, `2026-12-17`, Exit `0`). Unit-Tests: `173/173`. Chromium-E2E: `31/31`. Kontrast: `44/44`. Der Build meldet keine Chunks über `500 kB`. Der Prüfstand enthält die lokalen Änderungen aus #16 und #39.
 - [x] Erneuter Aufruf von `node scripts/sync-creator.mjs` auf denselben Commit ergibt ein leeres Diff. (`2026-12-17`, Exit `0`, `Changed files including ledger: 0`)
 - [x] `LICENSE`, `README.md` und `package.json` deklarieren einheitlich `GPL-3.0-only`. (`LICENSE` vorhanden, `README.md` und `package.json` geprüft)
 - [x] Produktions-Header (`public/_headers`) und Cache-Regeln wurden gegen den gebauten Stand geprüft. (`dist/_headers` identisch mit `public/_headers`; `npm run smoke:production -- https://pic.haak3.de` am `2026-12-17` Exit `0` inklusive HSTS, CORP und `connect-src 'none'`)

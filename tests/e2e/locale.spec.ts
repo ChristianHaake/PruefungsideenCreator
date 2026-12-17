@@ -20,7 +20,7 @@ test.describe('Sprachwahl und lokalisierte Inhalte (#19, #20)', () => {
     ] as const) {
       const option = page.locator(`.lang-switch option[value="${code}"]`);
       await expect(option).toHaveAttribute('lang', code);
-      await expect(option).toHaveAttribute('aria-label', label);
+      await expect(option).toHaveAttribute('aria-label', new RegExp(`^${label}(?: \\(.*\\))?$`));
       await expect(option).toContainText(flag);
     }
 
@@ -66,6 +66,8 @@ test.describe('Sprachwahl und lokalisierte Inhalte (#19, #20)', () => {
     await expect.poll(
       () => page.evaluate(() => window.localStorage.getItem('pic.locale.v1')),
     ).toBe('en');
+    await topic.fill('');
+    await expect(page.locator('.task-quote').first()).toContainText('your current lesson topic');
   });
 
   test('Rechtsseite zeigt Hinweis und fuehrt zur deutschen Fassung', async ({
@@ -161,4 +163,24 @@ test.describe('Katalog-Lokalisierung (M5, #31-#36)', () => {
       page.locator('.bookmark-list').locator('.bookmark-item__locale').first(),
     ).toContainText('English');
   });
+});
+
+test('Produktions-Host sperrt Sprachentwürfe auch über URL und Speicher (#39)', async ({ page, baseURL }) => {
+  // Prüft den gebauten Stand unter der Produktions-Hostname-Regel. Alle
+  // Anfragen gehen an den konfigurierten Testserver, kein Live-Deployment.
+  const testOrigin = new URL(baseURL!).origin;
+  const productionOrigin = 'https://pic.haak3.de';
+  await page.route(`${productionOrigin}/**`, async (route) => {
+    const testUrl = route.request().url().replace(productionOrigin, testOrigin);
+    await route.fulfill({ response: await route.fetch({ url: testUrl }) });
+  });
+  await page.addInitScript(() => {
+    window.localStorage.setItem('pic.locale.v1', 'fr');
+  });
+  await page.goto(`${productionOrigin}/hilfe?lang=es`);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+  await expect(page.locator('main h1')).toHaveText('Hilfe');
+  await expect(page.locator('.lang-switch')).toHaveCount(0);
+  await expect.poll(() => page.evaluate(() => window.localStorage.getItem('pic.locale.v1'))).toBe('de');
+  await expect(page).toHaveURL(`${productionOrigin}/hilfe`);
 });

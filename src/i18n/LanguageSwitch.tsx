@@ -1,6 +1,14 @@
 import { Globe } from 'lucide-react';
 import type { CreatorLocale } from '../creator/creator-copy';
-import { LOCALES } from './locales';
+import { APPROVED_LOCALES, availableLocales } from './locales';
+
+const DRAFT_LABEL: Record<CreatorLocale, string> = {
+  de: 'Entwurf',
+  en: 'Draft',
+  fr: 'Brouillon',
+  es: 'Borrador',
+  nl: 'Concept',
+};
 
 interface LanguageSwitchProps {
   locale: CreatorLocale;
@@ -10,6 +18,9 @@ interface LanguageSwitchProps {
 
 /** Standardkonformer Sprachumschalter im Header (#19). */
 export function LanguageSwitch({ locale, onChange, label }: LanguageSwitchProps) {
+  const locales = availableLocales();
+  if (locales.length === 1) return null;
+
   return (
     <label className="lang-switch">
       <Globe size={15} aria-hidden="true" />
@@ -19,14 +30,14 @@ export function LanguageSwitch({ locale, onChange, label }: LanguageSwitchProps)
         value={locale}
         onChange={(event) => onChange(event.target.value as CreatorLocale)}
       >
-        {LOCALES.map((meta) => (
+        {locales.map((meta) => (
           <option
             key={meta.code}
             value={meta.code}
             lang={meta.htmlLang}
-            aria-label={meta.label}
+            aria-label={APPROVED_LOCALES.includes(meta.code) ? meta.label : `${meta.label} (${DRAFT_LABEL[meta.code]})`}
           >
-            {meta.flag}
+            {meta.flag}{APPROVED_LOCALES.includes(meta.code) ? '' : ' *'}
           </option>
         ))}
       </select>

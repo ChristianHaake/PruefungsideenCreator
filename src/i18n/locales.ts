@@ -18,28 +18,34 @@ export const LOCALES: readonly LocaleMeta[] = [
   { code: 'nl', label: 'Nederlands', flag: creatorCopy.nl.flag, htmlLang: 'nl' },
 ];
 
-const SUPPORTED = new Set(LOCALES.map((l) => l.code));
+// #39: Ergänze eine Sprache erst nach dokumentierter Betreiberfreigabe.
+export const APPROVED_LOCALES: readonly CreatorLocale[] = ['de'];
 
-export function isSupportedLocale(value: string): value is CreatorLocale {
-  return SUPPORTED.has(value as CreatorLocale);
+export function availableLocales(hostname = window.location.hostname): readonly LocaleMeta[] {
+  const reviewHost = ['stage.pic.haak3.de', 'localhost', '127.0.0.1', '[::1]'].includes(hostname);
+  return reviewHost ? LOCALES : LOCALES.filter((meta) => APPROVED_LOCALES.includes(meta.code));
+}
+
+export function isSupportedLocale(value: string, hostname = window.location.hostname): value is CreatorLocale {
+  return availableLocales(hostname).some((meta) => meta.code === value);
 }
 
 /** Start-Locale: expliziter Link-Parameter, gespeicherte Wahl, Browsersprache, sonst de. */
-export function resolveInitialLocale(): CreatorLocale {
+export function resolveInitialLocale(hostname = window.location.hostname): CreatorLocale {
   try {
     const queryLocale = new URLSearchParams(window.location.search).get('lang');
-    if (queryLocale && isSupportedLocale(queryLocale)) {
+    if (queryLocale && isSupportedLocale(queryLocale, hostname)) {
       return queryLocale;
     }
     const stored = window.localStorage.getItem(LOCALE_STORAGE_KEY);
-    if (stored && isSupportedLocale(stored)) {
+    if (stored && isSupportedLocale(stored, hostname)) {
       return stored;
     }
   } catch {
     // Gesperrter Speicher darf den Start nicht verhindern.
   }
   const browser = window.navigator.language.toLowerCase().split('-')[0] ?? '';
-  return isSupportedLocale(browser) ? browser : 'de';
+  return isSupportedLocale(browser, hostname) ? browser : 'de';
 }
 
 export function persistLocale(locale: CreatorLocale): void {

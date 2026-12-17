@@ -174,6 +174,8 @@ export const textsOverlay: TextsOverlay = {
   context: {
     gradeShort: 'jg. {n}',
     topicSuffix: ' – {topic}',
+    taskTopicInformal: 'het huidige lesthema',
+    taskTopicFormal: 'het huidige lesthema',
   },
   remix: {
     susceptibilityHigh: 'hoog',

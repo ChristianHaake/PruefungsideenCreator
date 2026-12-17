@@ -173,6 +173,8 @@ export const DE_TEXTS: CatalogTexts = {
   context: {
     gradeShort: 'Jg. {n}',
     topicSuffix: ' – {topic}',
+    taskTopicInformal: 'eurem aktuellen Unterrichtsthema',
+    taskTopicFormal: 'Ihrem aktuellen Unterrichtsthema',
   },
   remix: {
     susceptibilityHigh: 'hoch',

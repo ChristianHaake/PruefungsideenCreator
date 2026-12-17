@@ -1,3 +1,5 @@
+import type { ContextTexts } from './catalogTexts';
+import { DE_TEXTS } from './catalogTexts.de';
 import type {
   CompetencyTagId,
   SubjectGroupId,
@@ -2206,13 +2208,14 @@ export function formatStudentTask(
   format: ExamFormat,
   topic: string,
   studentAddress: 'du' | 'sie',
+  context: ContextTexts = DE_TEXTS.context,
 ): string {
   const cleanTopic = topic.trim();
   const replacement = cleanTopic
     ? `„${cleanTopic}“`
     : studentAddress === 'sie'
-      ? 'Ihrem aktuellen Unterrichtsthema'
-      : 'eurem aktuellen Unterrichtsthema';
+      ? context.taskTopicFormal
+      : context.taskTopicInformal;
   const template = studentAddress === 'sie' ? format.taskSie : format.taskDu;
   return template.replace('{T}', () => replacement);
 }
