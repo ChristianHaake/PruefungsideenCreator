@@ -1,6 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "pruefungsideencreator",
+  "previews": {},
   "compatibility_date": "2026-06-25",
   "routes": [
     { "pattern": "pic.haak3.de", "custom_domain": true }
