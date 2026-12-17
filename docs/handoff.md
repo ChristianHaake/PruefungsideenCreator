@@ -1,6 +1,23 @@
 # Agent Handoff: `PruefungsideenCreator`
 
-Stand: `2026-12-16` (nach Merge von Epic `#6` und Produktions-Deploy)
+Stand: `2026-12-17` (Wellen W0–W4 umgesetzt, unveröffentlicht auf Branch `feat/export-suite`)
+
+## 0. Stand nach den Umsetzungswellen (2026-12-17)
+
+Die Wellen W0–W4 des Ausplanungsplans liegen auf `feat/export-suite` (Spitze `63018fd`) und als Pull Request `#29` gegen `main`.
+Merge und Deploy brauchen weiterhin die ausdrückliche Freigabe des Betreibers.
+
+| Welle | Inhalt | Stand |
+| --- | --- | --- |
+| W0 | M1-Abschluss: sechs Prüfungen Exit `0`; Issues `#2`–`#5` mit Nachweis geschlossen; Live-Smoke-Angabe korrigiert | Erledigt |
+| W1 | Export-Suite `#10`–`#13`: Markdown, DOCX/ODT (`fflate`), Druckmodi, Merklisten-Update mit `updatedAt`; 6 Export-Menüeinträge | Erledigt |
+| W2 | `#15`: Konstanten auf Issue-Fassung, 5×4-Matrix mit Live-Ampel; `#16`: Prüfliste als Issue-Kommentar (Betreiber-Gate offen) | Erledigt, Gate offen |
+| W3 | `#18` Schulform `allgemein`, `#19` i18n Stufe 1, `#20` `content/en/` + Locale-Fallback (`fr`/`es`/`nl` offen) | Erledigt, Teilumfang |
+| W4 | `#22` Chunks < `500 kB`, `#23` `workshop.spec.ts`, `#24` Produktionsroute in `wrangler.jsonc`; Stage-Worker und Rechtstexte bleiben Betreiber-Gates | Erledigt, Gates offen |
+
+Prüfnachweise: `docs/development.md` (Abschnitt Stand 2026-12-17).
+Abweichung zum Plan: Das Export-Menü zeigt sechs Einträge, der Plantext nannte sieben; der FBG-Export bleibt pro Karteikarte.
+Abweichung zu `#24`: keine. Befund Cloudflare-Integration: Der Check „Workers Builds: pruefungsideencreator“ schlaegt bereits auf dem `main`-Kopf (`8eca96c`) fehl, also unabhaengig von diesem Branch und unabhaengig von der `wrangler.jsonc`-Route. Pruefung im Cloudflare-Dashboard ist ein Betreiber-Gate. Die Produktionsroute bleibt zusaetzlich per CLI (`--domains pic.haak3.de`) gesetzt.
 
 ## 1. Projektkontext und Arbeitsbereich
 
@@ -15,7 +32,7 @@ Stand: `2026-12-16` (nach Merge von Epic `#6` und Produktions-Deploy)
 | Build-Commit | `426d31f6d5041f79fcc05615a8e34998a4e06ece` |
 | Standard-Referenz | `/Users/christianhaake/Gitea/Agent-Memory/25_Development/standards/haak3-webapps` (`1.2.0-draft`) |
 | Creator-Lock-Commit | `599dc4d59dfb52785d986decc53235a838a15af5` (`creator-source.lock.json`) |
-| Git-Arbeitszustand | `main` auf `426d31f`, sauber; PR `#28` gemergt; kein Commit, Push oder Deploy ohne ausdrückliche Freigabe |
+| Git-Arbeitszustand | `main` auf `8eca96c`, sauber; Umsetzungswellen auf Branch `feat/export-suite` (`84dce85`); kein Push, Merge oder Deploy ohne ausdrückliche Freigabe |
 
 ## 2. Verbindliche Leitplanken
 

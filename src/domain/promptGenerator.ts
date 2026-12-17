@@ -48,7 +48,8 @@ function buildSharedContextBlock(filters: PlannerFilters): string {
       ? 'Formuliere die Aufgabenstellung direkt an die Lernenden in der Sie-Form.'
       : 'Formuliere die Aufgabenstellung direkt an die Lernenden in der du/ihr-Form.';
 
-  return `Kontext (Niedersachsen):
+  const regionHint = filters.schoolForm === 'allgemein' ? 'überregional – Bundesland offen' : 'Niedersachsen';
+  return `Kontext (${regionHint}):
 - Schulform: ${sf.name}
 - Jahrgang: ${filters.grade}
 - Fach: ${sub.name}
@@ -80,7 +81,8 @@ export function buildFormatElaborationPrompt(
     filters.subject,
   );
 
-  return `Du bist erfahrene Fachdidaktikerin bzw. Fachdidaktiker für zukunftsorientierte Prüfungsformate in Niedersachsen.
+  const roleScope = filters.schoolForm === 'allgemein' ? 'in der jeweiligen Region deines Bundeslandes (NDS nur als Referenz)' : 'in Niedersachsen';
+  return `Du bist erfahrene Fachdidaktikerin bzw. Fachdidaktiker für zukunftsorientierte Prüfungsformate ${roleScope}.
 Arbeite das Prüfungsformat „${format.title}“ als alternativen Leistungsnachweis aus – gegliedert in:
 1. Was ist es? (2–3 Sätze)
 2. Wie funktioniert es? (konkreter Unterrichtsablauf mit Phasen und Zeitbedarf)
@@ -115,7 +117,7 @@ export function buildRemixPrompt(
   return `Arbeite nach dem Modell „Aufgaben-Remix 5×4“ (Hauke Pölert, v2.2, CC BY-SA 4.0, nach Manuel Flick).
 Ebene 1 (didaktischer Kern): WOZU, WAS, WIE.
 Ebene 2 (KI-Schicht): WOMIT als verpflichtende Setzung der KI-Rolle und WORAN als Evidenz der Eigenleistung.
-Konstanten: Zieltransparenz vorab, mindestens eine Rückmeldeschleife mit Überarbeitung, abschließende Reflexion.
+Konstanten: Kriterientransparenz vorab, Quellen-/KI-Transparenz im Prozess, gesicherte Eigenleistung mit passender Evidenz.
 Planungsregel: Eine Setzung (WOMIT), ein Zug im Kern, ein Zug in WORAN sowie ein Kopplungs-Check (je offener KI, desto verbindlicher die Evidenz; K 01 ohne beaufsichtigtes Setting ist nur eine Bitte).
 
 Bausteine:

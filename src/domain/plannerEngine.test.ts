@@ -133,4 +133,34 @@ describe('curriculaNds & plannerEngine', () => {
       expect(buildFbgFilename(format, filters.topic)).toMatch(/\.json$/);
     }
   });
+
+  it('unterstuetzt die ueberregionale Rahmenoption ohne NDS-Paragrafenpflicht (#18)', () => {
+    expect(SCHOOL_FORMS.allgemein.gradeRange).toEqual([1, 13]);
+    expect(SCHOOL_FORMS.allgemein.subjects).toHaveLength(25);
+
+    const legal = getLegalGuidance('allgemein', 'de');
+    expect(legal.requiresOralPresentationForReplacement).toBe(false);
+    expect(legal.badge).toContain('Bundesland');
+    expect(legal.summary).toContain('überregional');
+
+    const filters = createDefaultFilters();
+    filters.schoolForm = 'allgemein';
+    filters.grade = 13;
+    const subjects = getSubjectsForSchoolForm('allgemein', 13);
+    expect(subjects.length).toBe(25);
+    expect(scoreFormats(filters).length).toBe(33);
+
+    const { competencies } = getCompetenciesForSelection('allgemein', 'de', 8);
+    expect(competencies.length).toBeGreaterThan(0);
+  });
+
+  it('laedt alte Projektdateien mit bestehenden Schulformen weiter (#18-Kompatibilitaet)', () => {
+    // Bestehende Schulformen bleiben valide; 'allgemein' ist rein additiv.
+    for (const id of Object.keys(SCHOOL_FORMS) as SchoolFormId[]) {
+      const filters = createDefaultFilters();
+      filters.schoolForm = id;
+      filters.grade = SCHOOL_FORMS[id].gradeRange[0];
+      expect(() => scoreFormats(filters)).not.toThrow();
+    }
+  });
 });

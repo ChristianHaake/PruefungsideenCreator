@@ -1570,6 +1570,142 @@ textarea {
   overflow-wrap: anywhere;
 }
 
+/* Sprachumschalter im Header (#19) */
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--text-muted);
+}
+
+.lang-switch select {
+  min-block-size: 32px;
+  padding: 0.25rem 0.4rem;
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.85rem;
+}
+
+/* 5×4-Matrix im Aufgaben-Remix (#15) */
+.remix-matrix-wrap {
+  margin-block-start: 1rem;
+}
+
+.remix-matrix__title {
+  margin: 0 0 0.35rem;
+  font-size: 1rem;
+}
+
+.remix-matrix__constants {
+  margin: 0 0 0.6rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-warm);
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+.remix-matrix__row {
+  display: grid;
+  grid-template-columns: 10.5rem repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+  align-items: stretch;
+  padding-block: 0.4rem;
+  border-block-end: 1px solid var(--border);
+}
+
+.remix-matrix__row:last-child {
+  border-block-end: none;
+}
+
+.remix-matrix__dim {
+  align-self: center;
+  font-weight: 700;
+  font-size: 0.88rem;
+}
+
+.remix-matrix__move {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  inline-size: 100%;
+  min-block-size: 44px;
+  padding: 0.4rem 0.5rem;
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.remix-matrix__move:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.remix-matrix__move--on {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  color: var(--accent-text);
+}
+
+.remix-matrix__move--on .remix-matrix__name {
+  font-weight: 700;
+}
+
+.remix-matrix__code {
+  font-weight: 700;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.remix-matrix__name {
+  font-size: 0.84rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.remix-matrix__desc {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
+@media (max-width: 767px) {
+  .remix-matrix__row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .remix-matrix__dim {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 479px) {
+  .remix-matrix__row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Druck-Kopfzeile: nur im Druck sichtbar (#12) */
+.print-header {
+  display: none;
+}
+
+/* Hinweis bei veraendertem Planungskontext (#13) */
+.bookmark-item__stale-hint {
+  margin: 0.25rem 0 0;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
 /* Footer */
 .app-footer {
   margin-block-start: auto;
@@ -1659,6 +1795,11 @@ textarea {
 }
 
 @media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+
   body,
   html {
     background: #ffffff;
@@ -1667,14 +1808,43 @@ textarea {
   .skip-link,
   .status-slot,
   .intro-banner,
+  .app-header,
+  .app-footer,
+  .project-action-bar,
+  .filter-bar,
+  .planner-sidebar-wrapper,
   .planner-sidebar,
   .remix-box,
   .category-bar,
   .deck-more-wrap,
   .card-actions,
   .bookmark-item__actions,
+  .bookmark-item__stale-hint,
   .glossary-search,
   .header-howto-btn {
+    display: none !important;
+  }
+
+  .print-header {
+    display: block !important;
+    border-block-end: 2px solid currentColor;
+    padding-block-end: 0.5rem;
+    margin-block-end: 1rem;
+  }
+
+  .print-header__title {
+    margin: 0 0 0.25rem;
+    font-size: 1.25rem;
+    font-weight: 700;
+  }
+
+  .print-header__meta {
+    margin: 0;
+    font-size: 0.9rem;
+  }
+
+  /* Merkliste-Modus: nur Merkliste und PDCA/Glossar drucken */
+  [data-print-mode='merkliste'] .print-formate {
     display: none !important;
   }
 

@@ -11,6 +11,27 @@ if (buildCommit && !/^[a-f0-9]{40}$/.test(buildCommit)) {
 }
 
 export default defineConfig({
+  build: {
+    chunkSizeWarningLimit: 500,
+    rolldownOptions: {
+      output: {
+        advancedChunks: {
+          groups: [
+            {
+              // Formate-Katalog als eigener Chunk (#22)
+              name: 'formats',
+              test: /[\\/]src[\\/]data[\\/]formatsCatalog/,
+            },
+            {
+              // React-Kern als stabilen Vendor-Chunk abtrennen
+              name: 'vendor',
+              test: /[\\/]node_modules[\\/](react|react-dom|scheduler|lucide-react)[\\/]/,
+            },
+          ],
+        },
+      },
+    },
+  },
   plugins: [
     react(),
     {

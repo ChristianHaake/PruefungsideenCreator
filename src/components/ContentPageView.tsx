@@ -16,6 +16,7 @@ import { SkillLibrary } from './SkillLibrary';
 
 interface ContentPageViewProps {
   page: ContentPageMeta;
+  markdown: string;
   headingRef: RefObject<HTMLHeadingElement | null>;
   onNavigateHome: () => void;
   onCopyText: (text: string, message: string) => void;
@@ -24,6 +25,7 @@ interface ContentPageViewProps {
 
 export function ContentPageView({
   page,
+  markdown,
   headingRef,
   onNavigateHome,
   onCopyText,
@@ -58,7 +60,7 @@ export function ContentPageView({
       ) : (
         <>
           <article className="markdown-page">
-            <MarkdownContent markdown={page.markdown} headingRef={headingRef} />
+            <MarkdownContent markdown={markdown} headingRef={headingRef} />
           </article>
           {page.slug === 'hilfe' && (
             <SkillLibrary

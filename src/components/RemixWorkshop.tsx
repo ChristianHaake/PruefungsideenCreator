@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   BookmarkPlus,
   CheckCircle2,
@@ -6,7 +6,12 @@ import {
   Sparkles,
   Wrench,
 } from 'lucide-react';
-import { REMIX_CONSTANTS, REMIX_DIMENSIONS, type GlossaryEntry } from '../data/remixAndGlossary';
+import {
+  REMIX_CONSTANTS,
+  REMIX_DIMENSIONS,
+  type AiRoleId,
+  type GlossaryEntry,
+} from '../data/remixAndGlossary';
 import {
   buildLocalRemix,
   type LocalRemixOutput,
@@ -20,16 +25,25 @@ interface RemixWorkshopProps {
   filters: PlannerFilters;
   remix: RemixDraftInput;
   onUpdateRemix: (patch: Partial<RemixDraftInput>) => void;
+  onSetAiRole: (aiRole: AiRoleId) => void;
   onSaveRemixBookmark: (result: LocalRemixOutput) => void;
   onSaveAiImportBookmark: (title: string, text: string) => void;
   onCopyText: (text: string, label: string) => void;
   onSelectGlossaryTerm: (entry: GlossaryEntry, trigger: HTMLElement) => void;
 }
 
+const AI_CODE_TO_ROLE: Record<string, AiRoleId> = {
+  'K 01': 'K01',
+  'K 02': 'K02',
+  'K 03': 'K03',
+  'K 04': 'K04',
+};
+
 export function RemixWorkshop({
   filters,
   remix,
   onUpdateRemix,
+  onSetAiRole,
   onSaveRemixBookmark,
   onSaveAiImportBookmark,
   onCopyText,
@@ -45,6 +59,40 @@ export function RemixWorkshop({
   );
   const evidenceMoves =
     REMIX_DIMENSIONS.find((d) => d.key === 'E')?.moves ?? [];
+
+  // Live-Kopplungs-Ampel: bewertet die aktuelle Auswahl ohne Klick.
+  const livePreview = useMemo(() => {
+    if (!remix.originalTask.trim()) return null;
+    return buildLocalRemix(remix, filters);
+  }, [remix, filters]);
+
+  const aiMoveCode = `K ${filters.aiRole.slice(1)}`;
+  const isMoveSelected = (dimensionKey: string, moveCode: string): boolean => {
+    if (dimensionKey === 'K') return moveCode === aiMoveCode;
+    if (dimensionKey === 'E') return moveCode === remix.evidenceMoveCode;
+    return moveCode === remix.coreMoveCode;
+  };
+
+  const handleMatrixPick = (
+    dimensionKey: 'Z' | 'D' | 'S' | 'K' | 'E',
+    moveCode: string,
+  ) => {
+    if (dimensionKey === 'K') {
+      const role = AI_CODE_TO_ROLE[moveCode];
+      if (role) onSetAiRole(role);
+      return;
+    }
+    if (dimensionKey === 'E') {
+      // Erneuter Klick kehrt zur automatischen Evidenzwahl zurueck.
+      onUpdateRemix({
+        evidenceMoveCode: remix.evidenceMoveCode === moveCode ? '' : moveCode,
+      });
+      return;
+    }
+    onUpdateRemix({
+      coreMoveCode: remix.coreMoveCode === moveCode ? '' : moveCode,
+    });
+  };
 
   const handleGenerateLocal = () => {
     if (!remix.originalTask.trim()) {
@@ -168,6 +216,70 @@ export function RemixWorkshop({
               ))}
             </select>
           </div>
+        </div>
+
+        {/* 5×4-Matrix (Iteration 1, Issue #15) */}
+        <div className="remix-matrix-wrap">
+          <h3 className="remix-matrix__title">5×4-Matrix: Züge direkt wählen</h3>
+          <p className="remix-matrix__constants">
+            <strong>Konstanten:</strong> {REMIX_CONSTANTS.join(' · ')}
+          </p>
+          {livePreview && (
+            <p
+              className={`coupling-callout ${
+                livePreview.couplingPassed
+                  ? 'coupling-callout--ok'
+                  : 'coupling-callout--warn'
+              }`}
+              role="status"
+            >
+              <CheckCircle2 size={16} aria-hidden="true" />
+              <span>
+                <strong>Kopplungs-Check (live):</strong>{' '}
+                {livePreview.couplingNote}
+              </span>
+            </p>
+          )}
+          <div
+            role="grid"
+            aria-label="Aufgaben-Remix 5×4-Matrix"
+            className="remix-matrix"
+          >
+            {REMIX_DIMENSIONS.map((dim) => (
+              <div role="row" key={dim.key} className="remix-matrix__row">
+                <div role="rowheader" className="remix-matrix__dim">
+                  {dim.title}
+                </div>
+                {dim.moves.map((move) => {
+                  const selected = isMoveSelected(dim.key, move.code);
+                  return (
+                    <div role="gridcell" key={move.code} className="remix-matrix__cell">
+                      <button
+                        type="button"
+                        className={`remix-matrix__move${selected ? ' remix-matrix__move--on' : ''}`}
+                        aria-pressed={selected}
+                        aria-label={`${move.code} ${move.name}`}
+                        aria-describedby={`matrix-${dim.key}-${move.code.split(' ')[1]}-desc`}
+                        onClick={() => handleMatrixPick(dim.key, move.code)}
+                      >
+                        <span className="remix-matrix__code" aria-hidden="true">{move.code}</span>
+                        <span className="remix-matrix__name" aria-hidden="true">{move.name}</span>
+                        <span
+                          id={`matrix-${dim.key}-${move.code.split(' ')[1]}-desc`}
+                          className="remix-matrix__desc"
+                        >
+                          {move.description}
+                        </span>
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            ))}
+          </div>
+          <p className="field-hint">
+            Ein Klick wählt den Zug. Ein erneuter Klick auf einen gewählten Zug kehrt zur automatischen Auswahl zurück.
+          </p>
         </div>
 
         <div className="button-row">

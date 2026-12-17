@@ -7,7 +7,8 @@ export type SchoolFormId =
   | 'igs'
   | 'kgs'
   | 'go'
-  | 'fl';
+  | 'fl'
+  | 'allgemein';
 
 export type SubjectGroupId =
   | 'spr'
@@ -295,6 +296,16 @@ export const SCHOOL_FORMS: Record<SchoolFormId, SchoolFormDef> = {
       'sp',
       'inf',
       'sem',
+    ],
+  },
+  allgemein: {
+    id: 'allgemein',
+    name: 'Überregional (ohne NDS-Erlass)',
+    gradeRange: [1, 13],
+    subjects: [
+      'de', 'ma', 'en', 'fs2', 'la', 'bio', 'ch', 'ph', 'nw', 'ek',
+      'gesch', 'pol', 'pw', 'wi', 'gl', 'su', 're', 'wun', 'ku', 'mu',
+      'ds', 'sp', 'inf', 'tec', 'sem',
     ],
   },
   fl: {
@@ -848,6 +859,20 @@ export function getLegalGuidance(
   const subjectName = SUBJECTS[subjectId].name;
   const generalNote =
     'Alternative Formate lassen sich als fachspezifische Leistung (Mitarbeitsnote) oder – im Rahmen des jeweiligen Erlasses – als Ersatz schriftlicher Lernkontrollen nutzen. Maßgeblich sind der geltende Erlass, das Kerncurriculum und die Beschlüsse von Gesamtkonferenz (§ 34 Abs. 2 Nr. 5 NSchG) und Fachkonferenz (§ 35 Abs. 1 NSchG).';
+
+  // Überregionale Rahmenoption (#18): sachliche Orientierung ohne
+  // Niedersachsen-Paragrafenpflicht.
+  if (schoolFormId === 'allgemein') {
+    return {
+      badge: `${subjectName}: Rahmen nach dem Recht deines Bundeslandes`,
+      summary:
+        'Diese Einstellung ist überregional: Prüfe die Ausbildungs- und Prüfungsordnung bzw. den geltenden Erlass deines Bundeslandes. Die NDS-Angaben in dieser App dienen als referenziertes Beispiel.',
+      details:
+        'Wähle bei Bedarf eine niedersächsische Schulform, um die hier hinterlegten Erlasshinweise (RdErl. des MK) direkt zu sehen. Kläre Ersatzregeln, Hilfsmittel- und KI-Vorgaben immer gegen die für deine Schule geltende Fassung.',
+      generalNote,
+      requiresOralPresentationForReplacement: false,
+    };
+  }
 
   if (['hs', 'rs', 'obs'].includes(schoolFormId)) {
     const coreHalf: readonly SubjectId[] = [

@@ -1,4 +1,6 @@
 import {
+  lazy,
+  Suspense,
   useCallback,
   useEffect,
   useMemo,
@@ -11,7 +13,10 @@ import {
   BookOpen,
   Coffee,
   Download,
+  File,
+  FileDown,
   FileJson,
+  FileText,
   Folder,
   HelpCircle,
   Printer,
@@ -32,17 +37,20 @@ import {
   CreatorInfoMenu,
   CreatorStatus,
 } from './creator/CreatorShell';
-import { copyFor } from './creator/creator-copy';
 import { APP_CONFIG } from './config/appConfig';
 import { CONTENT_PAGES, resolveRoute } from './content/pages';
 import { SUBJECTS } from './data/curriculaNds';
 import { EXAMPLE_PROJECTS, type ExampleProject } from './data/exampleProjects';
 import type { ExamFormat } from './data/formatsCatalog';
-import type { GlossaryEntry } from './data/remixAndGlossary';
+import type { AiRoleId, GlossaryEntry } from './data/remixAndGlossary';
 import {
   buildFbgFilename,
   buildFeedbackbogenConfigV5,
 } from './domain/fbgExport';
+import {
+  buildExportDocument,
+  formatExportDate,
+} from './domain/exportDocument';
 import {
   buildContextLabel,
   buildFormatSummaryText,
@@ -58,16 +66,23 @@ import {
   serializeProject,
   type ExamIdeaProject,
 } from './domain/projectCodec';
+import { LanguageSwitch } from './i18n/LanguageSwitch';
+import { useLocale } from './i18n/useLocale';
 import { BookmarkSection } from './components/BookmarkSection';
-import { ContentPageView } from './components/ContentPageView';
 import { FormatDeck } from './components/FormatDeck';
 import { LegalBanner } from './components/LegalBanner';
 import { PlannerSidebar } from './components/PlannerSidebar';
 import { RemixWorkshop } from './components/RemixWorkshop';
 import { useProjectState } from './state/useProjectState';
 
-const LOCALE = 'de' as const;
 const INTRO_STORAGE_KEY = 'pic.intro-seen.v1';
+
+// react-markdown laedt erst beim Besuch einer Inhaltsseite (#22).
+const ContentPageView = lazy(() =>
+  import('./components/ContentPageView').then((module) => ({
+    default: module.ContentPageView,
+  })),
+);
 
 type PendingDialog =
   | { kind: 'reset' }
@@ -95,6 +110,27 @@ function downloadTextFile(filename: string, content: string) {
   }
 }
 
+function downloadBinaryFile(
+  filename: string,
+  bytes: Uint8Array,
+  mimeType: string,
+) {
+  const blob = new Blob([new Uint8Array(bytes)], { type: mimeType });
+  const objectUrl = URL.createObjectURL(blob);
+  try {
+    const anchor = document.createElement('a');
+    anchor.href = objectUrl;
+    anchor.download = filename;
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
+}
+
+type PrintMode = 'merkliste' | 'gesamt';
+
 function readInitialIntroOpen(): boolean {
   try {
     return window.localStorage.getItem(INTRO_STORAGE_KEY) !== '1';
@@ -104,7 +140,7 @@ function readInitialIntroOpen(): boolean {
 }
 
 export function App() {
-  const copy = copyFor(LOCALE);
+  const { locale, setLocale, t } = useLocale();
   const {
     project,
     canUndo,
@@ -115,6 +151,7 @@ export function App() {
     updateRemix,
     toggleFormatBookmark,
     addBookmark,
+    updateBookmark,
     removeBookmark,
     replaceProject,
     resetProject,
@@ -126,10 +163,10 @@ export function App() {
   const [introOpen, setIntroOpen] = useState(readInitialIntroOpen);
   const [statusMessage, setStatusMessage] = useState(() => {
     if (recoveredFromCorruptStorage) {
-      return 'Hinweis: Ein beschädigter lokaler Speicherstand wurde gesichert und ein leerer Entwurf gestartet.';
+      return t('statusCorruptStorage');
     }
     if (!storageAvailable) {
-      return 'Hinweis: Lokaler Browserspeicher ist deaktiviert. Bitte sichere deinen Entwurf vor dem Schließen als Datei.';
+      return t('statusNoStorage');
     }
     return '';
   });
@@ -137,6 +174,8 @@ export function App() {
   const [isSaving, setIsSaving] = useState(false);
   const [pendingDialog, setPendingDialog] = useState<PendingDialog>(null);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [printMode, setPrintMode] = useState<PrintMode>('gesamt');
+  const [printTick, setPrintTick] = useState(0);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const workspaceHeadingRef = useRef<HTMLHeadingElement>(null);
@@ -144,7 +183,7 @@ export function App() {
   const dialogReturnRef = useRef<HTMLElement | null>(null);
   const filterTriggerRef = useRef<HTMLButtonElement>(null);
 
-  const activeContentPage = resolveRoute(pathname);
+  const activeContentPage = resolveRoute(pathname, locale);
   const isUnknownRoute =
     (pathname.replace(/\/+$/, '') || '/') !== '/' && !activeContentPage;
 
@@ -158,20 +197,26 @@ export function App() {
     [project.filters],
   );
 
-  useEffect(() => {
-    document.documentElement.lang = LOCALE;
-  }, []);
+  const currentContext = useMemo(
+    () => buildContextLabel(project.filters),
+    [project.filters],
+  );
+
+  const exportDoc = useMemo(
+    () => buildExportDocument(project),
+    [project],
+  );
 
   useEffect(() => {
     const titleSuffix = APP_CONFIG.appName;
     if (activeContentPage) {
       document.title = `${activeContentPage.label} | ${titleSuffix}`;
     } else if (isUnknownRoute) {
-      document.title = `Seite nicht gefunden | ${titleSuffix}`;
+      document.title = `${t('notFoundTitle')} | ${titleSuffix}`;
     } else {
       document.title = `${titleSuffix} — Prüfungsideen lokal im Browser entwickeln`;
     }
-  }, [activeContentPage, isUnknownRoute]);
+  }, [activeContentPage, isUnknownRoute, t]);
 
   useEffect(() => {
     const onPopState = () => {
@@ -245,7 +290,7 @@ export function App() {
           event.preventDefault();
           undo();
           setStatusUrgent(false);
-          setStatusMessage('Letzte Änderung rückgängig gemacht.');
+          setStatusMessage(t('statusUndo'));
         }
       } else if (
         (event.key.toLowerCase() === 'z' && event.shiftKey) ||
@@ -255,13 +300,13 @@ export function App() {
           event.preventDefault();
           redo();
           setStatusUrgent(false);
-          setStatusMessage('Änderung wiederhergestellt.');
+          setStatusMessage(t('statusRedo'));
         }
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [activeContentPage, isUnknownRoute, canUndo, canRedo, undo, redo]);
+  }, [activeContentPage, isUnknownRoute, canUndo, canRedo, undo, redo, t]);
 
   const dismissIntro = useCallback((open: boolean) => {
     setIntroOpen(open);
@@ -279,13 +324,13 @@ export function App() {
       replaceProject(example.project);
       setPendingDialog(null);
       setStatusUrgent(false);
-      setStatusMessage(`Beispiel geladen: ${example.label}.`);
+      setStatusMessage(t('statusExampleLoaded', { label: example.label }));
       requestAnimationFrame(() => {
         const heading = document.getElementById('deck-heading');
         heading?.focus({ preventScroll: true });
       });
     },
-    [replaceProject],
+    [replaceProject, t],
   );
 
   const handleStartExample = useCallback(() => {
@@ -298,9 +343,9 @@ export function App() {
   const findProjectTrigger = useCallback((): HTMLElement | null => {
     const trigger = Array.from(
       document.querySelectorAll<HTMLElement>('[data-creator-action-trigger]'),
-    ).find((element) => element.getAttribute('aria-label') === copy.project);
+    ).find((element) => element.getAttribute('aria-label') === t('projectMenu'));
     return trigger ?? null;
-  }, [copy.project]);
+  }, [t]);
 
   const handleOpenExamples = useCallback(() => {
     const trigger = findProjectTrigger();
@@ -337,19 +382,19 @@ export function App() {
       );
       downloadTextFile(filename, serialized);
       setStatusUrgent(false);
-      setStatusMessage(`Projektdatei „${filename}“ wurde lokal heruntergeladen.`);
+      setStatusMessage(t('statusProjectSaved', { name: filename }));
     } finally {
       setIsSaving(false);
     }
-  }, [project]);
+  }, [project, t]);
 
   const handleDownloadFile = useCallback(
     (filename: string, content: string) => {
       downloadTextFile(filename, content);
       setStatusUrgent(false);
-      setStatusMessage(`Datei „${filename}“ wurde lokal heruntergeladen.`);
+      setStatusMessage(t('statusFileDownloaded', { name: filename }));
     },
-    [],
+    [t],
   );
 
   const handleTriggerFileLoad = useCallback(() => {
@@ -367,9 +412,7 @@ export function App() {
 
       if (file.size > 2 * 1024 * 1024) {
         setStatusUrgent(true);
-        setStatusMessage(
-          'Import abgebrochen: Die gewählte Datei überschreitet das Limit von 2 MB. Dein aktueller Entwurf bleibt unverändert.',
-        );
+        setStatusMessage(t('statusImportTooLarge'));
         return;
       }
 
@@ -392,9 +435,9 @@ export function App() {
 
       replaceProject(validation.project);
       setStatusUrgent(false);
-      setStatusMessage(`Projekt „${file.name}“ wurde geladen.`);
+      setStatusMessage(t('statusProjectLoaded', { name: file.name }));
     },
-    [project, replaceProject],
+    [project, replaceProject, t],
   );
 
   const handleRequestReset = useCallback(() => {
@@ -404,17 +447,25 @@ export function App() {
     if (!isProjectNonEmpty(project)) {
       resetProject();
       setStatusUrgent(false);
-      setStatusMessage('Planung ist bereits auf Ausgangszustand.');
+      setStatusMessage(t('statusAlreadyReset'));
       return;
     }
     setPendingDialog({ kind: 'reset' });
-  }, [project, resetProject]);
+  }, [project, resetProject, t]);
 
-  const handlePrint = useCallback(() => {
+  // window.print() erst nach dem naechsten Render aufrufen, damit
+  // data-print-mode und die Druck-Kopfzeile im Druckbild stehen.
+  useEffect(() => {
+    if (printTick === 0) return;
     const scrollX = window.scrollX;
     const scrollY = window.scrollY;
     window.print();
     window.scrollTo(scrollX, scrollY);
+  }, [printTick]);
+
+  const handlePrint = useCallback((mode: PrintMode) => {
+    setPrintMode(mode);
+    setPrintTick((tick) => tick + 1);
   }, []);
 
   const handleCopyText = useCallback(async (text: string, message: string) => {
@@ -424,11 +475,9 @@ export function App() {
       setStatusMessage(message);
     } catch {
       setStatusUrgent(true);
-      setStatusMessage(
-        'Kopieren in die Zwischenablage nicht möglich. Nutze alternativ „Projekt speichern“.',
-      );
+      setStatusMessage(t('statusCopyFail'));
     }
-  }, []);
+  }, [t]);
 
   const handleToggleFormatBookmark = useCallback(
     (scored: ScoredFormat) => {
@@ -447,11 +496,11 @@ export function App() {
       setStatusUrgent(false);
       setStatusMessage(
         alreadySaved
-          ? `„${format.title}“ von der Merkliste entfernt.`
-          : `„${format.title}“ auf die Merkliste gelegt.`,
+          ? `„${format.title}“ ${t('bookmarkRemoved')}`
+          : `„${format.title}“ ${t('bookmarkAdded')}`,
       );
     },
-    [project.bookmarks, project.filters, toggleFormatBookmark],
+    [project.bookmarks, project.filters, toggleFormatBookmark, t],
   );
 
   const handleSaveRemixBookmark = useCallback(
@@ -464,9 +513,9 @@ export function App() {
         text: remixResult.summaryText,
       });
       setStatusUrgent(false);
-      setStatusMessage('Aufgaben-Remix auf die Merkliste gelegt.');
+      setStatusMessage(t('statusRemixBookmarked'));
     },
-    [addBookmark, project.filters],
+    [addBookmark, project.filters, t],
   );
 
   const handleSaveAiImportBookmark = useCallback(
@@ -479,9 +528,73 @@ export function App() {
         text,
       });
       setStatusUrgent(false);
-      setStatusMessage(`„${title}“ auf die Merkliste gespeichert.`);
+      setStatusMessage(t('statusAiBookmarked', { title }));
     },
-    [addBookmark, project.filters],
+    [addBookmark, project.filters, t],
+  );
+
+  const handleExportMarkdown = useCallback(async () => {
+    try {
+      const { renderMarkdown, buildMarkdownFilename } = await import(
+        './domain/markdownExport',
+      );
+      const doc = exportDoc;
+      const filename = buildMarkdownFilename(
+        project.filters.topic,
+        SUBJECTS[project.filters.subject].name,
+      );
+      downloadTextFile(filename, renderMarkdown(doc));
+      setStatusUrgent(false);
+      setStatusMessage(t('statusMdDownloaded', { name: filename }));
+    } catch {
+      setStatusUrgent(true);
+      setStatusMessage(t('statusExportFailed'));
+    }
+  }, [exportDoc, project.filters, t]);
+
+  const handleExportOffice = useCallback(
+    async (format: 'docx' | 'odt') => {
+      try {
+        const doc = exportDoc;
+        const subjectName = SUBJECTS[project.filters.subject].name;
+        if (format === 'docx') {
+          const { renderDocx, buildDocxFilename, DOCX_CONTENT_TYPE } =
+            await import('./domain/docxExport');
+          const filename = buildDocxFilename(project.filters.topic, subjectName);
+          downloadBinaryFile(filename, await renderDocx(doc), DOCX_CONTENT_TYPE);
+          setStatusUrgent(false);
+          setStatusMessage(t('statusDocxDownloaded', { name: filename }));
+        } else {
+          const { renderOdt, buildOdtFilename, ODT_CONTENT_TYPE } =
+            await import('./domain/odtExport');
+          const filename = buildOdtFilename(project.filters.topic, subjectName);
+          downloadBinaryFile(filename, await renderOdt(doc), ODT_CONTENT_TYPE);
+          setStatusUrgent(false);
+          setStatusMessage(t('statusOdtDownloaded', { name: filename }));
+        }
+      } catch {
+        setStatusUrgent(true);
+        setStatusMessage(t('statusExportFailed'));
+      }
+    },
+    [exportDoc, project.filters, t],
+  );
+
+  const handleUpdateBookmarkContext = useCallback(
+    (id: string) => {
+      const entry = project.bookmarks.find((b) => b.id === id);
+      updateBookmark(id, {
+        context: currentContext,
+        updatedAt: new Date().toISOString(),
+      });
+      setStatusUrgent(false);
+      setStatusMessage(
+        entry
+          ? t('statusContextUpdated', { title: entry.title })
+          : t('statusContextUpdatedGeneric'),
+      );
+    },
+    [currentContext, project.bookmarks, t, updateBookmark],
   );
 
   const handleDownloadFbgConfig = useCallback(
@@ -490,11 +603,16 @@ export function App() {
       const filename = buildFbgFilename(format, project.filters.topic);
       downloadTextFile(filename, JSON.stringify(config, null, 2) + '\n');
       setStatusUrgent(false);
-      setStatusMessage(
-        `Bewertungsbogen-Config „${filename}“ heruntergeladen – in fbg.haak3.de über „Config laden“ öffnen.`,
-      );
+      setStatusMessage(t('statusFbgDownload', { name: filename }));
     },
-    [project.filters],
+    [project.filters, t],
+  );
+
+  const handleSetAiRole = useCallback(
+    (aiRole: AiRoleId) => {
+      updateFilters({ aiRole });
+    },
+    [updateFilters],
   );
 
   const handleSelectGlossaryTerm = useCallback(
@@ -530,7 +648,7 @@ export function App() {
   return (
     <>
       <a href="#main-content" className="skip-link">
-        Zum Hauptinhalt springen
+        {t('skipLink')}
       </a>
 
       <CreatorHeader
@@ -561,15 +679,16 @@ export function App() {
                 onClick={() => dismissIntro(!introOpen)}
               >
                 <HelpCircle size={17} aria-hidden="true" />
-                <span>So geht’s</span>
+                <span>{t('howto')}</span>
               </button>
             )}
+            <LanguageSwitch locale={locale} onChange={setLocale} label={t('language')} />
             <span className="app-local-badge">
               <ShieldCheck size={15} aria-hidden="true" />
-              <span>Lokal im Browser</span>
+              <span>{t('localBadge')}</span>
             </span>
             <CreatorInfoMenu
-              locale={LOCALE}
+              locale={locale}
               links={
                 <>
                   {infoRoutes.map((route) => (
@@ -616,14 +735,10 @@ export function App() {
         >
           <div className="intro-banner__inner">
             <h1 id="pic-intro-title" ref={workspaceHeadingRef} tabIndex={-1}>
-              Alternative Prüfungsformate passend planen
+              {t('introTitle')}
             </h1>
             <p className="intro-banner__lead">
-              Du möchtest eine Klassenarbeit durch ein anderes Prüfungsformat
-              ersetzen – etwa Podcast, Debatte, Portfolio oder Open-Book-Aufgabe?
-              Wähle links Schulform, Fach, Jahrgang und KI-Rolle und erhalte
-              sofort passende Karteikarten mit Erlasshinweis, Aufgabenimpuls und
-              fertiger Übergabe an den{' '}
+              {t('introLead')}{' '}
               <a
                 href="https://fbg.haak3.de/"
                 target="_blank"
@@ -635,21 +750,16 @@ export function App() {
             </p>
             <ol className="intro-steps">
               <li>
-                <strong>1. Formate finden</strong> – 33 erprobte Formate nach
-                Kerncurriculum, 4K, Zeit, Technik &amp; Schiebereglern sortiert.
+                <strong>1.</strong> {t('introStep1')}
               </li>
               <li>
-                <strong>2. Aufgabe remixen (5×4)</strong> – Bestehende Aufgabe
-                im Stresstest prüfen und lokal mit Evidenz-Check umbauen.
+                <strong>2.</strong> {t('introStep2')}
               </li>
               <li>
-                <strong>3. KI-Prompts ohne Bindung</strong> – Passende Prompts
-                für telli, Fobizz, ChatGPT oder Claude kopieren (keine
-                Schülerdaten eingeben!).
+                <strong>3.</strong> {t('introStep3')}
               </li>
               <li>
-                <strong>4. Sammeln &amp; bewerten</strong> – Ideen merken,
-                drucken oder direkt als Bewertungsbogen-JSON exportieren.
+                <strong>4.</strong> {t('introStep4')}
               </li>
             </ol>
             <div className="button-row">
@@ -659,7 +769,7 @@ export function App() {
                 onClick={handleStartExample}
               >
                 <Sparkles size={17} aria-hidden="true" />
-                <span>Mit Beispiel starten</span>
+                <span>{t('startExample')}</span>
               </button>
               <button
                 type="button"
@@ -669,7 +779,7 @@ export function App() {
                   document.getElementById('pic-school-form')?.focus();
                 }}
               >
-                Direkt loslegen
+                {t('startDirect')}
               </button>
             </div>
           </div>
@@ -687,33 +797,50 @@ export function App() {
 
       <main id="main-content" className="app-main">
         {activeContentPage ? (
-          <ContentPageView
-            page={activeContentPage}
-            headingRef={contentHeadingRef}
-            onNavigateHome={() => navigate('/')}
-            onCopyText={handleCopyText}
-            onDownloadFile={handleDownloadFile}
-          />
+          <Suspense
+            fallback={
+              <div className="content-shell" aria-busy="true">
+                <p>{t('loading')}</p>
+              </div>
+            }
+          >
+            <ContentPageView
+              page={activeContentPage}
+              markdown={activeContentPage.markdown}
+              headingRef={contentHeadingRef}
+              onNavigateHome={() => navigate('/')}
+              onCopyText={handleCopyText}
+              onDownloadFile={handleDownloadFile}
+            />
+          </Suspense>
         ) : isUnknownRoute ? (
           <div className="content-shell">
             <h1 ref={contentHeadingRef} tabIndex={-1}>
-              Seite nicht gefunden
+              {t('notFoundTitle')}
             </h1>
             <p>
-              Die aufgerufene Adresse existiert in{' '}
-              <code>{APP_CONFIG.appName}</code> nicht. Deine lokale Planung ist
-              weiterhin im Arbeitsbereich verfügbar.
+              {t('notFoundBody', { app: APP_CONFIG.appName })}
             </p>
             <a
               href="/"
               className="back-link"
               onClick={(event) => handleInternalLink(event, '/')}
             >
-              Zurück zum Arbeitsbereich
+              {t('backHome')}
             </a>
           </div>
         ) : (
-          <div className="workshop-layout">
+          <div className="workshop-layout" data-print-mode={printMode}>
+            <div
+              className="print-header"
+              aria-hidden="true"
+            >
+              <p className="print-header__title">{exportDoc.meta.titel}</p>
+              <p className="print-header__meta">
+                {exportDoc.rahmenLabel} · Stand{' '}
+                {formatExportDate(exportDoc.meta.datum)}
+              </p>
+            </div>
             <div className="filter-bar">
               <button
                 type="button"
@@ -724,13 +851,11 @@ export function App() {
                 onClick={() => setFiltersOpen((open) => !open)}
               >
                 <SlidersHorizontal size={18} aria-hidden="true" />
-                <span>Filter anpassen</span>
+                <span>{t('filterButton')}</span>
               </button>
               <p className="filter-bar__counters">
-                <span>
-                  {activeFilterCount} aktive Filter
-                </span>
-                <span>{scoredFormats.length} passende Formate</span>
+                <span>{t('activeFilters', { n: activeFilterCount })}</span>
+                <span>{t('matchingFormats', { n: scoredFormats.length })}</span>
               </p>
             </div>
             <div
@@ -751,7 +876,7 @@ export function App() {
                   tabIndex={-1}
                   className="workspace-title"
                 >
-                  Prüfungsideen-Werkstatt
+                  {t('workspaceTitle')}
                 </h1>
               )}
               <LegalBanner
@@ -764,24 +889,29 @@ export function App() {
                 filters={project.filters}
                 remix={project.remix}
                 onUpdateRemix={updateRemix}
+                onSetAiRole={handleSetAiRole}
                 onSaveRemixBookmark={handleSaveRemixBookmark}
                 onSaveAiImportBookmark={handleSaveAiImportBookmark}
                 onCopyText={handleCopyText}
                 onSelectGlossaryTerm={handleSelectGlossaryTerm}
               />
-              <FormatDeck
-                filters={project.filters}
-                scoredFormats={scoredFormats}
-                bookmarks={project.bookmarks}
-                onUpdateFilters={updateFilters}
-                onToggleBookmark={handleToggleFormatBookmark}
-                onDownloadFbgConfig={handleDownloadFbgConfig}
-                onCopyText={handleCopyText}
-                onSelectGlossaryTerm={handleSelectGlossaryTerm}
-              />
+              <div className="print-formate">
+                <FormatDeck
+                  filters={project.filters}
+                  scoredFormats={scoredFormats}
+                  bookmarks={project.bookmarks}
+                  onUpdateFilters={updateFilters}
+                  onToggleBookmark={handleToggleFormatBookmark}
+                  onDownloadFbgConfig={handleDownloadFbgConfig}
+                  onCopyText={handleCopyText}
+                  onSelectGlossaryTerm={handleSelectGlossaryTerm}
+                />
+              </div>
               <BookmarkSection
                 bookmarks={project.bookmarks}
+                currentContext={currentContext}
                 onRemoveBookmark={removeBookmark}
+                onUpdateBookmark={handleUpdateBookmarkContext}
                 onCopyText={handleCopyText}
               />
             </div>
@@ -799,21 +929,21 @@ export function App() {
             onChange={handleFileSelected}
           />
 
-          <CreatorActionBar label={copy.actions} className="project-action-bar">
+          <CreatorActionBar label={t('actionsLabel')} className="project-action-bar">
             <div className="action-group">
               <CreatorActionMenu
-                label={copy.project}
+                label={t('projectMenu')}
                 icon={<Folder size={18} aria-hidden="true" />}
                 busy={isSaving}
                 direction="up"
               >
                 <button type="button" onClick={handleTriggerFileLoad}>
                   <Upload size={17} aria-hidden="true" />
-                  <span>Projekt laden …</span>
+                  <span>{t('loadProject')}</span>
                 </button>
                 <button type="button" onClick={handleOpenExamples}>
                   <BookOpen size={17} aria-hidden="true" />
-                  <span>Beispiel laden …</span>
+                  <span>{t('loadExample')}</span>
                 </button>
                 <button
                   type="button"
@@ -821,7 +951,7 @@ export function App() {
                   onClick={handleSaveProjectFile}
                 >
                   <Download size={17} aria-hidden="true" />
-                  <span>Projekt speichern (.pruefungsideen)</span>
+                  <span>{t('saveProject')}</span>
                 </button>
                 <hr className="menu-divider" />
                 <button
@@ -830,20 +960,20 @@ export function App() {
                   onClick={handleRequestReset}
                 >
                   <Trash2 size={17} aria-hidden="true" />
-                  <span>{copy.reset}</span>
+                  <span>{t('reset')}</span>
                 </button>
               </CreatorActionMenu>
 
               <button
                 type="button"
                 data-creator-icon-button=""
-                aria-label={copy.undo}
-                title={`${copy.undo} (Strg/Cmd+Z)`}
+                aria-label={t('undo')}
+                title={`${t('undo')} (Strg/Cmd+Z)`}
                 disabled={!canUndo}
                 onClick={() => {
                   undo();
                   setStatusUrgent(false);
-                  setStatusMessage('Letzte Änderung rückgängig gemacht.');
+                  setStatusMessage(t('statusUndo'));
                 }}
               >
                 <Undo2 size={18} aria-hidden="true" />
@@ -852,13 +982,13 @@ export function App() {
               <button
                 type="button"
                 data-creator-icon-button=""
-                aria-label={copy.redo}
-                title={`${copy.redo} (Strg/Cmd+Umschalt+Z)`}
+                aria-label={t('redo')}
+                title={`${t('redo')} (Strg/Cmd+Umschalt+Z)`}
                 disabled={!canRedo}
                 onClick={() => {
                   redo();
                   setStatusUrgent(false);
-                  setStatusMessage('Änderung wiederhergestellt.');
+                  setStatusMessage(t('statusRedo'));
                 }}
               >
                 <Redo2 size={18} aria-hidden="true" />
@@ -867,18 +997,46 @@ export function App() {
 
             <div className="action-group">
               <CreatorActionMenu
-                label={copy.export}
+                label={t('exportMenu')}
                 icon={<Download size={18} aria-hidden="true" />}
                 primary
                 direction="up"
               >
-                <button type="button" onClick={handlePrint}>
+                <button
+                  type="button"
+                  onClick={() => handlePrint('merkliste')}
+                >
                   <Printer size={17} aria-hidden="true" />
-                  <span>Druckansicht / Als PDF drucken</span>
+                  <span>{t('printMerkliste')}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handlePrint('gesamt')}
+                >
+                  <Printer size={17} aria-hidden="true" />
+                  <span>{t('printGesamt')}</span>
+                </button>
+                <button type="button" onClick={handleExportMarkdown}>
+                  <FileText size={17} aria-hidden="true" />
+                  <span>{t('exportMd')}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleExportOffice('docx')}
+                >
+                  <FileDown size={17} aria-hidden="true" />
+                  <span>{t('exportDocx')}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleExportOffice('odt')}
+                >
+                  <File size={17} aria-hidden="true" />
+                  <span>{t('exportOdt')}</span>
                 </button>
                 <button type="button" onClick={handleSaveProjectFile}>
                   <FileJson size={17} aria-hidden="true" />
-                  <span>Projektdatei exportieren (.pruefungsideen)</span>
+                  <span>{t('exportProject')}</span>
                 </button>
               </CreatorActionMenu>
             </div>
@@ -892,15 +1050,15 @@ export function App() {
           pendingDialog?.kind === 'glossary'
             ? pendingDialog.entry.term
             : pendingDialog?.kind === 'overwrite-import'
-              ? 'Aktuelle Planung durch Datei ersetzen?'
+              ? t('dialogOverwriteTitle')
               : pendingDialog?.kind === 'examples'
-                ? 'Beispielprojekt laden'
+                ? t('dialogExamplesTitle')
                 : pendingDialog?.kind === 'overwrite-example'
-                  ? 'Aktuelle Planung durch Beispiel ersetzen?'
-                  : 'Planung wirklich zurücksetzen?'
+                  ? t('dialogOverwriteExample')
+                  : t('dialogResetTitle')
         }
         cancelLabel={
-          pendingDialog?.kind === 'glossary' ? 'Schließen' : 'Abbrechen'
+          pendingDialog?.kind === 'glossary' ? t('close') : t('cancel')
         }
         onCancel={() => setPendingDialog(null)}
         returnFocus={dialogReturnRef}
@@ -913,7 +1071,7 @@ export function App() {
               onClick={() => jumpToGlossary(pendingDialog.entry.id)}
             >
               <BookOpen size={16} aria-hidden="true" />
-              <span>Im Glossar A–Z anzeigen</span>
+              <span>{t('showInGlossary')}</span>
             </button>
           ) : pendingDialog?.kind === 'overwrite-import' ? (
             <button
@@ -924,10 +1082,10 @@ export function App() {
                 setPendingDialog(null);
                 replaceProject(nextProject);
                 setStatusUrgent(false);
-                setStatusMessage(`Projekt „${filename}“ wurde geladen.`);
+                setStatusMessage(t('statusProjectLoaded', { name: filename }));
               }}
             >
-              Planung ersetzen
+              {t('replace')}
             </button>
           ) : pendingDialog?.kind === 'overwrite-example' ? (
             <button
@@ -935,7 +1093,7 @@ export function App() {
               className="dialog-danger"
               onClick={() => applyExampleProject(pendingDialog.example)}
             >
-              Planung ersetzen
+              {t('replace')}
             </button>
           ) : pendingDialog?.kind === 'reset' ? (
             <button
@@ -945,12 +1103,10 @@ export function App() {
                 setPendingDialog(null);
                 resetProject();
                 setStatusUrgent(false);
-                setStatusMessage(
-                  'Planung und lokale Zwischenspeicherung wurden zurückgesetzt.',
-                );
+                setStatusMessage(t('statusResetDone'));
               }}
             >
-              Zurücksetzen
+              {t('confirmReset')}
             </button>
           ) : null
         }
@@ -968,42 +1124,36 @@ export function App() {
                 <button
                   type="button"
                   className="secondary-btn"
-                  aria-label={`Laden: ${example.label}`}
+                  aria-label={t('exampleLoadAria', { label: example.label })}
                   onClick={() => handleLoadExample(example)}
                 >
-                  Laden
+                  {t('load')}
                 </button>
               </li>
             ))}
           </ul>
         ) : pendingDialog?.kind === 'overwrite-example' ? (
           <p>
-            Beim Laden von <strong>{pendingDialog.example.label}</strong> werden
-            deine aktuellen Filter, Remix-Eingaben und Merklisteneinträge ersetzt.
+            {t('overwriteBodyExample', { name: pendingDialog.example.label })}
           </p>
         ) : pendingDialog?.kind === 'overwrite-import' ? (
           <p>
-            Beim Laden von <strong>{pendingDialog.filename}</strong> werden
-            deine aktuellen Filter, Remix-Eingaben und Merklisteneinträge ersetzt.
+            {t('overwriteBodyFile', { name: pendingDialog.filename })}
           </p>
         ) : (
-          <p>
-            Alle aktuellen Filter, Aufgaben-Remix-Eingaben, die Merkliste und
-            die lokale Zwischenspeicherung in diesem Browser werden gelöscht.
-            Heruntergeladene Projektdateien bleiben erhalten.
-          </p>
+          <p>{t('resetBody')}</p>
         )}
       </CreatorDialog>
 
       <CreatorFooter
-        locale={LOCALE}
-        navigationLabel="Fußbereich und weitere Angebote"
+        locale={locale}
+        navigationLabel={t('footerNavLabel')}
         className="app-footer"
         innerClassName="app-footer__inner"
         identity={
           <div className="footer-identity">
             <span>
-              Ein Projekt von{' '}
+              {t('footerProject')}{' '}
               <a
                 href={APP_CONFIG.haak3Url}
                 target="_blank"
@@ -1013,7 +1163,7 @@ export function App() {
               </a>
             </span>
             <span aria-hidden="true">·</span>
-            <span>Eingaben bleiben lokal im Browser</span>
+            <span>{t('footerLocal')}</span>
           </div>
         }
         links={
@@ -1023,7 +1173,7 @@ export function App() {
             onClick={(event) => handleInternalLink(event, '/unterstuetzung')}
           >
             <Coffee size={16} aria-hidden="true" />
-            <span>Unterstützen</span>
+            <span>{t('footerSupport')}</span>
           </a>
         }
         actions={
@@ -1033,7 +1183,7 @@ export function App() {
               href={APP_CONFIG.repositoryUrl}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label={`${APP_CONFIG.appName}: Quellcode auf GitHub`}
+              aria-label={t('repoLinkLabel', { app: APP_CONFIG.appName })}
             >
               <svg
                 aria-hidden="true"
@@ -1047,7 +1197,7 @@ export function App() {
                 />
               </svg>
               <span className="github-link__tooltip" aria-hidden="true">
-                Quellcode auf GitHub
+                {t('repoLinkTooltip')}
               </span>
             </a>
           ) : null

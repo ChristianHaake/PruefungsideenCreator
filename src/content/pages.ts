@@ -1,10 +1,4 @@
-import hilfeMd from '../../content/hilfe.md?raw';
-import ueberMd from '../../content/ueber.md?raw';
-import kontaktMd from '../../content/kontakt.md?raw';
-import unterstuetzungMd from '../../content/unterstuetzung.md?raw';
-import agbMd from '../../content/agb.md?raw';
-import datenschutzMd from '../../content/datenschutz.md?raw';
-import impressumMd from '../../content/impressum.md?raw';
+import type { CreatorLocale } from '../creator/creator-copy';
 
 export type ContentSlug =
   | 'hilfe'
@@ -20,63 +14,63 @@ export interface ContentPageMeta {
   path: `/${ContentSlug}`;
   label: string;
   group: 'info' | 'legal';
-  markdown: string;
+}
+
+const files = import.meta.glob('../../content/**/*.md', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+}) as Record<string, string>;
+
+/**
+ * Liefert die lokalisierte Seite (#20). Ohne locale-Fassung gilt die
+ * deutsche Seite als Fallback; Rechtstexte nennen sie als massgeblich.
+ */
+export function pageMarkdown(
+  slug: ContentSlug,
+  locale: CreatorLocale,
+): string {
+  const localized = files[`../../content/${locale}/${slug}.md`];
+  if (localized !== undefined) return localized;
+  return files[`../../content/${slug}.md`] ?? '';
 }
 
 export const CONTENT_PAGES: readonly ContentPageMeta[] = [
-  {
-    slug: 'hilfe',
-    path: '/hilfe',
-    label: 'Hilfe',
-    group: 'info',
-    markdown: hilfeMd,
-  },
-  {
-    slug: 'ueber',
-    path: '/ueber',
-    label: 'Über die App',
-    group: 'info',
-    markdown: ueberMd,
-  },
-  {
-    slug: 'kontakt',
-    path: '/kontakt',
-    label: 'Kontakt',
-    group: 'info',
-    markdown: kontaktMd,
-  },
+  { slug: 'hilfe', path: '/hilfe', label: 'Hilfe', group: 'info' },
+  { slug: 'ueber', path: '/ueber', label: 'Über die App', group: 'info' },
+  { slug: 'kontakt', path: '/kontakt', label: 'Kontakt', group: 'info' },
   {
     slug: 'unterstuetzung',
     path: '/unterstuetzung',
     label: 'Unterstützen',
     group: 'info',
-    markdown: unterstuetzungMd,
   },
-  {
-    slug: 'agb',
-    path: '/agb',
-    label: 'AGB',
-    group: 'legal',
-    markdown: agbMd,
-  },
+  { slug: 'agb', path: '/agb', label: 'AGB', group: 'legal' },
   {
     slug: 'datenschutz',
     path: '/datenschutz',
     label: 'Datenschutz',
     group: 'legal',
-    markdown: datenschutzMd,
   },
   {
     slug: 'impressum',
     path: '/impressum',
     label: 'Impressum',
     group: 'legal',
-    markdown: impressumMd,
   },
 ] as const;
 
-export function resolveRoute(pathname: string): ContentPageMeta | null {
+export interface ResolvedContentPage extends ContentPageMeta {
+  markdown: string;
+}
+
+export function resolveRoute(
+  pathname: string,
+  locale: CreatorLocale = 'de',
+): ResolvedContentPage | null {
   const normalized = pathname.replace(/\/+$/, '') || '/';
   if (normalized === '/') return null;
-  return CONTENT_PAGES.find((page) => page.path === normalized) ?? null;
+  const page = CONTENT_PAGES.find((entry) => entry.path === normalized);
+  if (!page) return null;
+  return { ...page, markdown: pageMarkdown(page.slug, locale) };
 }

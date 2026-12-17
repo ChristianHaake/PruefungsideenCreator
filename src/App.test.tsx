@@ -6,6 +6,8 @@ import { CORRUPT_BACKUP_KEY, STORAGE_KEY } from './state/useProjectState';
 describe('PruefungsideenCreator App', () => {
   beforeEach(() => {
     window.localStorage.clear();
+    // jsdom meldet en-US; die App-Chrome-Tests pruefen die deutsche Fassung.
+    window.localStorage.setItem('pic.locale.v1', 'de');
     window.history.replaceState({}, '', '/');
   });
 
@@ -107,7 +109,8 @@ describe('PruefungsideenCreator App', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Menü' }));
     fireEvent.click(screen.getByRole('link', { name: 'Kontakt' }));
-    expect(screen.getByRole('heading', { name: /Kontakt/i })).toBeInTheDocument();
+    // ContentPageView laedt per React.lazy (#22) — therefore asynchronous.
+    expect(await screen.findByRole('heading', { name: /Kontakt/i })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('link', { name: /Zurück zum Arbeitsbereich/i }));
     expect(

@@ -201,6 +201,21 @@ export function useProjectState() {
     [commitChange],
   );
 
+  const updateBookmark = useCallback(
+    (
+      id: string,
+      patch: Partial<Pick<BookmarkEntry, 'context' | 'updatedAt' | 'text' | 'title'>>,
+    ) => {
+      commitChange((present) => ({
+        ...present,
+        bookmarks: present.bookmarks.map((b) =>
+          b.id === id ? { ...b, ...patch } : b,
+        ),
+      }));
+    },
+    [commitChange],
+  );
+
   const replaceProject = useCallback((project: ExamIdeaProject) => {
     setState((current) => ({
       ...current,
@@ -266,6 +281,7 @@ export function useProjectState() {
     updateRemix,
     toggleFormatBookmark,
     addBookmark,
+    updateBookmark,
     removeBookmark,
     replaceProject,
     resetProject,
