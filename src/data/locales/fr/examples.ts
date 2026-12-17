@@ -20,10 +20,10 @@ export const examplesOverlay: ExamplesOverlay = {
   },
   'gym-ma-10': {
     label:
-      'Lycée allemand à filière générale (Gymnasium), niveau 10, mathématiques (fonctions carrées)',
+      'Lycée allemand à filière générale (Gymnasium), niveau 10, mathématiques (fonctions du second degré)',
     description:
       'Examiner la relation fonctionnelle, calculer de manière traçable et documenter le raisonnement.',
-    topic: 'Fonctions carrées',
+    topic: 'Fonctions du second degré',
   },
   'igs-en-9': {
     label: 'École polyvalente intégrée (IGS), niveau 9, anglais (nouvelles courtes)',

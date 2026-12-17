@@ -51,6 +51,7 @@
 - **Formatkennung:** `format: "haak3.pruefungsideen"`, `schemaVersion: 2` (Dateien mit `schemaVersion: 1` bleiben lesbar und werden beim Import automatisch auf `schemaVersion: 2` migriert; nicht zuordenbare Kompetenz-Labels werden gezählt und über `CreatorStatus` gemeldet).
 - **Sprachneutrale Datenhaltung:**
   - Gewählte Kompetenzen werden als deterministische IDs (`selectedCompetencyIds` im Format `<subject>:<stage>:<index>`) gespeichert statt als sprachabhängige Label-Strings.
+  - Beim Einlesen von Geschichtsprojekten der Schulform `go` ordnet der Validator die bisherigen IDs `gesch:sek1:0` bis `gesch:sek1:3` den gleichnamigen IDs `gesch:go:0` bis `gesch:go:3` zu. Ältere App-Versionen kennen die neuen IDs nicht. Sichere daher vor einem Rollback die ursprüngliche Projektdatei.
   - Merklisten-Einträge (`bookmarks`) speichern ihre Nutzer-/Snapshot-Texte (`title`, `context`, `text`) unverändert und kennzeichnen die Erzeugungssprache separat über `locale` und `contextLocale`. Beim Sprachwechsel werden bestehende Merklisten-Texte niemals automatisch übersetzt.
 - **Grenzwerte:**
   - Maximale Dateigröße beim Import: `2 * 1024 * 1024` Bytes (2 MB).

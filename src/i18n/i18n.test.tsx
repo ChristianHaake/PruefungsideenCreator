@@ -1,8 +1,13 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { App } from '../App';
 import { APPROVED_LOCALES, LOCALES, availableLocales, isSupportedLocale, resolveInitialLocale } from './locales';
 import { ui, UI_KEYS } from './ui';
+
+// Die Tests pruefen Sprachsteuerung und App-Shell, nicht den Kataloginhalt.
+vi.mock('../components/FormatDeck', () => ({ FormatDeck: () => null }));
+vi.mock('../components/PlannerSidebar', () => ({ PlannerSidebar: () => null }));
+vi.mock('../components/RemixWorkshop', () => ({ RemixWorkshop: () => null }));
 
 describe('i18n Stufe 2 (#19)', () => {
   beforeEach(() => {

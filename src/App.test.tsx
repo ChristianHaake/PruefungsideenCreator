@@ -41,11 +41,11 @@ describe('PruefungsideenCreator App', () => {
     fireEvent.click(sieRadio);
     expect(sieRadio).toHaveAttribute('aria-checked', 'true');
 
-    const merkeButtons = screen.getAllByRole('button', { name: /^Merken$/i });
-    expect(merkeButtons.length).toBeGreaterThan(0);
-    fireEvent.click(merkeButtons[0]!);
+    const firstCard = document.querySelector('article.format-card');
+    expect(firstCard).not.toBeNull();
+    fireEvent.click(within(firstCard as HTMLElement).getByRole('button', { name: /^Merken$/i }));
 
-    expect(screen.getAllByRole('button', { name: /^Gemerkt$/i }).length).toBeGreaterThan(0);
+    expect(within(firstCard as HTMLElement).getByRole('button', { name: /^Gemerkt$/i })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /Merkliste/i })).toBeInTheDocument();
   });
 

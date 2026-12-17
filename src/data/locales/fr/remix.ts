@@ -4,7 +4,7 @@ import type { RemixOverlay } from '../overlayTypes';
  * Remix-Overlay fr (#34).
  *
  * Les noms courts 5×4, les descriptions des coups, les 3 constantes, les
- * libellés d’évidence et de 4C sont identiques mot pour mot à
+ * libellés de preuve et de 4C sont identiques mot pour mot à
  * docs/terminology-fr.md (parité avec le SKILL.md fr).
  */
 export const remixOverlay: RemixOverlay = {
@@ -46,7 +46,7 @@ export const remixOverlay: RemixOverlay = {
     K01: {
       label: 'Sans IA',
       description:
-        'Une limitation délibérée et justifiée pour développer les compétences. Sans cadre supervisé ni évidence en temps réel ou de processus, une interdiction reste une simple demande.',
+        'Une limitation délibérée et justifiée pour développer les compétences. Sans cadre supervisé ni preuve en temps réel ou de processus, une interdiction reste une simple demande.',
     },
     K02: {
       label: 'IA comme tuteur',
@@ -66,17 +66,17 @@ export const remixOverlay: RemixOverlay = {
   },
 
   evidenceLabels: {
-    E00: 'Évidence de produit',
-    E01: 'Évidence en temps réel',
-    E02: 'Évidence de processus',
-    E03: 'Évidence de contexte',
-    E04: 'Évidence incarnée',
+    E00: 'Preuve de produit',
+    E01: 'Preuve en temps réel',
+    E02: 'Preuve de processus',
+    E03: 'Preuve de contexte',
+    E04: 'Preuve incarnée',
   },
 
   remixConstants: [
-    'Transparence des critères : objectif d’apprentissage et critères d’évaluation sont ouverts avant le début du travail.',
+    'Transparence des critères : l’objectif d’apprentissage et les critères d’évaluation sont communiqués avant le début du travail.',
     'Transparence des sources/de l’IA : sources autorisées et utilisées ainsi qu’outils d’IA sont révélés.',
-    'Contribution personnelle : la contribution vérifiable de l’élève est sécurisée par une évidence adaptée.',
+    'Contribution personnelle : la contribution vérifiable de l’élève est attestée par des éléments de preuve adaptés.',
   ],
 
   remixDimensions: {
@@ -181,25 +181,25 @@ export const remixOverlay: RemixOverlay = {
       },
     },
     E: {
-      title: 'COMMENT PROUVER ? Évidence de la contribution',
+      title: 'COMMENT PROUVER ? Preuves de la contribution personnelle',
       moves: {
         'E 01': {
-          name: 'Évidence en temps réel',
+          name: 'Preuve en temps réel',
           description:
             'La performance naît sur le moment (par ex. colloque, débat, présentation) et résiste aux questions.',
         },
         'E 02': {
-          name: 'Évidence de processus',
+          name: 'Preuve de processus',
           description:
             'Résultats intermédiaires, versions de brouillon et décisions de révision motivées.',
         },
         'E 03': {
-          name: 'Évidence de contexte',
+          name: 'Preuve de contexte',
           description:
             'Enquêtes personnelles, références locales ou supports de cours que les modèles de langage ne connaissent pas.',
         },
         'E 04': {
-          name: 'Évidence incarnée',
+          name: 'Preuve incarnée',
           description:
             'La performance est liée directement à la personne, à sa propre voix, à l’expérimentation pratique ou à un objet réalisé.',
         },
@@ -307,32 +307,32 @@ export const remixOverlay: RemixOverlay = {
 
   glossary: {
     echtzeit: {
-      term: 'Évidence en temps réel (E 01)',
-      aliases: ['Évidence en temps réel', 'évidence en temps réel E 01'],
+      term: 'Preuve en temps réel (E 01)',
+      aliases: ['Preuve en temps réel', 'preuve en temps réel E 01'],
       definition:
         'La prestation naît en direct pendant le cours ou résiste à des questions spontanées – par ex. dans un bref entretien disciplinaire, un débat ou une animation.',
     },
     prozessev: {
-      term: 'Évidence de processus (E 02)',
-      aliases: ['Évidence de processus', 'évidence de processus E 02'],
+      term: 'Preuve de processus (E 02)',
+      aliases: ['Preuve de processus', 'preuve de processus E 02'],
       definition:
         'La contribution personnelle se montre dans le chemin de travail documenté : croquis, états de brouillon, historique des versions et révisions motivées comptent.',
     },
     kontextev: {
-      term: 'Évidence de contexte (E 03)',
-      aliases: ['Évidence de contexte', 'évidence de contexte E 03'],
+      term: 'Preuve de contexte (E 03)',
+      aliases: ['Preuve de contexte', 'preuve de contexte E 03'],
       definition:
         'La tâche s’appuie sur du matériel qu’aucun modèle de langage ne connaît au préalable : mesures propres, explorations locales autour de l’école ou supports de cours concrets.',
     },
     verkev: {
-      term: 'Évidence incarnée (E 04)',
-      aliases: ['Évidence incarnée', 'évidence incarnée E 04'],
+      term: 'Preuve incarnée (E 04)',
+      aliases: ['Preuve incarnée', 'preuve incarnée E 04'],
       definition:
         'La prestation est liée directement à la personne – à sa propre voix (podcast, feuilleton sonore), à son expérimentation pratique ou à un objet réalisé.',
     },
     produktev: {
-      term: 'Évidence de produit (E 00)',
-      aliases: ['Évidence de produit', 'évidence de produit E 00'],
+      term: 'Preuve de produit (E 00)',
+      aliases: ['Preuve de produit', 'preuve de produit E 00'],
       definition:
         'Seul le résultat final remis est évalué. Dès que des outils d’IA sont disponibles, un produit final réalisé seul à la maison prouve à peine la contribution personnelle.',
     },
@@ -352,7 +352,7 @@ export const remixOverlay: RemixOverlay = {
       term: 'Contrôle de couplage',
       aliases: ['contrôle de couplage', 'contrôle', 'couplage'],
       definition:
-        'Règle directrice du remix de tâches 5×4 : plus l’IA peut être utilisée librement, plus la forme d’évidence (temps réel, processus, contexte, incarnation) doit rendre visible la contribution personnelle.',
+        'Règle directrice du remix de tâches 5×4 : plus l’IA peut être utilisée librement, plus la forme de preuve (temps réel, processus, contexte, incarnation) doit rendre visible la contribution personnelle.',
     },
     kern: {
       term: 'Performance clé',
@@ -406,7 +406,7 @@ export const remixOverlay: RemixOverlay = {
       term: 'Remix de tâches 5×4',
       aliases: ['remix de tâches 5×4', 'remix de tâches', 'remix 5×4'],
       definition:
-        'Modèle de planification de Hauke Pölert (CC BY-SA 4.0, s’appuyant sur le modèle 3×3 de Manuel Flick), qui couple le noyau didactique (POURQUOI, QUOI, COMMENT) au cadrage de l’IA (AVEC QUOI) et à l’évidence (COMMENT PROUVER).',
+        'Modèle de planification de Hauke Pölert (CC BY-SA 4.0, s’appuyant sur le modèle 3×3 de Manuel Flick), qui couple le noyau didactique (POURQUOI, QUOI, COMMENT) au cadrage de l’IA (AVEC QUOI) et à la preuve (COMMENT PROUVER).',
     },
     '4k': {
       term: 'Compétences du futur (4C)',
@@ -466,7 +466,7 @@ export const remixOverlay: RemixOverlay = {
       term: 'Colloque / entretien disciplinaire',
       aliases: ['colloque', 'entretien disciplinaire'],
       definition:
-        'Bref entretien d’évaluation structuré (par ex. 5–10 minutes) dans lequel les élèves expliquent les décisions de leur produit et répondent à des questions de transfert (E 01 évidence en temps réel).',
+        'Bref entretien d’évaluation structuré (par ex. 5–10 minutes) dans lequel les élèves expliquent les décisions de leur produit et répondent à des questions de transfert (E 01 preuve en temps réel).',
     },
     sprechp: {
       term: 'Épreuve orale',

@@ -267,9 +267,14 @@ export const curriculaOverlay: CurriculaOverlay = {
         'gesch:sek1:1': 'Methodological competence (working with sources and accounts)',
         'gesch:sek1:2': 'Interpretation and reflection competence',
         'gesch:sek1:3': 'Judgement competence',
+        'gesch:go:0': 'Subject competence',
+        'gesch:go:1': 'Methodological competence (working with sources and accounts)',
+        'gesch:go:2': 'Interpretation and reflection competence',
+        'gesch:go:3': 'Judgement competence',
       },
       sources: {
-        sek1: 'KC Geschichte Sekundarstufe I / Oberstufe (cuvo.nibis.de)',
+        sek1: 'KC Geschichte Sekundarstufe I (cuvo.nibis.de)',
+        go: 'KC Geschichte – gymnasiale Oberstufe, Einführungs- und Qualifikationsphase (cuvo.nibis.de)',
       },
     },
     pol: {

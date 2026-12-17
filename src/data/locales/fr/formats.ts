@@ -1172,7 +1172,7 @@ export const formatsOverlay: FormatsOverlay = {
       'Explication courte et pertinente de sa propre stratégie',
     ],
     fbgCustomCriteria: [
-      { id: 'pic_chal_levels', label: 'franchissement réussi, sur le plan disciplinaire et pratique, des tâches-défis graduées' },
+      { id: 'pic_chal_levels', label: 'pertinence disciplinaire des approches et traitement compréhensible des tâches-défis graduées' },
       { id: 'pic_chal_strategie', label: 'chemin de résolution intelligible et adaptation habile après des essais manqués' },
       { id: 'pic_chal_eigene_aufgabe', label: 'qualité et réalisabilité du propre défi de transfert développé par l’élève' },
       { id: 'pic_chal_kooperation', label: 'coopération équitable au sein de l’équipe' },

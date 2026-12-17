@@ -276,9 +276,14 @@ export const curriculaOverlay: CurriculaOverlay = {
         'gesch:sek1:1': 'Methodische competentie (bronnen- en voorstellingswerk)',
         'gesch:sek1:2': 'Interpretatie- en reflectiecompetentie',
         'gesch:sek1:3': 'Oordeelscompetentie',
+        'gesch:go:0': 'Vakinhoudelijke competentie',
+        'gesch:go:1': 'Methodische competentie (bronnen- en voorstellingswerk)',
+        'gesch:go:2': 'Interpretatie- en reflectiecompetentie',
+        'gesch:go:3': 'Oordeelscompetentie',
       },
       sources: {
-        sek1: 'KC Geschichte Sekundarstufe I / Oberstufe (cuvo.nibis.de)',
+        sek1: 'KC Geschichte Sekundarstufe I (cuvo.nibis.de)',
+        go: 'KC Geschichte – gymnasiale Oberstufe, Einführungs- und Qualifikationsphase (cuvo.nibis.de)',
       },
     },
     pol: {

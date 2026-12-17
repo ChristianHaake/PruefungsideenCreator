@@ -392,7 +392,16 @@ export function validateProjectData(
     ) {
       return { ok: false, error: msg.competenciesInvalid };
     }
-    selectedCompetencyIds = f.selectedCompetencyIds as string[];
+    // Vor der GO-Liste nutzten Oberstufenprojekte die gleichnamigen Sek-I-IDs.
+    // Andere Faecher, Schulformen und unbekannte IDs bleiben unveraendert.
+    selectedCompetencyIds = (f.selectedCompetencyIds as string[]).map((id) => {
+      if (schoolForm.value !== 'go' || subject.value !== 'gesch') return id;
+      const match = /^gesch:sek1:([0-3])$/.exec(id);
+      return match ? `gesch:go:${match[1]}` : id;
+    });
+    if (schoolForm.value === 'go' && subject.value === 'gesch') {
+      selectedCompetencyIds = [...new Set(selectedCompetencyIds)];
+    }
   }
 
   const k4Allowed = Object.keys(K4_LABELS) as K4Id[];

@@ -1886,7 +1886,7 @@ export const EXAM_FORMATS: readonly ExamFormat[] = [
     fbgCustomCriteria: [
       {
         id: 'pic_chal_levels',
-        label: 'fachlich und praktisch erfolgreiche Bewältigung der gestuften Challenge-Aufgaben',
+        label: 'fachliche Angemessenheit der Lösungsansätze und nachvollziehbare Bearbeitung der gestuften Challenge-Aufgaben',
       },
       {
         id: 'pic_chal_strategie',
