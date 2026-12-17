@@ -43,10 +43,11 @@ import {
   CONTENT_PAGE_LABEL_KEYS,
   resolveRoute,
 } from './content/pages';
-import { SUBJECTS } from './data/curriculaNds';
-import { EXAMPLE_PROJECTS, type ExampleProject } from './data/exampleProjects';
+import type { ExampleProject } from './data/exampleProjects';
 import type { ExamFormat } from './data/formatsCatalog';
 import type { AiRoleId, GlossaryEntry } from './data/remixAndGlossary';
+import { CatalogProvider } from './data/catalogContext';
+import { useCatalogContext } from './data/catalogHooks';
 import {
   buildFbgFilename,
   buildFeedbackbogenConfigV5,
@@ -72,6 +73,8 @@ import {
 } from './domain/projectCodec';
 import { LanguageSwitch } from './i18n/LanguageSwitch';
 import { LocaleProvider } from './i18n/LocaleContext';
+import { LOCALES } from './i18n/locales';
+import { useLocaleContext } from './i18n/context';
 import { useLocale } from './i18n/useLocale';
 import { BookmarkSection } from './components/BookmarkSection';
 import { FormatDeck } from './components/FormatDeck';
@@ -146,13 +149,26 @@ function readInitialIntroOpen(): boolean {
 
 export function App() {
   const localeState = useLocale();
-  const { locale, setLocale, t } = localeState;
+
+  return (
+    <LocaleProvider value={localeState}>
+      <CatalogProvider locale={localeState.locale}>
+        <Workspace />
+      </CatalogProvider>
+    </LocaleProvider>
+  );
+}
+
+function Workspace() {
+  const { locale, setLocale, t } = useLocaleContext();
+  const { catalog, status: catalogStatus } = useCatalogContext();
   const {
     project,
     canUndo,
     canRedo,
     recoveredFromCorruptStorage,
     storageAvailable,
+    migratedDroppedLabels,
     updateFilters,
     updateRemix,
     toggleFormatBookmark,
@@ -163,7 +179,7 @@ export function App() {
     resetProject,
     undo,
     redo,
-  } = useProjectState();
+  } = useProjectState(catalog);
 
   const [pathname, setPathname] = useState(() => window.location.pathname);
   const [introOpen, setIntroOpen] = useState(readInitialIntroOpen);
@@ -173,6 +189,9 @@ export function App() {
     }
     if (!storageAvailable) {
       return t('statusNoStorage');
+    }
+    if (migratedDroppedLabels.length > 0) {
+      return t('statusMigrationDropped', { n: migratedDroppedLabels.length });
     }
     return '';
   });
@@ -194,8 +213,8 @@ export function App() {
     (pathname.replace(/\/+$/, '') || '/') !== '/' && !activeContentPage;
 
   const scoredFormats = useMemo(
-    () => scoreFormats(project.filters),
-    [project.filters],
+    () => scoreFormats(project.filters, catalog),
+    [project.filters, catalog],
   );
 
   const activeFilterCount = useMemo(
@@ -204,14 +223,24 @@ export function App() {
   );
 
   const currentContext = useMemo(
-    () => buildContextLabel(project.filters),
-    [project.filters],
+    () => buildContextLabel(project.filters, catalog),
+    [project.filters, catalog],
   );
 
   const exportDoc = useMemo(
-    () => buildExportDocument(project),
-    [project],
+    () => buildExportDocument(project, catalog),
+    [project, catalog],
   );
+
+  // Katalog-Fallback: schlug das Nachladen fehl, weist die angezeigte
+  // Statusmeldung auf die deutschen Inhalte hin (abgeleitet, ohne Effekt).
+  const catalogFallbackActive = catalogStatus === 'error';
+  const catalogFallbackMessage = catalogFallbackActive
+    ? t('statusCatalogFallback', {
+        language:
+          LOCALES.find((meta) => meta.code === locale)?.label ?? locale,
+      })
+    : '';
 
   useEffect(() => {
     const titleSuffix = APP_CONFIG.appName;
@@ -340,9 +369,9 @@ export function App() {
   );
 
   const handleStartExample = useCallback(() => {
-    applyExampleProject(EXAMPLE_PROJECTS[0]);
+    applyExampleProject(catalog.examples[0]!);
     dismissIntro(false);
-  }, [applyExampleProject, dismissIntro]);
+  }, [applyExampleProject, catalog.examples, dismissIntro]);
 
   // Der Menuepunkt "Beispiel laden ..." verschwindet beim Oeffnen des Dialogs.
   // Als Fokusrueckgabe dient daher der stabile Ausloeser des Projektmenues.
@@ -384,7 +413,7 @@ export function App() {
       const serialized = serializeProject(project);
       const filename = buildProjectFilename(
         project.filters.topic,
-        SUBJECTS[project.filters.subject].name,
+        catalog.subjects[project.filters.subject].name,
       );
       downloadTextFile(filename, serialized);
       setStatusUrgent(false);
@@ -392,7 +421,7 @@ export function App() {
     } finally {
       setIsSaving(false);
     }
-  }, [project, t]);
+  }, [catalog, project, t]);
 
   const handleDownloadFile = useCallback(
     (filename: string, content: string) => {
@@ -423,13 +452,14 @@ export function App() {
       }
 
       const rawText = await file.text();
-      const validation = parseProjectJson(rawText, file.size);
+      const validation = parseProjectJson(rawText, file.size, catalog.texts.codec);
       if (!validation.ok) {
         setStatusUrgent(true);
         setStatusMessage(validation.error);
         return;
       }
 
+      const dropped = validation.migration?.droppedCompetencyLabels ?? [];
       if (isProjectNonEmpty(project)) {
         setPendingDialog({
           kind: 'overwrite-import',
@@ -441,9 +471,13 @@ export function App() {
 
       replaceProject(validation.project);
       setStatusUrgent(false);
-      setStatusMessage(t('statusProjectLoaded', { name: file.name }));
+      setStatusMessage(
+        dropped.length > 0
+          ? t('statusMigrationDropped', { n: dropped.length })
+          : t('statusProjectLoaded', { name: file.name }),
+      );
     },
-    [project, replaceProject, t],
+    [project, replaceProject, catalog, t],
   );
 
   const handleRequestReset = useCallback(() => {
@@ -496,8 +530,10 @@ export function App() {
         kind: 'format',
         formatId: format.id,
         title: format.title,
-        context: buildContextLabel(project.filters),
-        text: buildFormatSummaryText(scored, project.filters),
+        locale,
+        contextLocale: locale,
+        context: buildContextLabel(project.filters, catalog),
+        text: buildFormatSummaryText(scored, project.filters, catalog),
       });
       setStatusUrgent(false);
       setStatusMessage(
@@ -506,7 +542,7 @@ export function App() {
           : `„${format.title}“ ${t('bookmarkAdded')}`,
       );
     },
-    [project.bookmarks, project.filters, toggleFormatBookmark, t],
+    [locale, project.bookmarks, project.filters, toggleFormatBookmark, catalog, t],
   );
 
   const handleSaveRemixBookmark = useCallback(
@@ -515,13 +551,15 @@ export function App() {
         id: `remix-${Date.now()}`,
         kind: 'remix',
         title: remixResult.title,
-        context: buildContextLabel(project.filters),
+        locale,
+        contextLocale: locale,
+        context: buildContextLabel(project.filters, catalog),
         text: remixResult.summaryText,
       });
       setStatusUrgent(false);
       setStatusMessage(t('statusRemixBookmarked'));
     },
-    [addBookmark, project.filters, t],
+    [addBookmark, locale, project.filters, catalog, t],
   );
 
   const handleSaveAiImportBookmark = useCallback(
@@ -530,13 +568,15 @@ export function App() {
         id: `ai-${Date.now()}`,
         kind: 'ai-import',
         title,
-        context: buildContextLabel(project.filters),
+        locale,
+        contextLocale: locale,
+        context: buildContextLabel(project.filters, catalog),
         text,
       });
       setStatusUrgent(false);
       setStatusMessage(t('statusAiBookmarked', { title }));
     },
-    [addBookmark, project.filters, t],
+    [addBookmark, locale, project.filters, catalog, t],
   );
 
   const handleExportMarkdown = useCallback(async () => {
@@ -547,7 +587,7 @@ export function App() {
       const doc = exportDoc;
       const filename = buildMarkdownFilename(
         project.filters.topic,
-        SUBJECTS[project.filters.subject].name,
+        catalog.subjects[project.filters.subject].name,
       );
       downloadTextFile(filename, renderMarkdown(doc));
       setStatusUrgent(false);
@@ -556,13 +596,13 @@ export function App() {
       setStatusUrgent(true);
       setStatusMessage(t('statusExportFailed'));
     }
-  }, [exportDoc, project.filters, t]);
+  }, [catalog, exportDoc, project.filters, t]);
 
   const handleExportOffice = useCallback(
     async (format: 'docx' | 'odt') => {
       try {
         const doc = exportDoc;
-        const subjectName = SUBJECTS[project.filters.subject].name;
+        const subjectName = catalog.subjects[project.filters.subject].name;
         if (format === 'docx') {
           const { renderDocx, buildDocxFilename, DOCX_CONTENT_TYPE } =
             await import('./domain/docxExport');
@@ -583,7 +623,7 @@ export function App() {
         setStatusMessage(t('statusExportFailed'));
       }
     },
-    [exportDoc, project.filters, t],
+    [catalog, exportDoc, project.filters, t],
   );
 
   const handleUpdateBookmarkContext = useCallback(
@@ -591,6 +631,7 @@ export function App() {
       const entry = project.bookmarks.find((b) => b.id === id);
       updateBookmark(id, {
         context: currentContext,
+        contextLocale: locale,
         updatedAt: new Date().toISOString(),
       });
       setStatusUrgent(false);
@@ -600,18 +641,18 @@ export function App() {
           : t('statusContextUpdatedGeneric'),
       );
     },
-    [currentContext, project.bookmarks, t, updateBookmark],
+    [currentContext, locale, project.bookmarks, t, updateBookmark],
   );
 
   const handleDownloadFbgConfig = useCallback(
     (format: ExamFormat) => {
-      const config = buildFeedbackbogenConfigV5(format, project.filters);
+      const config = buildFeedbackbogenConfigV5(format, project.filters, catalog);
       const filename = buildFbgFilename(format, project.filters.topic);
       downloadTextFile(filename, JSON.stringify(config, null, 2) + '\n');
       setStatusUrgent(false);
       setStatusMessage(t('statusFbgDownload', { name: filename }));
     },
-    [project.filters, t],
+    [catalog, project.filters, t],
   );
 
   const handleSetAiRole = useCallback(
@@ -652,8 +693,7 @@ export function App() {
   const legalRoutes = CONTENT_PAGES.filter((page) => page.group === 'legal');
 
   return (
-    <LocaleProvider value={localeState}>
-      <>
+    <>
       <a href="#main-content" className="skip-link">
         {t('skipLink')}
       </a>
@@ -795,10 +835,10 @@ export function App() {
 
       <div className="status-slot">
         <CreatorStatus
-          urgent={statusUrgent}
-          className={`status-banner${statusUrgent ? ' status-banner--urgent' : ''}`}
+          urgent={statusUrgent || catalogFallbackActive}
+          className={`status-banner${statusUrgent || catalogFallbackActive ? ' status-banner--urgent' : ''}`}
         >
-          {statusMessage}
+          {catalogFallbackActive ? catalogFallbackMessage : statusMessage}
         </CreatorStatus>
       </div>
 
@@ -1122,7 +1162,7 @@ export function App() {
           <p>{pendingDialog.entry.definition}</p>
         ) : pendingDialog?.kind === 'examples' ? (
           <ul className="example-list">
-            {EXAMPLE_PROJECTS.map((example) => (
+            {catalog.examples.map((example) => (
               <li key={example.id} className="example-list__item">
                 <div className="example-list__text">
                   <strong>{example.label}</strong>
@@ -1211,6 +1251,5 @@ export function App() {
         }
       />
       </>
-    </LocaleProvider>
   );
 }

@@ -6,12 +6,8 @@ import {
   Sparkles,
   Wrench,
 } from 'lucide-react';
-import {
-  REMIX_CONSTANTS,
-  REMIX_DIMENSIONS,
-  type AiRoleId,
-  type GlossaryEntry,
-} from '../data/remixAndGlossary';
+import type { AiRoleId, GlossaryEntry } from '../data/remixAndGlossary';
+import { useCatalog } from '../data/catalogHooks';
 import {
   buildLocalRemix,
   type LocalRemixOutput,
@@ -51,22 +47,23 @@ export function RemixWorkshop({
   onSelectGlossaryTerm,
 }: RemixWorkshopProps) {
   const t = useT();
+  const catalog = useCatalog();
   const [result, setResult] = useState<LocalRemixOutput | null>(null);
   const [taskError, setTaskError] = useState('');
   const [aiPasteOpen, setAiPasteOpen] = useState(false);
   const [aiPasteText, setAiPasteText] = useState('');
 
-  const coreGroups = REMIX_DIMENSIONS.filter((d) =>
+  const coreGroups = catalog.remixDimensions.filter((d) =>
     ['Z', 'D', 'S'].includes(d.key),
   );
   const evidenceMoves =
-    REMIX_DIMENSIONS.find((d) => d.key === 'E')?.moves ?? [];
+    catalog.remixDimensions.find((d) => d.key === 'E')?.moves ?? [];
 
   // Live-Kopplungs-Ampel: bewertet die aktuelle Auswahl ohne Klick.
   const livePreview = useMemo(() => {
     if (!remix.originalTask.trim()) return null;
-    return buildLocalRemix(remix, filters);
-  }, [remix, filters]);
+    return buildLocalRemix(remix, filters, catalog);
+  }, [remix, filters, catalog]);
 
   const aiMoveCode = `K ${filters.aiRole.slice(1)}`;
   const isMoveSelected = (dimensionKey: string, moveCode: string): boolean => {
@@ -103,11 +100,11 @@ export function RemixWorkshop({
       return;
     }
     setTaskError('');
-    setResult(buildLocalRemix(remix, filters));
+    setResult(buildLocalRemix(remix, filters, catalog));
   };
 
   const handleCopyPrompt = () => {
-    const prompt = buildRemixPrompt(remix, filters);
+    const prompt = buildRemixPrompt(remix, filters, catalog);
     onCopyText(
       prompt,
       t('remixCopyPromptStatus'),
@@ -222,7 +219,7 @@ export function RemixWorkshop({
         <div className="remix-matrix-wrap">
           <h3 className="remix-matrix__title">{t('remixMatrixTitle')}</h3>
           <p className="remix-matrix__constants">
-            <strong>{t('remixConstantsLabel')}</strong> {REMIX_CONSTANTS.join(' · ')}
+            <strong>{t('remixConstantsLabel')}</strong> {catalog.remixConstants.join(' · ')}
           </p>
           {livePreview && (
             <p
@@ -245,7 +242,7 @@ export function RemixWorkshop({
             aria-label={t('remixMatrixAria')}
             className="remix-matrix"
           >
-            {REMIX_DIMENSIONS.map((dim) => (
+            {catalog.remixDimensions.map((dim) => (
               <div role="row" key={dim.key} className="remix-matrix__row">
                 <div role="rowheader" className="remix-matrix__dim">
                   {dim.title}
@@ -256,6 +253,7 @@ export function RemixWorkshop({
                     <div role="gridcell" key={move.code} className="remix-matrix__cell">
                       <button
                         type="button"
+                        data-testid={`matrix-move-${move.code.replace(/\s+/g, '-')}`}
                         className={`remix-matrix__move${selected ? ' remix-matrix__move--on' : ''}`}
                         aria-pressed={selected}
                         aria-label={`${move.code} ${move.name}`}
@@ -342,7 +340,7 @@ export function RemixWorkshop({
             <h3>{t('remixResultStep1')}</h3>
             <p>
               <strong>
-                {t('remixResultSusceptibility', { value: result.susceptibility })}
+                {t('remixResultSusceptibility', { value: result.susceptibilityLabel })}
               </strong>{' '}
               {result.susceptibilityReason}
             </p>
@@ -385,7 +383,7 @@ export function RemixWorkshop({
             <blockquote className="task-quote">{result.remixedStudentTask}</blockquote>
 
             <p className="field-hint">
-              <strong>{t('remixConstantsLabel')}</strong> {REMIX_CONSTANTS.join(' · ')}
+              <strong>{t('remixConstantsLabel')}</strong> {catalog.remixConstants.join(' · ')}
             </p>
             <p className="field-hint">
               <strong>{t('remixRecommendedFormatsLabel')}</strong>{' '}

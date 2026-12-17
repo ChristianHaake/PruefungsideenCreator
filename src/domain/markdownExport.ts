@@ -40,16 +40,16 @@ function renderAbschnitt(markdown: string[], abschnitt: ExportAbschnitt): void {
   }
 }
 
-/** Rendert das Export-Dokument als Markdown-Text. */
+/** Rendert das Export-Dokument als Markdown-Text (Sprache folgt dem Katalog). */
 export function renderMarkdown(doc: ExportDocument): string {
   const markdown: string[] = [
     `# ${doc.meta.titel}`,
     '',
-    `**Rahmen:** ${doc.rahmenLabel}`,
+    `**${doc.labels.context}:** ${doc.rahmenLabel}`,
     '',
-    `**Datum:** ${formatExportDate(doc.meta.datum)}`,
+    `**${doc.labels.date}:** ${formatExportDate(doc.meta.datum)}`,
     '',
-    `**Ansprache:** ${doc.marke === 'sie' ? 'Sie' : 'du/ihr'} · **Erlasshinweis:** ${doc.meta.erlasshinweis}`,
+    `**${doc.labels.address}:** ${doc.marke === 'sie' ? doc.labels.addressFormal : doc.labels.addressInformal} · **${doc.labels.decree}:** ${doc.meta.erlasshinweis}`,
     '',
   ];
 

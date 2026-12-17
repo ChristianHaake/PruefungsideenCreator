@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { competencyId } from '../data/curriculaNds';
 import {
   FIELD_LIMITS,
   MAX_IMPORT_BYTES,
@@ -30,7 +31,7 @@ describe('projectCodec', () => {
     expect(isProjectNonEmpty(withTopic)).toBe(true);
 
     const withCompetency = createEmptyProject();
-    withCompetency.filters.selectedCompetencies = ['Argumentieren'];
+    withCompetency.filters.selectedCompetencyIds = [competencyId('de', 'sek1', 0)];
     expect(isProjectNonEmpty(withCompetency)).toBe(true);
 
     const withRemix = createEmptyProject();
@@ -46,7 +47,10 @@ describe('projectCodec', () => {
     project.filters.topic = 'Climate Action';
     project.filters.studentAddress = 'sie';
     project.filters.aiRole = 'K03';
-    project.filters.selectedCompetencies = ['Speaking', 'Mediation'];
+    project.filters.selectedCompetencyIds = [
+      competencyId('en', 'go', 1),
+      competencyId('en', 'go', 3),
+    ];
     project.remix.originalTask = 'Write an essay about renewable energy.';
     project.remix.corePerformance = 'Analytisch-kritisches Urteilen';
     project.remix.coreMoveCode = 'D 02';
@@ -60,6 +64,8 @@ describe('projectCodec', () => {
         context: 'Gym · EN · Jg. 11',
         text: 'Aufgabe und Kriterien',
         savedAt: '2026-04-01T10:00:00.000Z',
+        locale: 'de',
+        contextLocale: 'de',
       },
     ];
 
@@ -70,7 +76,10 @@ describe('projectCodec', () => {
     if (!parsed.ok) return;
     expect(parsed.project.filters.schoolForm).toBe('gym');
     expect(parsed.project.filters.studentAddress).toBe('sie');
-    expect(parsed.project.filters.selectedCompetencies).toEqual(['Speaking', 'Mediation']);
+    expect(parsed.project.filters.selectedCompetencyIds).toEqual([
+      competencyId('en', 'go', 1),
+      competencyId('en', 'go', 3),
+    ]);
     expect(parsed.project.remix.coreMoveCode).toBe('D 02');
     expect(parsed.project.remix.evidenceMoveCode).toBe('E 01');
     expect(parsed.project.bookmarks).toHaveLength(1);
@@ -88,6 +97,8 @@ describe('projectCodec', () => {
         context: 'Alter Kontext',
         text: 'Text',
         savedAt: '2026-04-01T10:00:00.000Z',
+        locale: 'de',
+        contextLocale: 'de',
       },
     ];
 
@@ -121,6 +132,8 @@ describe('projectCodec', () => {
           context: 'Kontext',
           text: 'Text',
           savedAt: '2026-04-01T10:00:00.000Z',
+          locale: 'de',
+          contextLocale: 'de',
         },
       ],
     };
@@ -168,9 +181,9 @@ describe('projectCodec', () => {
     const project = createEmptyProject();
     project.filters.topic = 'A'.repeat(FIELD_LIMITS.topic + 50);
     project.remix.originalTask = 'B'.repeat(FIELD_LIMITS.originalTask + 50);
-    project.filters.selectedCompetencies = Array.from(
+    project.filters.selectedCompetencyIds = Array.from(
       { length: FIELD_LIMITS.maxCompetencies + 10 },
-      (_, idx) => `Kompetenz ${idx}`,
+      (_, idx) => `de:sek1:${idx}`,
     );
 
     const result = validateProjectData(project);

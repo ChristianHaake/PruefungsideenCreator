@@ -8,16 +8,12 @@ import {
   Sparkles,
   Star,
 } from 'lucide-react';
-import { SUBJECTS } from '../data/curriculaNds';
 import { formatStudentTask, type ExamFormat } from '../data/formatsCatalog';
-import {
-  AGILE_METHODS,
-  FORMAT_CATEGORIES,
-  K4_LABELS,
-  LEGAL_CATEGORY_DESCRIPTIONS,
-  type FormatCategoryId,
-  type GlossaryEntry,
+import type {
+  FormatCategoryId,
+  GlossaryEntry,
 } from '../data/remixAndGlossary';
+import { useCatalog } from '../data/catalogHooks';
 import {
   buildEvaluationToolkit,
   type PlannerFilters,
@@ -42,6 +38,12 @@ interface FormatDeckProps {
   onSelectGlossaryTerm: (entry: GlossaryEntry, trigger: HTMLElement) => void;
 }
 
+/** Glossar-Anker ueber stabile Eintrags-IDs statt deutscher Aliase. */
+function useGlossaryTerm(id: string, fallback: string): string {
+  const catalog = useCatalog();
+  return catalog.glossary.find((entry) => entry.id === id)?.term ?? fallback;
+}
+
 export function FormatDeck({
   filters,
   scoredFormats,
@@ -53,6 +55,10 @@ export function FormatDeck({
   onSelectGlossaryTerm,
 }: FormatDeckProps) {
   const t = useT();
+  const catalog = useCatalog();
+  const eigenleistungTerm = useGlossaryTerm('eigen', 'Eigenleistung');
+  const auspraegungTerm = useGlossaryTerm('auspr', 'Ausprägung');
+  const bbkTerm = useGlossaryTerm('bbk', 'Bewertungsbaukasten');
   const recommendedCount = scoredFormats.filter((s) => s.isRecommended).length;
   const visibleLimit = filters.showAllFormats
     ? scoredFormats.length
@@ -61,11 +67,11 @@ export function FormatDeck({
 
   const categoryEntries: ['all' | FormatCategoryId, string][] = [
     ['all', t('formatCategoryAll')],
-    ...(Object.entries(FORMAT_CATEGORIES) as [FormatCategoryId, string][]),
+    ...(Object.entries(catalog.formatCategories) as [FormatCategoryId, string][]),
   ];
 
   const activeAgileDescriptions = filters.agileMethods.map(
-    (id) => `${AGILE_METHODS[id].label}: ${AGILE_METHODS[id].description}`,
+    (id) => `${catalog.agileMethods[id].label}: ${catalog.agileMethods[id].description}`,
   );
 
   return (
@@ -85,7 +91,7 @@ export function FormatDeck({
           className="secondary-btn"
           onClick={() =>
             onCopyText(
-              buildNewIdeasPrompt(filters),
+              buildNewIdeasPrompt(filters, catalog),
               t('formatCopyNewPromptStatus'),
             )
           }
@@ -125,13 +131,13 @@ export function FormatDeck({
             const isSaved = bookmarks.some(
               (b) => b.kind === 'format' && b.formatId === format.id,
             );
-            const toolkit = buildEvaluationToolkit(format, filters);
+            const toolkit = buildEvaluationToolkit(format, filters, catalog);
             const taskText = formatStudentTask(
               format,
               filters.topic,
               filters.studentAddress,
             );
-            const subjectName = SUBJECTS[filters.subject].name;
+            const subjectName = catalog.subjects[filters.subject].name;
 
             return (
               <article
@@ -139,7 +145,7 @@ export function FormatDeck({
                 className={`format-card${!item.isRecommended ? ' format-card--low' : ''}`}
               >
                 <div className="format-card__tab">
-                  {FORMAT_CATEGORIES[format.category]}
+                  {catalog.formatCategories[format.category]}
                 </div>
 
                 <h3>{format.title}</h3>
@@ -202,7 +208,7 @@ export function FormatDeck({
                   <div>
                     <strong>
                       <GlossaryText
-                        text="Eigenleistung"
+                        text={eigenleistungTerm}
                         onSelectTerm={onSelectGlossaryTerm}
                       />{' '}
                       {t('formatCouplingEvidenceSuffix')}
@@ -235,7 +241,7 @@ export function FormatDeck({
 
                     <div className="detail-k">
                       <GlossaryText
-                        text="Ausprägung"
+                        text={auspraegungTerm}
                         onSelectTerm={onSelectGlossaryTerm}
                       />{' '}
                       {t('formatVariantsSuffix')}
@@ -319,7 +325,7 @@ export function FormatDeck({
 
                     <div className="detail-k">
                       <GlossaryText
-                        text="Bewertungsbaukasten"
+                        text={bbkTerm}
                         onSelectTerm={onSelectGlossaryTerm}
                       />
                     </div>
@@ -333,7 +339,7 @@ export function FormatDeck({
                     <div className="detail-k">{t('formatLegalLabel')}</div>
                     <p>
                       <GlossaryText
-                        text={LEGAL_CATEGORY_DESCRIPTIONS[format.legalCategory]}
+                        text={catalog.legalCategoryDescriptions[format.legalCategory]}
                         onSelectTerm={onSelectGlossaryTerm}
                       />
                     </p>
@@ -342,7 +348,7 @@ export function FormatDeck({
 
                 <div className="card-tags">
                   {format.k4.map((k) => (
-                    <span key={k}>{K4_LABELS[k]}</span>
+                    <span key={k}>{catalog.k4Labels[k]}</span>
                   ))}
                   {format.mediaCompetence !== '—' && (
                     <span>
@@ -372,7 +378,7 @@ export function FormatDeck({
                     className="secondary-btn"
                     onClick={() =>
                       onCopyText(
-                        buildFormatElaborationPrompt(format, filters),
+                        buildFormatElaborationPrompt(format, filters, catalog),
                         t('formatCopyPromptStatus', { title: format.title }),
                       )
                     }

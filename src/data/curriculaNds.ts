@@ -73,6 +73,30 @@ export interface CompetencyItem {
   tags: readonly CompetencyTagId[];
 }
 
+/** Stufe eines Fachs im Kerncurriculum-Ausschnitt der App. */
+export type CompetencyStage = 'sek1' | 'gs' | 'go';
+
+/**
+ * Sprachneutrale, deterministische Kompetenz-ID (#31):
+ * "<subjectId>:<stage>:<index>" (Index innerhalb der Stufen-Liste).
+ * Die IDs sind von der Sprache unabhaengig und frieren die Reihenfolge
+ * des deutschen Kanon-Moduls ein (Snapshot-Test).
+ */
+export function competencyId(
+  subjectId: SubjectId,
+  stage: CompetencyStage,
+  index: number,
+): string {
+  return `${subjectId}:${stage}:${index}`;
+}
+
+/** Kompetenz mit aufgeloester ID fuer Auswahl und Migration. */
+export interface CompetencyRef extends CompetencyItem {
+  id: string;
+  stage: CompetencyStage;
+  index: number;
+}
+
 export interface SchoolFormDef {
   id: SchoolFormId;
   name: string;
@@ -832,12 +856,31 @@ export function getCompetenciesForSelection(
   schoolFormId: SchoolFormId,
   subjectId: SubjectId,
   grade: number,
-): { competencies: readonly CompetencyItem[]; source: string } {
+): { competencies: readonly CompetencyRef[]; source: string } {
+  const stage = resolveCompetencyStage(schoolFormId, subjectId, grade);
+  const stageInfo = SUBJECTS[subjectId][stage] ?? SUBJECTS[subjectId].sek1;
+  return {
+    competencies: stageInfo.competencies.map((item, index) => ({
+      ...item,
+      id: competencyId(subjectId, stage, index),
+      stage,
+      index,
+    })),
+    source: stageInfo.source,
+  };
+}
+
+/** Stufe, die die Auswahl fuer Schulform und Jahrgang nutzt. */
+export function resolveCompetencyStage(
+  schoolFormId: SchoolFormId,
+  subjectId: SubjectId,
+  grade: number,
+): CompetencyStage {
   const sub = SUBJECTS[subjectId];
   const isPrimary = schoolFormId === 'gs' || (schoolFormId === 'fl' && grade <= 4);
-  if (isPrimary && sub.gs) return sub.gs;
-  if (schoolFormId === 'go' && sub.go) return sub.go;
-  return sub.sek1;
+  if (isPrimary && sub.gs) return 'gs';
+  if (schoolFormId === 'go' && sub.go) return 'go';
+  return 'sek1';
 }
 
 export interface LegalGuidance {
@@ -850,196 +893,4 @@ export interface LegalGuidance {
    * component for replacing a written exam (Gymnasium Nr. 6.6, IGS Nr. 7.5, KGS Nr. 7.6).
    */
   requiresOralPresentationForReplacement: boolean;
-}
-
-export function getLegalGuidance(
-  schoolFormId: SchoolFormId,
-  subjectId: SubjectId,
-): LegalGuidance {
-  const subjectName = SUBJECTS[subjectId].name;
-  const generalNote =
-    'Alternative Formate lassen sich als fachspezifische Leistung (Mitarbeitsnote) oder – im Rahmen des jeweiligen Erlasses – als Ersatz schriftlicher Lernkontrollen nutzen. Maßgeblich sind der geltende Erlass, das Kerncurriculum und die Beschlüsse von Gesamtkonferenz (§ 34 Abs. 2 Nr. 5 NSchG) und Fachkonferenz (§ 35 Abs. 1 NSchG).';
-
-  // Überregionale Rahmenoption (#18): sachliche Orientierung ohne
-  // Niedersachsen-Paragrafenpflicht.
-  if (schoolFormId === 'allgemein') {
-    return {
-      badge: `${subjectName}: Rahmen nach dem Recht deines Bundeslandes`,
-      summary:
-        'Diese Einstellung ist überregional: Prüfe die Ausbildungs- und Prüfungsordnung bzw. den geltenden Erlass deines Bundeslandes. Die NDS-Angaben in dieser App dienen als referenziertes Beispiel.',
-      details:
-        'Wähle bei Bedarf eine niedersächsische Schulform, um die hier hinterlegten Erlasshinweise (RdErl. des MK) direkt zu sehen. Kläre Ersatzregeln, Hilfsmittel- und KI-Vorgaben immer gegen die für deine Schule geltende Fassung.',
-      generalNote,
-      requiresOralPresentationForReplacement: false,
-    };
-  }
-
-  if (['hs', 'rs', 'obs'].includes(schoolFormId)) {
-    const coreHalf: readonly SubjectId[] = [
-      'de',
-      'ma',
-      'en',
-      'fs2',
-      'bio',
-      'ch',
-      'ph',
-      'nw',
-      'ek',
-      'gesch',
-      'pol',
-      'gl',
-    ];
-    let badge: string;
-    if (subjectId === 'sp') {
-      badge = `${subjectName}: keine schriftlichen Leistungsnachweise (Nr. 6.5)`;
-    } else if (['mu', 'ku', 'inf'].includes(subjectId)) {
-      badge = `${subjectName}: alle schriftlichen Leistungsnachweise ersetzbar`;
-    } else if (coreHalf.includes(subjectId)) {
-      badge = `${subjectName}: bis zur Hälfte ersetzbar (im WPK außer 2. FS: alle)`;
-    } else {
-      badge = `${subjectName}: bis zur Hälfte ersetzbar (im WPK: alle)`;
-    }
-
-    let details =
-      'Entscheidung durch Beschluss der Fachkonferenz (Nr. 6.6); sie regelt auch zugelassene Hilfsmittel und KI-Tools. Hinweis: In den „übrigen Fächern“ (außer Musik, Kunst, Informatik und WPK) ist bei nur einstündigem oder halbjährigem Unterricht kein Ersatz möglich. Die neue Gesamtzahl schriftlicher Nachweise (Nr. 6.5) gilt ab 01.08.2027.';
-    if (subjectId === 'en' || subjectId === 'fs2') {
-      details +=
-        ' Zusätzlich ersetzt eine Sprechprüfung einen schriftlichen Leistungsnachweis je Doppelschuljahrgang (auf Fachkonferenzbeschluss je Schuljahrgang).';
-    } else if (subjectId === 'de') {
-      details +=
-        ' Ab 01.08.2027 ersetzt auch im Fach Deutsch eine Sprechprüfung einen schriftlichen Leistungsnachweis je Doppelschuljahrgang (optional je Schuljahrgang).';
-    }
-
-    return {
-      badge,
-      summary:
-        'Grundsatzerlasse für Haupt-, Real- und Oberschule (RdErl. d. MK v. 18.08.2026, SVBl. S. 487/498/509, in Kraft seit 01.08.2026, Nr. 6.6): Verbindliche schriftliche Leistungsnachweise können auf Beschluss der Fachkonferenz durch alternative Leistungsnachweise ersetzt werden – entweder schriftlich/fachpraktisch dokumentiert und mündlich präsentiert oder als Leistungsnachweis mit explizit zugelassenen Hilfsmitteln (z. B. Internetrecherche oder KI-Tools).',
-      details,
-      generalNote,
-      requiresOralPresentationForReplacement: false,
-    };
-  }
-
-  if (schoolFormId === 'gym') {
-    const isNoWritten = subjectId === 'sp';
-    const badge = isNoWritten
-      ? 'Sport: keine schriftlichen Lernkontrollen (Nr. 6.4)'
-      : `${subjectName}: bis zur Hälfte der schriftlichen Lernkontrollen ersetzbar`;
-
-    let details =
-      'Wichtig für das Gymnasium (Nr. 6.6): Eine ersetzende Lernkontrolle muss zwingend schriftlich oder fachpraktisch dokumentiert UND mündlich präsentiert werden (eine Klausel für rein schriftliche KI-/Open-Book-Ersatzarbeiten ohne Präsentation enthält der Gymnasialerlass nicht). Bei nur einstündig oder halbjährig unterrichteten übrigen Fächern ist kein Ersatz möglich (Nr. 6.7).';
-    if (subjectId === 'en' || subjectId === 'fs2') {
-      details +=
-        ' In den modernen Fremdsprachen ersetzt zudem eine Sprechprüfung eine schriftliche Lernkontrolle je Doppelschuljahrgang (Nr. 6.7).';
-    }
-
-    return {
-      badge,
-      summary:
-        'RdErl. „Die Arbeit in den Schuljahrgängen 5 bis 10 des Gymnasiums“ v. 01.08.2025 (SVBl. S. 492, Nr. 6.4, 6.6, 6.7): Auf Beschluss der Fachkonferenz (im Rahmen der Beschlüsse der Gesamtkonferenz) kann bis zur Hälfte der schriftlichen Lernkontrollen durch eine dokumentierte und mündlich präsentierte Lernkontrolle ersetzt werden.',
-      details,
-      generalNote,
-      requiresOralPresentationForReplacement: true,
-    };
-  }
-
-  if (schoolFormId === 'igs') {
-    let badge: string;
-    if (subjectId === 'sp') {
-      badge = 'Sport: keine schriftlichen Leistungsnachweise (Nr. 7.4)';
-    } else if (['mu', 'ku', 'inf'].includes(subjectId)) {
-      badge = `${subjectName}: alle schriftlichen Leistungsnachweise ersetzbar`;
-    } else {
-      badge = `${subjectName}: bis zur Hälfte ersetzbar (in 2-std. WPK: alle)`;
-    }
-
-    let details =
-      'Nach Nr. 7.5 IGS-Erlass ist der alternative Leistungsnachweis schriftlich oder fachpraktisch zu dokumentieren UND mündlich zu präsentieren. Bei nur einstündig oder halbjährig unterrichteten übrigen Fächern (außer Musik, Kunst, Informatik, 2-std. WPK) ist kein Ersatz möglich.';
-    if (subjectId === 'en' || subjectId === 'fs2') {
-      details +=
-        ' In den modernen Fremdsprachen ersetzt darüber hinaus eine Sprechprüfung einen schriftlichen Leistungsnachweis je Doppelschuljahrgang.';
-    }
-
-    return {
-      badge,
-      summary:
-        'RdErl. „Die Arbeit in den Schuljahrgängen 5 bis 10 der Integrierten Gesamtschule (IGS)“ v. 01.08.2026 (SVBl. S. 369, Nr. 7.4, 7.5): Auf Beschluss der Fachkonferenz können verbindliche schriftliche Leistungsnachweise durch dokumentierte und mündlich präsentierte Alternativen ersetzt werden.',
-      details,
-      generalNote,
-      requiresOralPresentationForReplacement: true,
-    };
-  }
-
-  if (schoolFormId === 'kgs') {
-    const noWritten = subjectId === 'sp' || subjectId === 'ds';
-    const badge = noWritten
-      ? `${subjectName}: keine schriftlichen Lernkontrollen (Nr. 7.4)`
-      : `${subjectName}: 1 bis 2 Lernkontrollen je Schuljahr ersetzbar (Nr. 7.6)`;
-
-    let details =
-      'Nach Nr. 7.6 KGS-Erlass kann auf Beschluss der Fachkonferenz bei 1- bis 2-stündigen sowie halbjährigen Fächern (sofern zwei Arbeiten verbindlich sind) eine Lernkontrolle, bei mindestens 3-stündigen Fächern bis zu zwei Lernkontrollen pro Schuljahr durch eine schriftlich/fachpraktisch dokumentierte und mündlich präsentierte Form ersetzt werden.';
-    if (subjectId === 'ku') {
-      details +=
-        ' Im Fach Kunst können zudem zwei fachpraktische Arbeiten mit Werkstattdokumentation anstelle zweier schriftlicher Lernkontrollen treten (Nr. 7.4).';
-    }
-    if (subjectId === 'en' || subjectId === 'fs2') {
-      details +=
-        ' In den modernen Fremdsprachen zählt die Sprechprüfung je Doppelschuljahrgang bereits als eine alternative Lernkontrolle (Nr. 7.6).';
-    }
-
-    return {
-      badge,
-      summary:
-        'RdErl. „Die Arbeit in den Schuljahrgängen 5 bis 10 der Kooperativen Gesamtschule (KGS)“ v. 01.06.2023 (SVBl. S. 304, 375, Nr. 7.4, 7.6; etwaige Folgeänderungen vor Ort gegenprüfen): Ersatz durch dokumentierte und mündlich präsentierte Lernkontrollen nach Wochenstundenzahl.',
-      details,
-      generalNote,
-      requiresOralPresentationForReplacement: true,
-    };
-  }
-
-  if (schoolFormId === 'gs') {
-    if (subjectId === 'de') {
-      return {
-        badge: 'Deutsch Grundschule: andere fachspezifische Leistungen ab Jg. 3 bewertbar',
-        summary:
-          'RdErl. „Die Arbeit in der Grundschule“ v. 01.07.2024 (SVBl. S. 372) & KC Deutsch Grundschule (2025): Neben Beobachtungen im Lernprozess dienen mündliche, schriftliche und andere fachspezifische Lernkontrollen der Leistungsfeststellung.',
-        details:
-          'Laut KC Deutsch (2025) werden in Jg. 3 und 4 vier bis sechs schriftliche Lernkontrollen geschrieben (vier davon mit „Orthografisch schreiben“). Daneben zählen andere fachspezifische Leistungen wie Buchvorstellung, Lesevortrag, Lerntagebuch, Hörbuch oder Podcast. Anzahl, Formate und Kriterien legt die Fachkonferenz fest.',
-        generalNote,
-        requiresOralPresentationForReplacement: false,
-      };
-    }
-    return {
-      badge: 'Grundschule: fachspezifische Lernkontrollen nach Fachkonferenz-Beschluss',
-      summary:
-        'RdErl. „Die Arbeit in der Grundschule“ v. 01.07.2024 (SVBl. S. 372): In Jg. 1 und 2 steht die unmittelbare Beobachtung im Mittelpunkt; in Jg. 3 und 4 ergänzen mündliche, schriftliche und andere fachspezifische Lernkontrollen die Leistungsbewertung.',
-      details:
-        'Die Fachkonferenz trifft Absprachen über Formen, Umfang und Bewertung der Lernkontrollen auf Grundlage der Kerncurricula.',
-      generalNote,
-      requiresOralPresentationForReplacement: false,
-    };
-  }
-
-  if (schoolFormId === 'go') {
-    return {
-      badge: 'Gymnasiale Oberstufe: Klausuren nach VO-GO / EB-VO-GO & Mitarbeitsleistungen',
-      summary:
-        'In der Einführungs- und Qualifikationsphase sind Klausuren durch VO-GO und EB-VO-GO verbindlich geregelt. Alternative Prüfungsformate eignen sich vor allem als sonstige Mitarbeit im Unterricht, für das Seminarfach (Facharbeit/Präsentation) sowie zur Vorbereitung auf Präsentationsprüfung und Besondere Lernleistung (BLL).',
-      details:
-        'Prüfe für eventuelle Klausurersatzformate (z. B. Sprechprüfungen in modernen Fremdsprachen oder aktuelle Weiterentwicklungen der Oberstufenverordnung) stets die geltende Fassung der VO-GO / EB-VO-GO.',
-      generalNote,
-      requiresOralPresentationForReplacement: false,
-    };
-  }
-
-  // Förderschule Lernen (fl)
-  return {
-    badge: 'Förderschwerpunkt Lernen: handlungsorientierte Lernkontrollen nach FK-Beschluss',
-    summary:
-      'Der Unterricht im Förderschwerpunkt Lernen orientiert sich an den Kerncurricula der Grundschule und der Hauptschule unter Berücksichtigung der individuellen Lernvoraussetzungen und Förderpläne.',
-    details:
-      'Die Fachkonferenz stimmt Formen und Kriterien der Lernkontrollen ab; fachpraktische, mündliche und multimediale Formate sind besonders anschlussfähig. Hinweis: Bei zielgleicher sonderpädagogischer Unterstützung gelten die Erlasse des jeweiligen Bildungsgangs; berufsbildende Schulen (BBS, § 35a NSchG) sind in dieser Übersicht nicht abgebildet.',
-    generalNote,
-    requiresOralPresentationForReplacement: false,
-  };
 }

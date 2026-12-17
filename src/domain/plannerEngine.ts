@@ -1,45 +1,29 @@
-import {
-  getCompetenciesForSelection,
-  getLegalGuidance,
-  SCHOOL_FORMS,
-  SUBJECTS,
-  type SchoolFormId,
-  type SubjectId,
-} from '../data/curriculaNds';
-import {
-  EXAM_FORMATS,
-  formatStudentTask,
-  type ExamFormat,
-} from '../data/formatsCatalog';
-import {
-  AGILE_METHODS,
-  AI_ROLE_OPTIONS,
-  EVIDENCE_LABELS,
-  FORMAT_CATEGORIES,
-  K4_LABELS,
-  LEGAL_CATEGORY_DESCRIPTIONS,
-  REMIX_CONSTANTS,
-  REMIX_DIMENSIONS,
-  SLIDER_DIMENSIONS,
-  SOCIAL_OPTIONS,
-  TECH_OPTIONS,
-  TIME_OPTIONS,
-  type AgileMethodId,
-  type AiRoleId,
-  type FormatCategoryId,
-  type K4Id,
-  type SocialFormFilterId,
-  type StudentAddress,
-  type TechLevelId,
-  type TimeFrameId,
+import type { SchoolFormId, SubjectId } from '../data/curriculaNds';
+import type { ExamFormat } from '../data/formatsCatalog';
+import type {
+  AgileMethodId,
+  AiRoleId,
+  FormatCategoryId,
+  K4Id,
+  SocialFormFilterId,
+  StudentAddress,
+  TechLevelId,
+  TimeFrameId,
 } from '../data/remixAndGlossary';
+import {
+  deCatalog,
+  fill,
+  type Catalog,
+} from '../data/catalog';
+import { formatStudentTask } from '../data/formatsCatalog';
 
 export interface PlannerFilters {
   schoolForm: SchoolFormId;
   subject: SubjectId;
   grade: number;
   topic: string;
-  selectedCompetencies: string[];
+  /** Stabile, sprachneutrale Kompetenz-IDs (Schema 2, #31). */
+  selectedCompetencyIds: string[];
   selectedK4: K4Id[];
   timeFrame: TimeFrameId;
   socialForm: SocialFormFilterId;
@@ -65,13 +49,13 @@ export function createDefaultFilters(): PlannerFilters {
     subject: 'de',
     grade: 8,
     topic: '',
-    selectedCompetencies: [],
+    selectedCompetencyIds: [],
     selectedK4: [],
     timeFrame: '2',
     socialForm: 'x',
     techLevel: '1',
     aiRole: 'K02',
-    sliders: SLIDER_DIMENSIONS.map(() => 2),
+    sliders: deCatalog.sliderDimensions.map(() => 2),
     agileMethods: [],
     categoryFilter: 'all',
     showAllFormats: false,
@@ -90,7 +74,7 @@ export function countActiveFilters(filters: PlannerFilters): number {
     filters.subject !== defaults.subject,
     filters.grade !== defaults.grade,
     filters.topic.trim().length > 0,
-    filters.selectedCompetencies.length > 0,
+    filters.selectedCompetencyIds.length > 0,
     filters.selectedK4.length > 0,
     filters.timeFrame !== defaults.timeFrame,
     filters.socialForm !== defaults.socialForm,
@@ -131,12 +115,18 @@ export interface CouplingEvaluation {
   message: string;
 }
 
-export function formatEvidenceSummary(format: ExamFormat): string {
+export function formatEvidenceSummary(
+  format: ExamFormat,
+  catalog: Catalog = deCatalog,
+): string {
+  const { evidenceLabels, texts } = catalog;
   if (format.evidenceCodes.length === 0) {
-    return `nur E 00 ${EVIDENCE_LABELS.E00}`;
+    return fill(texts.coupling.evidenceOnlyProduct, {
+      label: evidenceLabels.E00,
+    });
   }
   return format.evidenceCodes
-    .map((code) => `${code[0]} ${code.slice(1)} ${EVIDENCE_LABELS[code]}`)
+    .map((code) => `${code[0]} ${code.slice(1)} ${evidenceLabels[code]}`)
     .join(', ');
 }
 
@@ -145,11 +135,13 @@ export function evaluateCouplingCheck(
   aiRole: AiRoleId,
   schoolForm: SchoolFormId,
   subject: SubjectId,
+  catalog: Catalog = deCatalog,
 ): CouplingEvaluation {
   const ev = format.evidenceCodes;
   const has = (code: (typeof ev)[number]) => ev.includes(code);
-  const evidenceSummary = formatEvidenceSummary(format);
-  const legal = getLegalGuidance(schoolForm, subject);
+  const evidenceSummary = formatEvidenceSummary(format, catalog);
+  const legal = catalog.legal(schoolForm, subject);
+  const { coupling } = catalog.texts;
   const supervisedInSitu =
     (format.legalCategory === 'sc' || format.legalCategory === 'hm') &&
     format.timeNeeded === 1;
@@ -159,8 +151,7 @@ export function evaluateCouplingCheck(
     return {
       level: 'warn',
       evidenceSummary,
-      message:
-        'Dieses Format arbeitet gezielt mit KI – stelle links mindestens „KI als Tutor“ oder „KI als Sparringspartner“ ein oder wähle ein KI-freies Format.',
+      message: coupling.warnAiMandatory,
     };
   }
 
@@ -170,41 +161,35 @@ export function evaluateCouplingCheck(
   if (aiRole === 'K01') {
     if (supervisedInSitu || has('E01')) {
       baseLevel = 'ok';
-      baseMsg =
-        'Setzung „Ohne KI“ ist tragfähig: Der Leistungskern entsteht beaufsichtigt in Präsenz bzw. mit Echtzeit-Evidenz. Begründe die Begrenzung gegenüber der Lerngruppe.';
+      baseMsg = coupling.okSupervised;
     } else if (has('E02') && has('E04')) {
       baseLevel = 'hint';
-      baseMsg =
-        'Bei Haus- oder Projektphasen bleibt „Ohne KI“ ohne Präsenzkern schwer überprüfbar: Lege zentrale Entwurfsschritte in den Unterricht oder ergänze ein kurzes Fachgespräch.';
+      baseMsg = coupling.hintNoPresence;
     } else {
       baseLevel = 'warn';
-      baseMsg =
-        '„Ohne KI“ wäre bei unbegleiteter Bearbeitung außerhalb des Unterrichts nur eine Bitte: Verlege den Kern in die Präsenz oder sichere Echtzeit-Evidenz (Kolloquium).';
+      baseMsg = coupling.warnNoPresence;
     }
   } else if (has('E01') && has('E02')) {
     baseLevel = 'ok';
-    baseMsg =
-      'Die KI-Öffnung ist durch Echtzeit- und Prozess-Evidenz sehr gut abgesichert.';
+    baseMsg = coupling.okBoth;
   } else if (has('E01') || has('E02')) {
     baseLevel = 'ok';
-    baseMsg = `Die KI-Öffnung ist durch ${has('E01') ? 'Echtzeit-Evidenz' : 'Prozess-Evidenz'} gedeckt.`;
+    baseMsg = fill(coupling.okSingle, {
+      evidence: has('E01')
+        ? catalog.evidenceLabels.E01
+        : catalog.evidenceLabels.E02,
+    });
   } else if (has('E03') || has('E04')) {
     baseLevel = 'hint';
-    baseMsg =
-      'Eigenleistung hängt stark an eigenen Daten bzw. praktischem Handeln – ergänze bei offener KI-Rolle Zwischenstände oder ein kurzes Auswertungsgespräch.';
+    baseMsg = coupling.hintContext;
   } else {
     baseLevel = 'warn';
-    baseMsg =
-      'Bei geöffneter KI reicht das Endprodukt allein nicht aus: Ergänze zwingend ein kurzes Kolloquium (E 01) oder dokumentierte Entwurfsstände (E 02).';
+    baseMsg = coupling.warnOpen;
   }
 
   // Fix R-02: School-form oral presentation requirement for 'hm' formats
-  if (
-    legal.requiresOralPresentationForReplacement &&
-    format.legalCategory === 'hm'
-  ) {
-    baseMsg +=
-      ' Erlass-Hinweis für diese Schulform: Für den Ersatz einer schriftlichen Lernkontrolle muss zusätzlich eine mündliche Präsentation bzw. ein Fachgespräch erfolgen.';
+  if (legal.requiresOralPresentationForReplacement && format.legalCategory === 'hm') {
+    baseMsg += coupling.decreeOral;
     if (baseLevel === 'ok' && !has('E01')) {
       baseLevel = 'hint';
     }
@@ -223,7 +208,8 @@ export function getSubjectHintForFormat(
 ): string {
   const hints = format.subjectHints;
   if (hints[subjectId]) return hints[subjectId]!;
-  const sub = SUBJECTS[subjectId];
+  const catalog = deCatalog;
+  const sub = catalog.subjects[subjectId];
   const isForeignLang = ['en', 'fs2', 'la'].includes(subjectId);
   if (isForeignLang && hints.fs) return hints.fs;
   for (const group of sub.groups) {
@@ -240,34 +226,35 @@ export interface ToolkitSection {
 export function buildEvaluationToolkit(
   format: ExamFormat,
   filters: PlannerFilters,
+  catalog: Catalog = deCatalog,
 ): ToolkitSection[] {
-  const sub = SUBJECTS[filters.subject];
+  const sub = catalog.subjects[filters.subject];
+  const { toolkit } = catalog.texts;
   const usesAi = format.aiLevelNeeded > 0 || aiRoleLevel(filters.aiRole) > 0;
   const sections: ToolkitSection[] = [
     {
-      heading: 'Konstanten (Aufgaben-Remix 5×4)',
-      items: REMIX_CONSTANTS,
+      heading: toolkit.constantsHeading,
+      items: catalog.remixConstants,
     },
     {
-      heading: 'Allgemein',
-      items: [
-        'Rechtzeitige Abgabe',
-        'Einhaltung vereinbarter Regeln, Formate und Dateinamen',
-        'Vollständigkeit der geforderten Unterlagen',
-        'Nachvollziehbare Quellenangaben',
-      ],
+      heading: toolkit.generalHeading,
+      items: toolkit.generalItems,
     },
     {
-      heading: 'Produktebene',
+      heading: toolkit.productHeading,
       items: format.productCriteria,
     },
     {
-      heading: 'Sachebene',
+      heading: toolkit.subjectHeading,
       items: [
-        'Tiefe und Umfang der fachlichen Auseinandersetzung',
-        'Eigenständiger Transfer und Einbezug passender Fachbegriffe',
-        ...(filters.selectedCompetencies.length > 0
-          ? [`Bezug zum Kerncurriculum: ${filters.selectedCompetencies.join(', ')}`]
+        toolkit.subjectItems[0]!,
+        toolkit.subjectItems[1]!,
+        ...(filters.selectedCompetencyIds.length > 0
+          ? [
+              fill(toolkit.subjectItems[2]!, {
+                labels: resolveCompetencyLabels(filters, catalog).join(', '),
+              }),
+            ]
           : []),
       ],
     },
@@ -279,58 +266,50 @@ export function buildEvaluationToolkit(
     format.category === 'au'
   ) {
     sections.push({
-      heading: 'Sprachgebrauch',
-      items: [
-        'Sprachliche Richtigkeit bzw. Verständlichkeit',
-        'Adressaten- und situationsangemessener Ausdruck',
-        'Schlüssiger gedanklicher Aufbau (Kohärenz)',
-      ],
+      heading: toolkit.languageHeading,
+      items: toolkit.languageItems,
     });
   }
 
   const presItems: string[] = [];
   if (format.legalCategory === 'dp' || format.legalCategory === 'mu') {
-    presItems.push(
-      'Präsentation: Freier Vortrag, Blickkontakt und souveränes Reagieren auf Rückfragen',
-    );
+    presItems.push(toolkit.presentationOral);
   }
   if (['fo', 'vi', 'pr'].includes(format.category)) {
-    presItems.push(
-      'Darstellung: Übersichtliche, zum Fachinhalt passende Gestaltung',
-    );
+    presItems.push(toolkit.presentationVisual);
   }
-  presItems.push(
-    'Reflexion: Ehrliche Analyse von Hürden und begründete Lösungswege',
-  );
+  presItems.push(toolkit.reflection);
   sections.push({
-    heading: 'Präsentation / Darstellung / Reflexion',
+    heading: toolkit.presentationHeading,
     items: presItems,
   });
 
   sections.push({
-    heading: 'Prozessdokumentation',
+    heading: toolkit.processHeading,
     items: [
-      'Nachvollziehbare Planungsunterlagen und Zwischenstände',
-      ...(usesAi
-        ? [
-            'KI-Einsatz: Genutzte Werkzeuge und wichtige Prompts transparent benannt',
-            'KI-Reflexion: Übernommene und verworfene KI-Vorschläge kritisch begründet',
-          ]
-        : []),
+      ...toolkit.processItems,
+      ...(usesAi ? toolkit.processAiItems : []),
     ],
   });
 
   if (format.socialForms.includes('G') || (filters.sliders[9] ?? 2) >= 3) {
     sections.push({
-      heading: 'Optional: Peer-Feedback & Teamprozess',
-      items: [
-        'Verlässliche Mitarbeit und faire Aufgabenteilung im Team',
-        'Konstruktive, kriteriengeleitete Rückmeldung an Mitlernende',
-      ],
+      heading: toolkit.peerHeading,
+      items: toolkit.peerItems,
     });
   }
 
   return sections;
+}
+
+/** Löst Kompetenz-IDs in die lokalisierten Labels der aktiven Sprache auf. */
+export function resolveCompetencyLabels(
+  filters: PlannerFilters,
+  catalog: Catalog,
+): string[] {
+  return filters.selectedCompetencyIds
+    .map((id) => catalog.competencyIndex.get(id)?.label)
+    .filter((label): label is string => Boolean(label));
 }
 
 export interface ScoredFormat {
@@ -345,15 +324,20 @@ export interface ScoredFormat {
   subjectHint: string;
 }
 
-export function scoreFormats(filters: PlannerFilters): ScoredFormat[] {
-  const sub = SUBJECTS[filters.subject];
-  const { competencies } = getCompetenciesForSelection(
+export function scoreFormats(
+  filters: PlannerFilters,
+  catalog: Catalog = deCatalog,
+): ScoredFormat[] {
+  const { texts } = catalog;
+  const scoreTexts = texts.score;
+  const sub = catalog.subjects[filters.subject];
+  const { competencies } = catalog.competenciesForSelection(
     filters.schoolForm,
     filters.subject,
     filters.grade,
   );
   const competencyTagMap = new Map(
-    competencies.map((item) => [item.label, item.tags]),
+    competencies.map((item) => [item.id, item.tags]),
   );
 
   // Dynamic normalization ceiling so active filters don't saturate multiple cards at 100%
@@ -363,10 +347,10 @@ export function scoreFormats(filters: PlannerFilters): ScoredFormat[] {
     3 + // AI affinity
     2 + // Coupling ok
     Math.min(9, filters.selectedK4.length * 3) +
-    Math.min(12, filters.selectedCompetencies.length * 4) +
+    Math.min(12, filters.selectedCompetencyIds.length * 4) +
     activeSliderCount * 2.5;
 
-  const scored = EXAM_FORMATS.map((format): ScoredFormat => {
+  const scored = catalog.formats.map((format): ScoredFormat => {
     const subjectFit = Math.max(
       ...sub.groups.map((g) => format.subjectGroupFit[g]),
     ) as 0 | 1 | 2 | 3;
@@ -375,27 +359,25 @@ export function scoreFormats(filters: PlannerFilters): ScoredFormat[] {
     const warnings: string[] = [];
 
     if (subjectFit === 3) {
-      reasons.push(`Sehr bewährt im Fach ${sub.name}`);
+      reasons.push(fill(scoreTexts.fitHigh, { subject: sub.name }));
     } else if (subjectFit === 2) {
-      reasons.push(`Gut auf ${sub.name} übertragbar`);
+      reasons.push(fill(scoreTexts.fitMedium, { subject: sub.name }));
     } else if (subjectFit === 1) {
-      warnings.push(`Für ${sub.name} eher ungewöhnlich (fächerverbindend prüfen)`);
+      warnings.push(fill(scoreTexts.fitLow, { subject: sub.name }));
     } else {
-      warnings.push(`Kaum direkter Bezug zu ${sub.name}`);
+      warnings.push(fill(scoreTexts.fitNone, { subject: sub.name }));
     }
 
     if (filters.grade < format.minGrade) {
       score -= Math.min(18, (format.minGrade - filters.grade) * 5);
-      warnings.push(`Empfohlen eher ab Jahrgang ${format.minGrade}`);
+      warnings.push(fill(scoreTexts.minGrade, { grade: format.minGrade }));
     }
 
     const timeVal = Number(filters.timeFrame);
     if (format.timeNeeded > timeVal) {
       score -= 8 * (format.timeNeeded - timeVal);
       warnings.push(
-        format.timeNeeded === 3
-          ? 'Benötigt eine längere Projektphase'
-          : 'Benötigt mehr als 1–2 Unterrichtsstunden',
+        format.timeNeeded === 3 ? scoreTexts.timeProject : scoreTexts.timeHours,
       );
     } else if (format.timeNeeded < timeVal) {
       score -= 1;
@@ -405,9 +387,7 @@ export function scoreFormats(filters: PlannerFilters): ScoredFormat[] {
     if (format.techNeeded > techVal) {
       score -= 12;
       warnings.push(
-        format.techNeeded === 2
-          ? 'Setzt Laptops oder PCs voraus'
-          : 'Setzt Tablets oder Smartphones voraus',
+        format.techNeeded === 2 ? scoreTexts.techLaptop : scoreTexts.techTablet,
       );
     }
 
@@ -415,18 +395,16 @@ export function scoreFormats(filters: PlannerFilters): ScoredFormat[] {
     if (format.aiLevelNeeded > currentAiLvl) {
       score -= 16;
       warnings.push(
-        format.aiLevelNeeded === 2
-          ? 'Setzt aktiven KI-Einsatz (Sparring oder Gegenstand) voraus'
-          : 'Arbeitet mit KI-Unterstützung',
+        format.aiLevelNeeded === 2 ? scoreTexts.aiActive : scoreTexts.aiSupport,
       );
     }
 
     if (format.aiAffinity.includes(filters.aiRole)) {
       const roleLabel =
-        AI_ROLE_OPTIONS.find((opt) => opt.id === filters.aiRole)?.label ??
+        catalog.aiRoleOptions.find((opt) => opt.id === filters.aiRole)?.label ??
         filters.aiRole;
       score += 3;
-      reasons.push(`Passt zur Setzung „${roleLabel}“`);
+      reasons.push(fill(scoreTexts.roleFit, { role: roleLabel }));
     }
 
     const coupling = evaluateCouplingCheck(
@@ -434,10 +412,11 @@ export function scoreFormats(filters: PlannerFilters): ScoredFormat[] {
       filters.aiRole,
       filters.schoolForm,
       filters.subject,
+      catalog,
     );
     if (coupling.level === 'warn') {
       score -= 6;
-      warnings.push('Eigenleistung bei dieser KI-Setzung nachschärfen');
+      warnings.push(scoreTexts.couplingSharpen);
     } else if (coupling.level === 'ok') {
       score += 2;
     }
@@ -448,97 +427,102 @@ export function scoreFormats(filters: PlannerFilters): ScoredFormat[] {
     ) {
       score -= 5;
       warnings.push(
-        format.socialForms === 'G'
-          ? 'Primär als Gruppenformat angelegt'
-          : 'Primär als Einzelformat angelegt',
+        format.socialForms === 'G' ? scoreTexts.socialGroup : scoreTexts.socialSingle,
       );
     }
 
     const matchedK4 = filters.selectedK4.filter((k) => format.k4.includes(k));
     if (matchedK4.length > 0) {
       score += matchedK4.length * 3;
-      reasons.push(`Fördert ${matchedK4.map((k) => K4_LABELS[k]).join(', ')}`);
+      reasons.push(
+        fill(scoreTexts.k4Promotes, {
+          labels: matchedK4.map((k) => catalog.k4Labels[k]).join(', '),
+        }),
+      );
     }
 
-    const matchedCompetencies = filters.selectedCompetencies.filter((label) => {
-      const tags = competencyTagMap.get(label) ?? [];
+    const matchedCompetencies = filters.selectedCompetencyIds.filter((id) => {
+      const tags = competencyTagMap.get(id) ?? [];
       return tags.some((tag) => format.competencyTags.includes(tag));
     });
 
     if (matchedCompetencies.length > 0) {
       score += Math.min(12, matchedCompetencies.length * 4);
-      reasons.push(`Deckt ab: ${matchedCompetencies.join(', ')}`);
-    } else if (filters.selectedCompetencies.length > 0) {
+      const labels = matchedCompetencies
+        .map((id) => competencies.find((c) => c.id === id)?.label ?? id)
+        .join(', ');
+      reasons.push(fill(scoreTexts.competenciesCover, { labels }));
+    } else if (filters.selectedCompetencyIds.length > 0) {
       score -= 4;
-      warnings.push('Gewählte KC-Kompetenzbereiche werden nur am Rand berührt');
+      warnings.push(scoreTexts.competenciesEdge);
     }
 
     const L = filters.sliders;
     const matchedSliders: string[] = [];
     if ((L[0] ?? 2) >= 3 && format.timeNeeded >= 2) {
       score += 2;
-      matchedSliders.push('Zeitstruktur');
+      matchedSliders.push(scoreTexts.sliderLabels[0]!);
     }
     if ((L[0] ?? 2) <= 1 && format.timeNeeded === 1) {
       score += 2;
-      matchedSliders.push('Zeitstruktur');
+      matchedSliders.push(scoreTexts.sliderLabels[0]!);
     }
     if ((L[2] ?? 2) >= 3 && (format.aiLevelNeeded > 0 || format.techNeeded > 0)) {
       score += 2;
-      matchedSliders.push('Hilfsmittel');
+      matchedSliders.push(scoreTexts.sliderLabels[2]!);
     }
     if ((L[2] ?? 2) <= 1 && format.techNeeded === 0 && format.aiLevelNeeded === 0) {
       score += 3;
-      matchedSliders.push('Hilfsmittel');
+      matchedSliders.push(scoreTexts.sliderLabels[2]!);
     }
     if ((L[3] ?? 2) >= 3 && ['fo', 'au', 'vi'].includes(format.category)) {
       score += 3;
-      matchedSliders.push('Produktformate');
+      matchedSliders.push(scoreTexts.sliderLabels[3]!);
     }
     if ((L[3] ?? 2) <= 1 && format.category === 'tx') {
       score += 3;
-      matchedSliders.push('Produktformate');
+      matchedSliders.push(scoreTexts.sliderLabels[3]!);
     }
     if ((L[4] ?? 2) >= 3 && format.socialForms.includes('G')) {
       score += 3;
-      matchedSliders.push('Arbeitsweise');
+      matchedSliders.push(scoreTexts.sliderLabels[4]!);
     }
     if ((L[4] ?? 2) <= 1 && format.socialForms.includes('E')) {
       score += 2;
-      matchedSliders.push('Arbeitsweise');
+      matchedSliders.push(scoreTexts.sliderLabels[4]!);
     }
     if ((L[5] ?? 2) <= 1) {
       if (['sc', 'hm', 'mu'].includes(format.legalCategory)) {
         score += 3;
-        matchedSliders.push('Steuerung');
+        matchedSliders.push(scoreTexts.sliderLabels[5]!);
       }
       if (format.timeNeeded === 3) score -= 4;
     }
     if ((L[5] ?? 2) >= 3 && format.timeNeeded >= 2) {
       score += 2;
-      matchedSliders.push('Selbstorganisation');
+      matchedSliders.push(scoreTexts.sliderLabels[6]!);
     }
     if (
       (L[6] ?? 2) >= 3 &&
       ['diy', 'fors', 'chal', 'samm', 'upc', 'alc'].includes(format.id)
     ) {
       score += 3;
-      matchedSliders.push('Mitgestaltung');
+      matchedSliders.push(scoreTexts.sliderLabels[7]!);
     }
     if ((L[7] ?? 2) <= 1 && format.techNeeded === 0) {
       score += 3;
-      matchedSliders.push('Methoden');
+      matchedSliders.push(scoreTexts.sliderLabels[8]!);
     }
     if ((L[7] ?? 2) >= 3 && format.techNeeded > 0) {
       score += 2;
-      matchedSliders.push('Methoden');
+      matchedSliders.push(scoreTexts.sliderLabels[8]!);
     }
     if (
       (L[8] ?? 2) >= 3 &&
       ['alc', 'port', 'blog', 'diy', 'chal'].includes(format.id)
     ) {
       score += 3;
-      matchedSliders.push('Lernpfade');
+      matchedSliders.push(scoreTexts.sliderLabels[9]!);
     }
     if (
       (L[9] ?? 2) >= 3 &&
@@ -547,11 +531,13 @@ export function scoreFormats(filters: PlannerFilters): ScoredFormat[] {
       )
     ) {
       score += 2;
-      matchedSliders.push('Feedbacksysteme');
+      matchedSliders.push(scoreTexts.sliderLabels[10]!);
     }
     if (matchedSliders.length > 0) {
       reasons.push(
-        `Passt zu deinen Reglern: ${[...new Set(matchedSliders)].join(', ')}`,
+        fill(scoreTexts.slidersFit, {
+          labels: [...new Set(matchedSliders)].join(', '),
+        }),
       );
     }
 
@@ -583,88 +569,131 @@ export function scoreFormats(filters: PlannerFilters): ScoredFormat[] {
     .sort((a, b) => b.score - a.score);
 }
 
-export function buildContextLabel(filters: PlannerFilters): string {
-  const sf = SCHOOL_FORMS[filters.schoolForm].name;
-  const sub = SUBJECTS[filters.subject].name;
+export function buildContextLabel(
+  filters: PlannerFilters,
+  catalog: Catalog = deCatalog,
+): string {
+  const { texts } = catalog;
+  const sf = catalog.schoolForms[filters.schoolForm].name;
+  const sub = catalog.subjects[filters.subject].name;
   const cleanTopic = filters.topic.trim();
-  return `${sf}, Jg. ${filters.grade}, ${sub}${cleanTopic ? ` – ${cleanTopic}` : ''}`;
+  return `${sf}, ${fill(texts.context.gradeShort, { n: filters.grade })}, ${sub}${
+    cleanTopic ? fill(texts.context.topicSuffix, { topic: cleanTopic }) : ''
+  }`;
 }
 
-export function describeActiveSliders(sliders: readonly number[]): string[] {
-  return SLIDER_DIMENSIONS.map((dim, index) => {
-    const val = sliders[index] ?? 2;
-    if (val <= 1) return `${dim.title}: eher „${dim.leftPole}“ (${val}/4)`;
-    if (val >= 3) return `${dim.title}: eher „${dim.rightPole}“ (${val}/4)`;
-    return '';
-  }).filter(Boolean);
+export function describeActiveSliders(
+  sliders: readonly number[],
+  catalog: Catalog = deCatalog,
+): string[] {
+  const template = catalog.texts.summary.sliderPosition;
+  return catalog.sliderDimensions
+    .map((dim, index) => {
+      const val = sliders[index] ?? 2;
+      if (val <= 1) {
+        return fill(template, { title: dim.title, pole: dim.leftPole, n: val });
+      }
+      if (val >= 3) {
+        return fill(template, { title: dim.title, pole: dim.rightPole, n: val });
+      }
+      return '';
+    })
+    .filter(Boolean);
 }
 
 export function buildFormatSummaryText(
   scored: ScoredFormat,
   filters: PlannerFilters,
+  catalog: Catalog = deCatalog,
 ): string {
   const { format, coupling, subjectHint } = scored;
-  const context = buildContextLabel(filters);
+  const { texts } = catalog;
+  const summary = texts.summary;
+  const context = buildContextLabel(filters, catalog);
   const task = formatStudentTask(format, filters.topic, filters.studentAddress);
-  const sliderNotes = describeActiveSliders(filters.sliders);
+  const sliderNotes = describeActiveSliders(filters.sliders, catalog);
   const agileNotes = filters.agileMethods.map(
-    (id) => `${AGILE_METHODS[id].label}: ${AGILE_METHODS[id].description}`,
+    (id) => `${catalog.agileMethods[id].label}: ${catalog.agileMethods[id].description}`,
   );
-  const toolkit = buildEvaluationToolkit(format, filters);
-  const legal = getLegalGuidance(filters.schoolForm, filters.subject);
+  const toolkit = buildEvaluationToolkit(format, filters, catalog);
+  const legal = catalog.legal(filters.schoolForm, filters.subject);
+
+  const timeOption = catalog.timeOptions.find((t) => t.id === filters.timeFrame);
+  const socialOption = catalog.socialOptions.find((s) => s.id === filters.socialForm);
+  const techOption = catalog.techOptions.find((t) => t.id === filters.techLevel);
+  const aiOption = catalog.aiRoleOptions.find((k) => k.id === filters.aiRole);
 
   const lines: string[] = [
-    `${format.title} (${FORMAT_CATEGORIES[format.category]})`,
-    `Rahmen: ${context}`,
-    `Einstellungen: ${TIME_OPTIONS.find((t) => t.id === filters.timeFrame)?.label ?? ''} · Sozialform: ${SOCIAL_OPTIONS.find((s) => s.id === filters.socialForm)?.label ?? ''} · Technik: ${TECH_OPTIONS.find((t) => t.id === filters.techLevel)?.label ?? ''} · KI-Setzung: ${AI_ROLE_OPTIONS.find((k) => k.id === filters.aiRole)?.label ?? ''}`,
+    `${format.title} (${catalog.formatCategories[format.category]})`,
+    `${summary.frame}: ${context}`,
+    `${summary.settings}: ${timeOption?.label ?? ''} · ${summary.socialFormLabel}: ${socialOption?.label ?? ''} · ${summary.techLabel}: ${techOption?.label ?? ''} · ${summary.aiSettingLabel}: ${aiOption?.label ?? ''}`,
     '',
     format.shortDescription,
     '',
-    `Aufgabenimpuls (${filters.studentAddress === 'sie' ? 'Sie-Ansprache' : 'du/ihr-Ansprache'}):`,
+    fill(summary.taskLabel, {
+      address:
+        filters.studentAddress === 'sie' ? summary.addressFormal : summary.addressInformal,
+    }),
     task,
     '',
-    `Ausprägung & Varianten: ${format.variants}`,
+    fill(summary.variantsLabel, { variants: format.variants }),
   ];
 
   if (sliderNotes.length > 0) {
-    lines.push(`Schieberegler-Schwerpunkte: ${sliderNotes.join('; ')}`);
+    lines.push(fill(summary.slidersLabel, { notes: sliderNotes.join('; ') }));
   }
   if (agileNotes.length > 0 && format.timeNeeded >= 2) {
-    lines.push('Agile Arbeitsweise:', ...agileNotes.map((n) => `- ${n}`));
+    lines.push(summary.agileLabel, ...agileNotes.map((n) => `- ${n}`));
   }
 
   lines.push(
     '',
-    'Ablauf (Wie funktioniert es?):',
+    summary.flowLabel,
     ...format.steps.map((step, i) => `${i + 1}. ${step}`),
     '',
-    `Praxisbeispiel: ${format.example}`,
+    fill(summary.exampleLabel, { example: format.example }),
   );
 
   if (subjectHint) {
-    lines.push(`Einsatz in ${SUBJECTS[filters.subject].name}: ${subjectHint}`);
+    lines.push(
+      fill(summary.subjectUseLabel, {
+        subject: catalog.subjects[filters.subject].name,
+        hint: subjectHint,
+      }),
+    );
   }
-  lines.push(`Werkzeugtypen: ${format.tools.join(', ')}`);
+  lines.push(fill(summary.toolsLabel, { tools: format.tools.join(', ') }));
   if (format.didacticWarning) {
-    lines.push(`Hinweis: ${format.didacticWarning}`);
+    lines.push(fill(summary.hintLabel, { warning: format.didacticWarning }));
   }
 
   lines.push(
     '',
-    `Eigenleistung & Kopplungs-Check: ${coupling.evidenceSummary} – ${coupling.message}`,
+    fill(summary.couplingLabel, {
+      evidence: coupling.evidenceSummary,
+      message: coupling.message,
+    }),
     '',
-    'Bewertungsbaukasten:',
+    summary.toolkitLabel,
     ...toolkit.map((sec) => `- ${sec.heading}: ${sec.items.join('; ')}`),
     '',
-    `Rechtlicher Rahmen (${SCHOOL_FORMS[filters.schoolForm].name}): ${LEGAL_CATEGORY_DESCRIPTIONS[format.legalCategory]} (${legal.badge})`,
+    fill(summary.legalLabel, {
+      schoolForm: catalog.schoolForms[filters.schoolForm].name,
+      description: catalog.legalCategoryDescriptions[format.legalCategory],
+      badge: legal.badge,
+    }),
   );
 
   return lines.join('\n');
 }
 
+export type Susceptibility = 'hoch' | 'mittel' | 'gering';
+
 export interface LocalRemixOutput {
   title: string;
-  susceptibility: 'hoch' | 'mittel' | 'gering';
+  /** Code-Wert zur Weiterverarbeitung; Anzeige ueber susceptibilityLabel. */
+  susceptibility: Susceptibility;
+  susceptibilityLabel: string;
   susceptibilityReason: string;
   corePerformance: string;
   settingMove: { code: string; name: string; description: string };
@@ -677,51 +706,56 @@ export interface LocalRemixOutput {
   summaryText: string;
 }
 
+function matchesAnyKeyword(lower: string, keywords: readonly string[]): boolean {
+  return keywords.some((keyword) => lower.includes(keyword));
+}
+
 export function buildLocalRemix(
   input: RemixDraftInput,
   filters: PlannerFilters,
+  catalog: Catalog = deCatalog,
 ): LocalRemixOutput {
+  const { texts } = catalog;
+  const remixTexts = texts.remix;
   const rawTask = input.originalTask.trim();
   const lower = rawTask.toLowerCase();
 
   // Heuristic stress-test analysis for unguarded take-home text tasks
-  const hasOralOrLive =
-    /gespräch|kolloquium|präsent|debatte|vortrag|experiment|unterricht|aufsicht|standbild/.test(
-      lower,
-    );
-  const hasProcessOrLocal =
-    /entwurf|überarbeit|zwischenstand|protokoll|messwert|schulhof|umfrage|eigenen daten/.test(
-      lower,
-    );
+  const hasOralOrLive = matchesAnyKeyword(lower, remixTexts.stressKeywordsOral);
+  const hasProcessOrLocal = matchesAnyKeyword(
+    lower,
+    remixTexts.stressKeywordsProcess,
+  );
 
-  let susceptibility: 'hoch' | 'mittel' | 'gering';
+  let susceptibility: Susceptibility;
+  let susceptibilityLabel: string;
   let susceptibilityReason: string;
   if (!hasOralOrLive && !hasProcessOrLocal) {
     susceptibility = 'hoch';
-    susceptibilityReason =
-      'Die bisherige Aufgabe zielt überwiegend auf ein fertiges Endprodukt ohne lokale Kontextbindung, dokumentierte Zwischenstände oder mündliche Verteidigung – aktuelle Sprachmodelle lösen solche Aufgaben meist vollständig ohne sichtbare Eigenleistung.';
+    susceptibilityLabel = remixTexts.susceptibilityHigh;
+    susceptibilityReason = remixTexts.stressReasonHigh;
   } else if (hasOralOrLive && hasProcessOrLocal) {
     susceptibility = 'gering';
-    susceptibilityReason =
-      'Die Aufgabe enthält bereits Prozess- und Echtzeit-Anteile. Der Remix schärft vor allem die explizite KI-Setzung und die Kriterientransparenz.';
+    susceptibilityLabel = remixTexts.susceptibilityLow;
+    susceptibilityReason = remixTexts.stressReasonLow;
   } else {
     susceptibility = 'mittel';
-    susceptibilityReason =
-      'Einzelne Prozess- oder Präsentationsanklänge sind erkennbar, die Kopplung zwischen erlaubter KI-Rolle und überprüfbarer Eigenleistung sollte jedoch verbindlich abgesichert werden.';
+    susceptibilityLabel = remixTexts.susceptibilityMedium;
+    susceptibilityReason = remixTexts.stressReasonMedium;
   }
 
   const settingOption =
-    AI_ROLE_OPTIONS.find((opt) => opt.id === filters.aiRole) ??
-    AI_ROLE_OPTIONS[1]!;
+    catalog.aiRoleOptions.find((opt) => opt.id === filters.aiRole) ??
+    catalog.aiRoleOptions[1]!;
   const settingMove = {
     code: settingOption.code,
     name: settingOption.label,
     description: settingOption.description,
   };
 
-  const allCoreMoves = REMIX_DIMENSIONS.filter((d) =>
-    ['Z', 'D', 'S'].includes(d.key),
-  ).flatMap((d) => d.moves);
+  const allCoreMoves = catalog.remixDimensions
+    .filter((d) => ['Z', 'D', 'S'].includes(d.key))
+    .flatMap((d) => d.moves);
   const defaultCoreCode =
     filters.aiRole === 'K01'
       ? 'S 01'
@@ -734,7 +768,7 @@ export function buildLocalRemix(
     allCoreMoves[0]!;
 
   const allEvidenceMoves =
-    REMIX_DIMENSIONS.find((d) => d.key === 'E')?.moves ?? [];
+    catalog.remixDimensions.find((d) => d.key === 'E')?.moves ?? [];
   const defaultEvCode =
     filters.aiRole === 'K01'
       ? 'E 01'
@@ -746,7 +780,7 @@ export function buildLocalRemix(
     allEvidenceMoves.find((m) => m.code === defaultEvCode) ??
     allEvidenceMoves[0]!;
 
-  const legal = getLegalGuidance(filters.schoolForm, filters.subject);
+  const legal = catalog.legal(filters.schoolForm, filters.subject);
   const needsOral =
     legal.requiresOralPresentationForReplacement &&
     evidenceMove.code !== 'E 01';
@@ -763,49 +797,96 @@ export function buildLocalRemix(
     coreMove.code !== 'S 01' &&
     evidenceMove.code !== 'E 01'
   ) {
-    couplingNote =
-      'Achtung bei K 01 („Ohne KI“): Ohne beaufsichtigtes Präsenz-Setting (S 01) oder Echtzeit-Evidenz (E 01) bleibt das KI-Verbot außerhalb des Klassenraums nicht überprüfbar.';
+    couplingNote = remixTexts.couplingNoteForbidden;
   } else if (needsOral) {
-    couplingNote = `Hinweis für ${SCHOOL_FORMS[filters.schoolForm].name}: Für den Ersatz einer schriftlichen Lernkontrolle verlangt der Erlass zusätzlich eine mündliche Präsentation (ergänze E 01 Echtzeit-Evidenz / Kurzkolloquium).`;
+    couplingNote = fill(remixTexts.couplingNoteOral, {
+      schoolForm: catalog.schoolForms[filters.schoolForm].name,
+    });
   } else {
-    couplingNote = `Setzung (${settingMove.code} ${settingMove.name}) und Evidenzzug (${evidenceMove.code} ${evidenceMove.name}) greifen tragfähig ineinander.`;
+    couplingNote = fill(remixTexts.couplingNoteOk, {
+      settingCode: settingMove.code,
+      settingName: settingMove.name,
+      evidenceCode: evidenceMove.code,
+      evidenceName: evidenceMove.name,
+    });
   }
 
   const corePerformance =
     input.corePerformance.trim() ||
-    `Eigenständig zu ${filters.topic.trim() || SUBJECTS[filters.subject].name} fachlich begründet urteilen, Entscheidungen treffen und den eigenen Lösungsweg vertreten.`;
+    fill(remixTexts.defaultCorePerformance, {
+      subject:
+        filters.topic.trim() || catalog.subjects[filters.subject].name,
+    });
 
-  const topFormats = scoreFormats(filters)
+  const topFormats = scoreFormats(filters, catalog)
     .slice(0, 3)
     .map((s) => s.format.title);
 
+  const taskTemplateVars = {
+    originalTask: rawTask,
+    coreMoveCode: coreMove.code,
+    settingCode: settingMove.code,
+    evidenceMoveCode: evidenceMove.code,
+    corePerformance,
+    settingName: settingMove.name,
+    settingDescription: settingMove.description,
+    coreMoveName: coreMove.name,
+    coreMoveDescription: coreMove.description,
+    evidenceMoveName: evidenceMove.name,
+    evidenceMoveDescription: evidenceMove.description,
+  };
   const isSie = filters.studentAddress === 'sie';
-  const remixedStudentTask = isSie
-    ? `Ausgangsauftrag: ${rawTask}\n\nWeiterentwickelte Aufgabenstellung (${coreMove.code} · ${settingMove.code} · ${evidenceMove.code}):\n1. Ziel & Kriterien: Vor Arbeitsbeginn erhalten Sie das Bewertungsraster zur Kernleistung („${corePerformance}“).\n2. Bearbeitung & KI-Regel (${settingMove.name}): ${settingMove.description} Gestalten Sie Ihren Arbeitsweg nach dem Schwerpunkt „${coreMove.name}“ (${coreMove.description}).\n3. Zwischenfeedback & Überarbeitung: Holen Sie zu Ihrem Zwischenstand eine kriteriengeleitete Rückmeldung ein und dokumentieren Sie Ihre Überarbeitung.\n4. Nachweis der Eigenleistung (${evidenceMove.name}): ${evidenceMove.description} Schließen Sie mit einer kurzen Reflexion Ihres Vorgehens ab.`
-    : `Ausgangsauftrag: ${rawTask}\n\nWeiterentwickelte Aufgabenstellung (${coreMove.code} · ${settingMove.code} · ${evidenceMove.code}):\n1. Ziel & Kriterien: Vor Arbeitsbeginn kennst du das Bewertungsraster zur Kernleistung („${corePerformance}“).\n2. Bearbeitung & KI-Regel (${settingMove.name}): ${settingMove.description} Arbeite nach dem Schwerpunkt „${coreMove.name}“ (${coreMove.description}).\n3. Zwischenfeedback & Überarbeitung: Hole zu deinem Zwischenstand eine Rückmeldung ein und halte fest, was du daraufhin verbessert hast.\n4. Nachweis deiner Eigenleistung (${evidenceMove.name}): ${evidenceMove.description} Schließe mit einer kurzen Reflexion deines Vorgehens ab.`;
+  const remixedStudentTask = fill(
+    isSie ? remixTexts.taskFormal : remixTexts.taskInformal,
+    taskTemplateVars,
+  );
 
-  const title = `Aufgaben-Remix: ${rawTask.slice(0, 52)}${rawTask.length > 52 ? ' …' : ''}`;
+  const title = fill(remixTexts.titlePrefix, {
+    task: `${rawTask.slice(0, 52)}${rawTask.length > 52 ? ' …' : ''}`,
+  });
+
   const summaryText = [
     title,
-    `Rahmen: ${buildContextLabel(filters)}`,
+    `${texts.summary.frame}: ${buildContextLabel(filters, catalog)}`,
     '',
-    `1. Stresstest (KI-Anfälligkeit: ${susceptibility}): ${susceptibilityReason}`,
-    `2. Kernleistung: ${corePerformance}`,
-    `3. Gewählte Züge (Aufgaben-Remix 5×4):`,
-    `- Setzung (WOMIT): ${settingMove.code} ${settingMove.name} – ${settingMove.description}`,
-    `- Zug im Kern: ${coreMove.code} ${coreMove.name} – ${coreMove.description}`,
-    `- Zug in WORAN: ${evidenceMove.code} ${evidenceMove.name} – ${evidenceMove.description}`,
-    `- Kopplungs-Check: ${couplingPassed ? 'Bestanden' : 'Nachschärfen empfohlen'} – ${couplingNote}`,
+    fill(remixTexts.summaryStress, {
+      value: susceptibilityLabel,
+      reason: susceptibilityReason,
+    }),
+    fill(remixTexts.summaryCore, { core: corePerformance }),
+    remixTexts.summaryMovesHeading,
+    fill(remixTexts.summarySettingMove, {
+      code: settingMove.code,
+      name: settingMove.name,
+      description: settingMove.description,
+    }),
+    fill(remixTexts.summaryCoreMoveHeading, {
+      code: coreMove.code,
+      name: coreMove.name,
+      description: coreMove.description,
+    }),
+    fill(remixTexts.summaryEvidenceMoveHeading, {
+      code: evidenceMove.code,
+      name: evidenceMove.name,
+      description: evidenceMove.description,
+    }),
+    fill(remixTexts.summaryCouplingMove, {
+      result: couplingPassed
+        ? remixTexts.couplingPassedLabel
+        : remixTexts.couplingSharpenLabel,
+      note: couplingNote,
+    }),
     '',
-    '4. Umgebaute Aufgabenstellung (inkl. der 3 Konstanten):',
+    remixTexts.summaryRebuiltHeading,
     remixedStudentTask,
     '',
-    `Passende Formate aus der Werkstatt: ${topFormats.join(' · ')}`,
+    fill(remixTexts.summaryFormats, { formats: topFormats.join(' · ') }),
   ].join('\n');
 
   return {
     title,
     susceptibility,
+    susceptibilityLabel,
     susceptibilityReason,
     corePerformance,
     settingMove,
@@ -818,3 +899,17 @@ export function buildLocalRemix(
     summaryText,
   };
 }
+
+/** Anzeige-Label der KI-Anfaelligkeit in der aktiven Sprache. */
+export function susceptibilityLabel(
+  value: Susceptibility,
+  catalog: Catalog = deCatalog,
+): string {
+  const { remix } = catalog.texts;
+  return value === 'hoch'
+    ? remix.susceptibilityHigh
+    : value === 'mittel'
+      ? remix.susceptibilityMedium
+      : remix.susceptibilityLow;
+}
+

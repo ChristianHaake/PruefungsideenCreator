@@ -1,11 +1,7 @@
 import { Scale } from 'lucide-react';
-import {
-  getLegalGuidance,
-  SCHOOL_FORMS,
-  type SchoolFormId,
-  type SubjectId,
-} from '../data/curriculaNds';
+import type { SchoolFormId, SubjectId } from '../data/curriculaNds';
 import type { GlossaryEntry } from '../data/remixAndGlossary';
+import { useCatalog } from '../data/catalogHooks';
 import { useT } from '../i18n/context';
 import { GlossaryText } from './GlossaryText';
 
@@ -23,8 +19,9 @@ export function LegalBanner({
   onSelectGlossaryTerm,
 }: LegalBannerProps) {
   const t = useT();
-  const guidance = getLegalGuidance(schoolForm, subject);
-  const sfName = SCHOOL_FORMS[schoolForm].name;
+  const catalog = useCatalog();
+  const guidance = catalog.legal(schoolForm, subject);
+  const sfName = catalog.schoolForms[schoolForm].name;
 
   return (
     <section className="legal-banner" aria-labelledby="legal-banner-heading">

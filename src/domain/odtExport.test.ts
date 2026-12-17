@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { unzipSync } from 'fflate';
 import { EXAM_FORMATS } from '../data/formatsCatalog';
+import { deCatalog } from '../data/catalog';
 import { buildExportDocument } from './exportDocument';
 import { buildOdtFilename, renderOdt } from './odtExport';
 import { createEmptyProject } from './projectCodec';
@@ -18,6 +19,8 @@ function sampleProject() {
       context: 'Oberschule, Jg. 8, Deutsch – Klimawandel',
       text: 'Zusammenfassung',
       savedAt: '2026-12-16T09:00:00.000Z',
+      locale: 'de',
+      contextLocale: 'de',
     },
   ];
   return project;
@@ -32,7 +35,7 @@ const REQUIRED_FILES = [
 
 describe('odtExport', () => {
   it('stores the uncompressed mimetype entry first in the ZIP', async () => {
-    const bytes = await renderOdt(buildExportDocument(sampleProject()));
+    const bytes = await renderOdt(buildExportDocument(sampleProject(), deCatalog));
 
     // Lokaler Dateiheader beginnt bei Offset 0: PK\x03\x04 + 26 fixe Bytes + Name.
     expect([bytes[0], bytes[1]]).toEqual([0x50, 0x4b]);
@@ -48,7 +51,7 @@ describe('odtExport', () => {
   });
 
   it('contains all required ODF parts and the manifest', async () => {
-    const bytes = await renderOdt(buildExportDocument(sampleProject()));
+    const bytes = await renderOdt(buildExportDocument(sampleProject(), deCatalog));
     const files = unzipSync(bytes);
 
     for (const path of REQUIRED_FILES) {
@@ -60,7 +63,7 @@ describe('odtExport', () => {
   });
 
   it('contains meta, headings and tasks in content.xml', async () => {
-    const bytes = await renderOdt(buildExportDocument(sampleProject()));
+    const bytes = await renderOdt(buildExportDocument(sampleProject(), deCatalog));
     const content = new TextDecoder().decode(
       unzipSync(bytes)['content.xml'],
     );
@@ -74,7 +77,7 @@ describe('odtExport', () => {
 
   it('names generator and date in meta.xml', async () => {
     const bytes = await renderOdt(
-      buildExportDocument(sampleProject(), {
+      buildExportDocument(sampleProject(), deCatalog, {
         datum: '2026-12-17T10:00:00.000Z',
       }),
     );

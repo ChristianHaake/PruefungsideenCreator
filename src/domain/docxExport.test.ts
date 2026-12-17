@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { unzipSync } from 'fflate';
 import { EXAM_FORMATS } from '../data/formatsCatalog';
+import { deCatalog } from '../data/catalog';
 import { buildExportDocument } from './exportDocument';
 import { buildDocxFilename, renderDocx } from './docxExport';
 import { createEmptyProject } from './projectCodec';
@@ -18,6 +19,8 @@ function sampleProject() {
       context: 'Oberschule, Jg. 8, Deutsch – Klimawandel',
       text: 'Zusammenfassung',
       savedAt: '2026-12-16T09:00:00.000Z',
+      locale: 'de',
+      contextLocale: 'de',
     },
   ];
   return project;
@@ -33,7 +36,7 @@ const REQUIRED_FILES = [
 
 describe('docxExport', () => {
   it('produces a ZIP with all required OOXML parts', async () => {
-    const doc = buildExportDocument(sampleProject(), {
+    const doc = buildExportDocument(sampleProject(), deCatalog, {
       datum: '2026-12-17T10:00:00.000Z',
     });
     const bytes = await renderDocx(doc);
@@ -46,7 +49,7 @@ describe('docxExport', () => {
 
   it('contains headings, task impulse and meta in document.xml', async () => {
     // Festes Datum: Der Lauf darf nicht von Tageszeit oder Zeitzone abhaengen.
-    const doc = buildExportDocument(sampleProject(), {
+    const doc = buildExportDocument(sampleProject(), deCatalog, {
       datum: '2026-12-17T10:00:00.000Z',
     });
     const bytes = await renderDocx(doc);
@@ -63,7 +66,7 @@ describe('docxExport', () => {
   it('escapes XML special characters', async () => {
     const project = sampleProject();
     project.filters.topic = 'Drogen & Co: "Kritisch"';
-    const doc = buildExportDocument(project, {
+    const doc = buildExportDocument(project, deCatalog, {
       datum: '2026-12-17T10:00:00.000Z',
     });
     const bytes = await renderDocx(doc);

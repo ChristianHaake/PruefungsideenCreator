@@ -1,23 +1,7 @@
 import { RotateCcw } from 'lucide-react';
-import {
-  getCompetenciesForSelection,
-  getSubjectsForSchoolForm,
-  SCHOOL_FORMS,
-  type SchoolFormId,
-  type SubjectId,
-} from '../data/curriculaNds';
-import {
-  AGILE_METHODS,
-  AI_ROLE_OPTIONS,
-  K4_LABELS,
-  SLIDER_DIMENSIONS,
-  SOCIAL_OPTIONS,
-  TECH_OPTIONS,
-  TIME_OPTIONS,
-  type AgileMethodId,
-  type GlossaryEntry,
-  type K4Id,
-} from '../data/remixAndGlossary';
+import type { SchoolFormId, SubjectId } from '../data/curriculaNds';
+import type { AgileMethodId, GlossaryEntry, K4Id } from '../data/remixAndGlossary';
+import { useCatalog } from '../data/catalogHooks';
 import type { PlannerFilters } from '../domain/plannerEngine';
 import { useT } from '../i18n/context';
 import type { UiKey } from '../i18n/ui';
@@ -56,22 +40,35 @@ export function PlannerSidebar({
   onSelectGlossaryTerm,
 }: PlannerSidebarProps) {
   const t = useT();
-  const sf = SCHOOL_FORMS[filters.schoolForm];
+  const catalog = useCatalog();
+  const sf = catalog.schoolForms[filters.schoolForm];
   const [minGrade, maxGrade] = sf.gradeRange;
   const grades = Array.from(
     { length: maxGrade - minGrade + 1 },
     (_, i) => minGrade + i,
   );
-  const availableSubjects = getSubjectsForSchoolForm(
-    filters.schoolForm,
-    filters.grade,
-  );
-  const { competencies, source: kcSource } = getCompetenciesForSelection(
+  const availableSubjects = Object.values(catalog.subjects).filter((sub) => {
+    if (!sf.subjects.includes(sub.id)) return false;
+    // Sachunterricht nur bis Jg. 4 in der Foerderschule Lernen
+    if (sf.id === 'fl' && sub.id === 'su' && filters.grade > 4) return false;
+    if (
+      sf.id === 'fl' &&
+      ['bio', 'ek', 'gesch', 'pol', 'wi'].includes(sub.id) &&
+      filters.grade <= 4
+    ) {
+      return false;
+    }
+    const minGrade = sub.minGradeByForm?.[sf.id];
+    return minGrade === undefined || filters.grade >= minGrade;
+  });
+  const { competencies, source: kcSource } = catalog.competenciesForSelection(
     filters.schoolForm,
     filters.subject,
     filters.grade,
   );
-  const activeAiOption = AI_ROLE_OPTIONS.find((a) => a.id === filters.aiRole);
+  const activeAiOption = catalog.aiRoleOptions.find(
+    (a) => a.id === filters.aiRole,
+  );
 
   return (
     <aside className="planner-sidebar" aria-label={t('plannerFiltersAria')}>
@@ -99,9 +96,9 @@ export function PlannerSidebar({
                 })
               }
             >
-              {Object.values(SCHOOL_FORMS).map((form) => (
+              {Object.values(catalog.schoolForms).map((form) => (
                 <option key={form.id} value={form.id}>
-                  {form.name}
+                  {catalog.schoolForms[form.id].name}
                 </option>
               ))}
             </select>
@@ -117,7 +114,7 @@ export function PlannerSidebar({
                 onChange={(event) =>
                   onUpdateFilters({
                     subject: event.target.value as SubjectId,
-                    selectedCompetencies: [],
+                    selectedCompetencyIds: [],
                   })
                 }
               >
@@ -205,18 +202,18 @@ export function PlannerSidebar({
             </span>
             <div className="chip-group" role="group" aria-labelledby="pic-kc-label">
               {competencies.map((comp) => {
-                const pressed = filters.selectedCompetencies.includes(comp.label);
+                const pressed = filters.selectedCompetencyIds.includes(comp.id);
                 return (
                   <button
-                    key={comp.label}
+                    key={comp.id}
                     type="button"
                     className="filter-chip"
                     aria-pressed={pressed}
                     onClick={() =>
                       onUpdateFilters({
-                        selectedCompetencies: toggleItem(
-                          filters.selectedCompetencies,
-                          comp.label,
+                        selectedCompetencyIds: toggleItem(
+                          filters.selectedCompetencyIds,
+                          comp.id,
                         ),
                       })
                     }
@@ -236,7 +233,7 @@ export function PlannerSidebar({
               {t('plannerK4Label')}
             </span>
             <div className="chip-group" role="group" aria-labelledby="pic-k4-label">
-              {(Object.entries(K4_LABELS) as [K4Id, string][]).map(
+              {(Object.entries(catalog.k4Labels) as [K4Id, string][]).map(
                 ([id, label]) => {
                   const pressed = filters.selectedK4.includes(id);
                   return (
@@ -274,7 +271,7 @@ export function PlannerSidebar({
               role="radiogroup"
               aria-labelledby="pic-time-label"
             >
-              {TIME_OPTIONS.map((opt) => (
+              {catalog.timeOptions.map((opt) => (
                 <button
                   key={opt.id}
                   type="button"
@@ -295,7 +292,7 @@ export function PlannerSidebar({
               role="radiogroup"
               aria-labelledby="pic-social-label"
             >
-              {SOCIAL_OPTIONS.map((opt) => (
+              {catalog.socialOptions.map((opt) => (
                 <button
                   key={opt.id}
                   type="button"
@@ -318,7 +315,7 @@ export function PlannerSidebar({
               role="radiogroup"
               aria-labelledby="pic-tech-label"
             >
-              {TECH_OPTIONS.map((opt) => (
+              {catalog.techOptions.map((opt) => (
                 <button
                   key={opt.id}
                   type="button"
@@ -335,7 +332,7 @@ export function PlannerSidebar({
           <div className="field-group">
             <span id="pic-ai-label" className="group-label">
               {t('plannerAiRolePrefix')}
-              <GlossaryText text="Setzung" onSelectTerm={onSelectGlossaryTerm} />
+              <GlossaryText text={catalog.glossary.find((g) => g.id === 'setzung')?.term ?? 'Setzung'} onSelectTerm={onSelectGlossaryTerm} />
               {t('plannerAiRoleSuffix')}
             </span>
             <div
@@ -343,7 +340,7 @@ export function PlannerSidebar({
               role="radiogroup"
               aria-labelledby="pic-ai-label"
             >
-              {AI_ROLE_OPTIONS.map((opt) => (
+              {catalog.aiRoleOptions.map((opt) => (
                 <button
                   key={opt.id}
                   type="button"
@@ -380,11 +377,11 @@ export function PlannerSidebar({
                 {t('plannerSlidersHint')}
               </p>
               <div className="slider-list">
-                {SLIDER_DIMENSIONS.map((dim, idx) => {
+                {catalog.sliderDimensions.map((dim, idx) => {
                   const val = filters.sliders[idx] ?? 2;
                   const inputId = `pic-slider-${idx}`;
                   return (
-                    <div key={dim.title} className="slider-row">
+                    <div key={`${dim.title}-${idx}`} className="slider-row">
                       <label htmlFor={inputId} className="slider-row__title">
                         {dim.title}
                       </label>
@@ -420,7 +417,7 @@ export function PlannerSidebar({
                 className="secondary-btn"
                 onClick={() =>
                   onUpdateFilters({
-                    sliders: SLIDER_DIMENSIONS.map(() => 2),
+                    sliders: catalog.sliderDimensions.map(() => 2),
                   })
                 }
               >
@@ -436,7 +433,7 @@ export function PlannerSidebar({
             </span>
             <div className="chip-group" role="group" aria-labelledby="pic-agile-label">
               {(
-                Object.entries(AGILE_METHODS) as [
+                Object.entries(catalog.agileMethods) as [
                   AgileMethodId,
                   { label: string; description: string },
                 ][]

@@ -101,19 +101,19 @@ Liefere die Antwort auf Deutsch in diesen fünf Abschnitten:
 
 ## Optionale Projektdatei (`.pruefungsideen`)
 
-Frage die Lehrkraft, ob zusätzlich eine importierbare Projektdatei erzeugt werden soll. Spiegele im Block `remix` die gewählte Aufgabe, Kernleistung, den Kernzug und den Evidenzzug. Die Ansprache muss zu `studentAddress` passen (`du` oder `sie`). Grenzen: maximal `2 MB`, `originalTask` höchstens `4000` Zeichen, `corePerformance` höchstens `500` Zeichen.
+Frage die Lehrkraft, ob zusätzlich eine importierbare Projektdatei erzeugt werden soll. Spiegele im Block `remix` die gewählte Aufgabe, Kernleistung, den Kernzug und den Evidenzzug. Die Ansprache muss zu `studentAddress` passen (`du` oder `sie`). Kompetenzbezüge tragen in Schema-Version 2 sprachneutrale IDs der Form `<subject>:<stage>:<index>` (zum Beispiel `de:sek1:0`). Grenzen: maximal `2 MB`, `originalTask` höchstens `4000` Zeichen, `corePerformance` höchstens `500` Zeichen.
 
 ```json
 {
   "format": "haak3.pruefungsideen",
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "updatedAt": "2026-12-16T12:00:00.000Z",
   "filters": {
     "schoolForm": "obs",
     "subject": "de",
     "grade": 8,
     "topic": "Kurzgeschichten",
-    "selectedCompetencies": ["Sprechen und Zuhören", "Schreiben"],
+    "selectedCompetencyIds": ["de:sek1:0", "de:sek1:1"],
     "selectedK4": ["o", "r"],
     "timeFrame": "2",
     "socialForm": "x",

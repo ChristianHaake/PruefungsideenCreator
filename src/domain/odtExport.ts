@@ -52,9 +52,9 @@ function renderAbschnittXml(abschnitt: ExportAbschnitt): string {
 function contentXml(doc: ExportDocument): string {
   const officeText: string[] = [
     heading(doc.meta.titel, 1),
-    para(`Rahmen: ${doc.rahmenLabel}`),
+    para(`${doc.labels.context}: ${doc.rahmenLabel}`),
     para(
-      `Datum: ${formatExportDate(doc.meta.datum)} · Ansprache: ${doc.marke === 'sie' ? 'Sie' : 'du/ihr'}`,
+      `${doc.labels.date}: ${formatExportDate(doc.meta.datum)} · ${doc.labels.address}: ${doc.marke === 'sie' ? doc.labels.addressFormal : doc.labels.addressInformal}`,
     ),
   ];
   for (const abschnitt of doc.abschnitte) {

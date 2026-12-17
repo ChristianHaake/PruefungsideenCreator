@@ -1,5 +1,5 @@
 import { ClipboardCopy, Download } from 'lucide-react';
-import { SKILLS } from '../content/skills';
+import { useCatalog } from '../data/catalogHooks';
 import { useT } from '../i18n/context';
 
 interface SkillLibraryProps {
@@ -12,6 +12,7 @@ export function SkillLibrary({
   onDownloadFile,
 }: SkillLibraryProps) {
   const t = useT();
+  const catalog = useCatalog();
   return (
     <section className="skill-library" aria-labelledby="skill-library-heading">
       <h2 id="skill-library-heading">{t('skillLibraryTitle')}</h2>
@@ -29,7 +30,7 @@ export function SkillLibrary({
       </ol>
 
       <div className="skill-list">
-        {SKILLS.map((skill) => (
+        {catalog.skills.map((skill) => (
           <article
             key={skill.id}
             className="skill-card"

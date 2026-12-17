@@ -98,6 +98,13 @@ export interface RemixMove {
   description: string;
 }
 
+/** Eine Dimension der 5×4-Matrix mit ihren vier Zuegen. */
+export interface RemixDimension {
+  key: 'Z' | 'D' | 'S' | 'K' | 'E';
+  title: string;
+  moves: readonly { code: string; name: string; description: string }[];
+}
+
 /**
  * Adaptiert nach dem Modell „Aufgaben-Remix 5×4“ (Version 2.2) von Hauke Pölert
  * (unterrichten.digital, CC BY-SA 4.0), Weiterentwicklung des 3×3-Modells von

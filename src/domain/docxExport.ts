@@ -70,9 +70,9 @@ function stylesXml(): string {
 function documentXml(doc: ExportDocument): string {
   const body: string[] = [
     paragraph(doc.meta.titel, 'Title'),
-    paragraph(`Rahmen: ${doc.rahmenLabel}`),
+    paragraph(`${doc.labels.context}: ${doc.rahmenLabel}`),
     paragraph(
-      `Datum: ${formatExportDate(doc.meta.datum)} · Ansprache: ${doc.marke === 'sie' ? 'Sie' : 'du/ihr'}`,
+      `${doc.labels.date}: ${formatExportDate(doc.meta.datum)} · ${doc.labels.address}: ${doc.marke === 'sie' ? doc.labels.addressFormal : doc.labels.addressInformal}`,
     ),
   ];
   for (const abschnitt of doc.abschnitte) {

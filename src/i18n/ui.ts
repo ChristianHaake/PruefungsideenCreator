@@ -243,6 +243,12 @@ const de = {
   legalFrame: 'Rahmen',
   legalDecreeFrame: 'Erlassrahmen',
   gradeShort: 'Jahrgang {n}',
+  statusCatalogFallback:
+    'Katalog auf {language} konnte nicht geladen werden. Es werden deutsche Inhalte angezeigt.',
+  statusMigrationDropped:
+    '{n} Kompetenzbereiche aus der alten Projektdatei konnten keiner Kerncurriculum-Kompetenz zugeordnet werden und wurden entfernt.',
+  bookmarkLocaleBadge: 'Sprache: {label}',
+  bookmarkContextLocaleBadge: 'Kontext: {label}',
 } as const;
 
 export type UiKey = keyof typeof de;
@@ -486,6 +492,12 @@ const en: Record<UiKey, string> = {
   legalFrame: 'Framework',
   legalDecreeFrame: 'Decree framework',
   gradeShort: 'Grade {n}',
+  statusCatalogFallback:
+    'The {language} catalog could not be loaded. German content is shown instead.',
+  statusMigrationDropped:
+    '{n} competency areas from the old project file could not be matched to a curriculum competency and were removed.',
+  bookmarkLocaleBadge: 'Language: {label}',
+  bookmarkContextLocaleBadge: 'Context: {label}',
 };
 
 const fr: Record<UiKey, string> = {
@@ -726,6 +738,12 @@ const fr: Record<UiKey, string> = {
   legalFrame: 'Cadre',
   legalDecreeFrame: 'Cadre réglementaire',
   gradeShort: 'Niveau {n}',
+  statusCatalogFallback:
+    'Impossible de charger le catalogue en {language}. Les contenus allemands s’affichent à la place.',
+  statusMigrationDropped:
+    '{n} domaines de compétence de l’ancien fichier de projet n’ont pas pu être attribués à une compétence du curriculum et ont été supprimés.',
+  bookmarkLocaleBadge: 'Langue : {label}',
+  bookmarkContextLocaleBadge: 'Contexte : {label}',
 };
 
 const es: Record<UiKey, string> = {
@@ -966,6 +984,12 @@ const es: Record<UiKey, string> = {
   legalFrame: 'Marco',
   legalDecreeFrame: 'Marco normativo',
   gradeShort: 'Curso {n}',
+  statusCatalogFallback:
+    'No se pudo cargar el catálogo en {language}. Se muestran los contenidos en alemán.',
+  statusMigrationDropped:
+    '{n} áreas de competencia del archivo de proyecto antiguo no se pudieron asignar a ninguna competencia del currículo y se eliminaron.',
+  bookmarkLocaleBadge: 'Idioma: {label}',
+  bookmarkContextLocaleBadge: 'Contexto: {label}',
 };
 
 const nl: Record<UiKey, string> = {
@@ -1206,6 +1230,12 @@ const nl: Record<UiKey, string> = {
   legalFrame: 'Kader',
   legalDecreeFrame: 'Besluitkader',
   gradeShort: 'Jaargang {n}',
+  statusCatalogFallback:
+    'De catalogus in het {language} kon niet worden geladen. Duitse inhoud wordt getoond.',
+  statusMigrationDropped:
+    '{n} competentiegebieden uit het oude projectbestand konden aan geen enkele curriculumcompetentie worden gekoppeld en zijn verwijderd.',
+  bookmarkLocaleBadge: 'Taal: {label}',
+  bookmarkContextLocaleBadge: 'Context: {label}',
 };
 
 const resources: Record<CreatorLocale, Record<UiKey, string>> = {
