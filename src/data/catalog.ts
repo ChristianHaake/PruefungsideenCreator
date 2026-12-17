@@ -523,6 +523,7 @@ function buildCatalog(
   locale: CreatorLocale,
   texts: CatalogTexts,
   formats: readonly ExamFormat[],
+  curriculaOverlay: CurriculaOverlay,
   subjects: Record<SubjectId, CatalogSubject>,
   competencyTags: Record<CompetencyTagId, string>,
   remix: ReturnType<typeof applyRemixOverlay>,
@@ -530,6 +531,17 @@ function buildCatalog(
   skills: readonly SkillEntry[],
 ): Catalog {
   const formatById = new Map(formats.map((f) => [f.id, f]));
+
+  const schoolForms = {} as Record<SchoolFormId, SchoolFormDef>;
+  for (const [id, def] of Object.entries(SCHOOL_FORMS) as [
+    SchoolFormId,
+    SchoolFormDef,
+  ][]) {
+    schoolForms[id] = {
+      ...def,
+      name: curriculaOverlay.schoolForms?.[id] ?? def.name,
+    };
+  }
 
   const competencyIndex = new Map<
     string,
@@ -565,7 +577,7 @@ function buildCatalog(
     texts,
     formats,
     formatById,
-    schoolForms: SCHOOL_FORMS,
+    schoolForms,
     subjects,
     competencyTags,
     k4Labels: remix.k4Labels,
@@ -597,6 +609,7 @@ export const deCatalog: Catalog = buildCatalog(
   'de',
   DE_TEXTS,
   EXAM_FORMATS,
+  {},
   buildSubjects({}),
   { ...COMPETENCY_TAG_LABELS },
   applyRemixOverlay({}),
@@ -660,6 +673,7 @@ export async function loadCatalog(locale: CreatorLocale): Promise<Catalog> {
       locale,
       mergeTexts(DE_TEXTS, overlays.texts),
       applyFormatsOverlay(overlays.formats),
+      overlays.curricula,
       buildSubjects(overlays.curricula),
       { ...COMPETENCY_TAG_LABELS, ...(overlays.curricula.competencyTags ?? {}) },
       remix,

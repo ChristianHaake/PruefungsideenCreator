@@ -99,9 +99,7 @@ export function BookmarkSection({
                 currentContext.length > 0 && item.context !== currentContext;
               const localeLabel = (code: string) =>
                 LOCALES.find((meta) => meta.code === code)?.label ?? code;
-              const showsLocale =
-                item.locale !== locale &&
-                item.locale !== item.contextLocale;
+              const showsLocale = item.locale !== locale;
               const showsContextLocale =
                 item.contextLocale !== locale &&
                 item.contextLocale !== item.locale;

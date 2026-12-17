@@ -45,6 +45,15 @@ test.describe('Sprachwahl und lokalisierte Inhalte (#19, #20)', () => {
     await expect(page).toHaveTitle(
       'PruefungsideenCreator — Develop exam ideas locally in the browser',
     );
+    await expect(
+      page.getByRole('radio', { name: 'Neutral / informal (secondary)' }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('radio', { name: 'Formal (upper secondary)' }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('contentinfo').getByRole('link', { name: 'More apps' }),
+    ).toBeVisible();
 
     // Projektinhalt bleibt waehrend und nach dem Sprachwechsel unveraendert.
     await expect(topic).toHaveValue('Klimawandel');
@@ -68,7 +77,7 @@ test.describe('Sprachwahl und lokalisierte Inhalte (#19, #20)', () => {
     await expect(page.locator('main h1')).toHaveText(
       'Conditions générales d’utilisation',
     );
-    await expect(page.locator('main')).toContainText(
+    await expect(page.locator("main")).toContainText(
       'Cette traduction française a été générée par une intelligence artificielle. Seule la version allemande fait foi.',
     );
     await expect(page).toHaveTitle(/^Conditions \| PruefungsideenCreator$/);
@@ -102,5 +111,54 @@ test.describe('Sprachwahl und lokalisierte Inhalte (#19, #20)', () => {
     await backLink.click();
     await expect(page).toHaveURL(/\/$/);
     await expect(page.getByRole('combobox', { name: 'Idioma' })).toHaveValue('es');
+  });
+});
+
+test.describe('Katalog-Lokalisierung (M5, #31-#36)', () => {
+  test('Fachinhalte wechseln mit der Sprache und Merkliste bleibt erhalten', async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      window.localStorage.setItem('pic.intro-seen.v1', '1');
+    });
+    await page.goto('/');
+
+    const topic = page.locator('#pic-topic');
+    await topic.fill('Klimawandel');
+
+    // Deutscher Katalog: erster Kartenitel vor dem Sprachwechsel.
+    const firstCardTitle = page.locator('.format-card h3').first();
+    const germanTitle = (await firstCardTitle.textContent()) ?? '';
+
+    // Fachname in der Fachauswahl wechselt mit dem Katalog.
+    const subjectSelect = page.locator('#pic-subject');
+    const germanSubject = await subjectSelect.locator('option').first().textContent();
+
+    await page.getByRole('combobox', { name: 'Sprache' }).selectOption('en');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+
+    // Der Katalog folgt asynchron; danach weichen Fachtexte vom Deutschen ab.
+    await expect(firstCardTitle).not.toHaveText(germanTitle);
+    const englishSubject = await subjectSelect.locator('option').first().textContent();
+    expect(englishSubject).not.toBe(germanSubject);
+
+    // Projektinhalt (Thema) bleibt ueber den Katalogwechsel erhalten.
+    await expect(topic).toHaveValue('Klimawandel');
+
+    // Ein gemerkter Eintrag behaelt seine Sprache und zeigt die Markierung.
+    await page
+      .getByRole('button', { name: 'Bookmark', exact: true })
+      .first()
+      .click();
+    await expect(
+      page.getByRole('button', { name: 'Bookmarked', exact: true }).first(),
+    ).toBeVisible();
+
+    await page.getByRole('combobox', { name: 'Language' }).selectOption('de');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+    await expect(firstCardTitle).toHaveText(germanTitle);
+    await expect(
+      page.locator('.bookmark-list').locator('.bookmark-item__locale').first(),
+    ).toContainText('English');
   });
 });

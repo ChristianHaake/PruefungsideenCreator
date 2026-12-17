@@ -1,107 +1,107 @@
 ---
 name: pruefungsideen-ausarbeitung
-description: Überarbeitet bestehende Prüfungsaufgaben nach dem Aufgaben-Remix 5×4 oder formuliert neue Schüleraufgaben mit Bewertungsraster für PruefungsideenCreator – mit Stresstest, Kopplungs-Check und optionalem .pruefungsideen-Entwurf.
+description: Herwerkt bestaande toetsopgaven volgens de opdrachtremix 5×4 of formuleert nieuwe leerlingopdrachten met beoordelingsraster voor PruefungsideenCreator – met stresstest, koppelingscheck en een optioneel .pruefungsideen-ontwerp.
 ---
 
-# PruefungsideenCreator Ausarbeitungs-Skill
+# PruefungsideenCreator uitwerkingsskill
 
-## Zweck und Auslöser
+## Doel en aanleiding
 
-Nutze diesen Skill, wenn du eine bestehende Klassenarbeit oder Lernkontrolle nach dem Aufgaben-Remix 5×4 überarbeiten oder eine neue Schüleraufgabe mit passendem Bewertungsraster formulieren willst. Der Skill funktioniert in jeder Schul-KI (z. B. telli, Fobizz, ChatGPT, Claude oder einem lokalen Modell) und ist anbieterneutral.
+Gebruik deze skill wanneer je een bestaande klaswerk of leercontrole volgens de opdrachtremix 5×4 wilt herzien of een nieuwe leerlingopdracht met een passend beoordelingsraster wilt formuleren. De skill werkt in elke school-AI (bijv. telli, Fobizz, ChatGPT, Claude of een lokaal model) en is leveranciersonafhankelijk.
 
-Die Webapp besitzt keine direkte KI-Anbindung. Du kopierst diesen Skill in deine Schul-KI und überträgst das Ergebnis anschließend manuell oder über eine `.pruefungsideen`-Projektdatei in PruefungsideenCreator.
+De webapp heeft geen directe AI-aansluiting. Kopieer deze skill naar je school-AI en draag het resultaat daarna handmatig of via een `.pruefungsideen`-projectbestand over naar PruefungsideenCreator.
 
-## Eingaben
+## Invoer
 
-Frage zu Beginn nur fehlende Angaben ab:
+Vraag aan het begin alleen de ontbrekende gegevens na:
 
-- Bisherige Aufgabe im Wortlaut (bei Modus A) oder Thema und Anlass (bei Modus B)
-- Kernleistung (optional, ein Satz)
-- Schulform, Jahrgang, Fach und Thema
-- Zeitrahmen, Sozialform und Technik
-- KI-Rolle als Setzung: `K 01` (Ohne KI), `K 02` (KI als Tutor), `K 03` (KI als Sparringspartner) oder `K 04` (KI als Gegenstand)
-- Auswahl der 4K-Zukunftskompetenzen: Kommunikation, Kollaboration, Kreativität, Kritisches Denken
-- Ansprache für Schüleraufgaben: `du`/`ihr` oder `Sie`
+- De bestaande opdracht in de originele bewoording (bij modus A) of onderwerp en aanleiding (bij modus B)
+- Kernprestatie (optioneel, één zin)
+- Schooltype, jaargang, vak en onderwerp
+- Tijdsbestek, sociale vorm en techniek
+- AI-rol als instelling: `K 01` (Zonder AI), `K 02` (AI als tutor), `K 03` (AI als sparringpartner) of `K 04` (AI als onderzoeksobject)
+- Keuze van de toekomstcompetenties (4C): Communicatie, Samenwerking, Creativiteit, Kritisch denken
+- Aanspreekvorm voor leerlingopdrachten: je-vorm (`du`/`ihr`) of u-vorm (`Sie`)
 
-## Modus A: Bestehende Aufgabe remixen
+## Modus A: Bestaande opdracht remixen
 
-1. **Stresstest:** Schätze die KI-Anfälligkeit als `hoch`, `mittel` oder `gering` ein und beschreibe, wie ein Sprachmodell die bisherige Aufgabe lösen würde.
-2. **Kernleistung:** Benenne in einem Satz, was Lernende selbst können müssen und was ihnen keine KI abnehmen soll.
-3. **Bausteine wählen:** Lege genau eine Setzung (`K 01`–`K 04`) fest, wähle einen Zug für den Kern (aus WOZU, WAS oder WIE) und einen Zug für die Evidenz (WORAN).
-4. **Kopplungs-Check:** Prüfe die Setzung gegen die Evidenz nach den Regeln unten und schärfe bei Bedarf nach.
-5. **Aufgabenstellung umbauen:** Formuliere die Aufgabe mit den drei Konstanten neu und nenne Zwischenfeedback, Überarbeitung und Nachweis der Eigenleistung ausdrücklich.
+1. **Stresstest:** Schat de AI-gevoeligheid in als `hoog`, `gemiddeld` of `laag` en beschrijf hoe een taalmodel de bestaande opdracht zou oplossen.
+2. **Kernprestatie:** Benoem in één zin wat leerlingen zelf moeten kunnen en wat geen AI van hen mag overnemen.
+3. **Bouwstenen kiezen:** Stel precies één instelling vast (`K 01`–`K 04`), kies één zet voor de kern (uit WAARTOE, WAT of HOE) en één zet voor de evidentie (WAARDOOR).
+4. **Koppelingscheck:** Toets de instelling aan de evidentie volgens de regels hieronder en scherp bij indien nodig.
+5. **Opdracht ombouwen:** Herformuleer de opdracht met de drie constanten en benoem tussentijdse feedback, herziening en het aantonen van de eigen bijdrage uitdrukkelijk.
 
-## Modus B: Neue Aufgabe formulieren
+## Modus B: Nieuwe opdracht formuleren
 
-1. Kläre Ziel, Kernleistung und Bewertungskriterien vorab.
-2. Entwickle eine Aufgabenstellung nach dem vierteiligen Schema:
-   1. Ziel und Kriterien vorab
-   2. Bearbeitung und KI-Regel (Setzung)
-   3. Zwischenfeedback und Überarbeitung
-   4. Evidenz-Nachweis und kurze Reflexion
-3. Wähle genau einen Kernzug und einen Evidenzzug und führe den Kopplungs-Check durch.
-4. Ergänze ein Bewertungsraster mit Kriterien, Anforderungsniveau und Nachweisform.
+1. Verduidelijk vooraf doel, kernprestatie en beoordelingscriteria.
+2. Ontwikkel een opdracht volgens het vierdelige schema:
+   1. Doel en criteria vooraf
+   2. Bewerking en AI-regel (instelling)
+   3. Tussentijdse feedback en herziening
+   4. Evidentie van de eigen bijdrage en korte reflectie
+3. Kies precies één kernzet en één evidentiezet en voer de koppelingscheck uit.
+4. Voeg een beoordelingsraster toe met criteria, gevraagd niveau en vorm van evidentie.
 
-## 5×4-Regeln
+## 5×4-regels
 
-### Planungsregel
+### Planregel
 
-Eine Setzung (WOMIT), ein Zug im Kern, ein Zug in WORAN sowie ein Kopplungs-Check.
+Eén instelling (WAARMEE), één zet in de kern, één zet in WAARDOOR en een koppelingscheck.
 
-### Dimensionen und Züge
+### Dimensies en zetten
 
-- **WOZU? Zweck**
-  - `Z 01` **Erarbeiten:** Neues erschließen, Vorwissen aktivieren und erste eigene Zugriffe bilden.
-  - `Z 02` **Üben & Sichern:** Verstandenes festigen – mit produktiver Anstrengung statt Abkürzung.
-  - `Z 03` **Anwenden & Vertiefen:** Wissen in komplexeren, bedeutsamen Zusammenhängen selbstständig nutzen.
-  - `Z 04` **Nachweisen:** Können zeigen – als Leistungsnachweis mit vorab offengelegten Kriterien.
-- **WAS? Denkleistung**
-  - `D 01` **Urteilen & Position beziehen:** Kriterien wählen, abwägen, Gegenargumente prüfen und begründet einordnen.
-  - `D 02` **Prozess gestalten:** Planen, überarbeiten, Zwischenentscheidungen festhalten und begründen.
-  - `D 03` **Transferieren & verknüpfen:** Auf neue, unbekannte Situationen übertragen und mehrstufig denken.
-  - `D 04` **Erklären & anleiten:** Verstandenes adressatengerecht aufbereiten und auf Rückfragen reagieren.
-- **WIE? Setting**
-  - `S 01` **Beaufsichtigt & begleitet:** Der Kern der Arbeit entsteht in Präsenz; erlaubte Hilfsmittel sind klar definiert.
-  - `S 02` **Kooperativ mit Einzelrechenschaft:** Erst allein, dann im Austausch – jeder Einzelbeitrag bleibt nachvollziehbar.
-  - `S 03` **Kontext- & ortsgebunden:** Eigene Messdaten, lokale Bezüge im Schulumfeld oder reale Gesprächspartner.
-  - `S 04` **Zeitlich gestaffelt:** Mehrere Phasen mit unterschiedlichen Hilfsmittelregeln statt einer großen Endabgabe.
-- **WOMIT? Rolle der KI (Setzung)**
-  - `K 01` **Ohne KI – begründet begrenzt:** Bewusste Begrenzung für den Kompetenzaufbau; die Begründung wird transparent gemacht.
-  - `K 02` **KI als Tutor:** Hinweise, Erklärungen und Feedback in klar benannten Phasen mit Leitplanken.
-  - `K 03` **KI als Sparringspartner:** Gegenpositionen, Perspektivwechsel und Prüfsteine für das eigene Denken.
-  - `K 04` **KI als Gegenstand:** Das KI-Produkt wird selbst fachlich geprüft, verglichen und kritisch eingeordnet.
-- **WORAN? Evidenz der Eigenleistung**
-  - `E 01` **Echtzeit-Evidenz:** Die Leistung entsteht im Moment (z. B. Kolloquium, Debatte, Präsentation) und hält Rückfragen stand.
-  - `E 02` **Prozess-Evidenz:** Zwischenstände, Entwurfsversionen und begründete Überarbeitungsentscheidungen.
-  - `E 03` **Kontext-Evidenz:** Eigene Erhebungen, lokale Bezüge oder Unterrichtsmaterialien, die Sprachmodelle nicht kennen.
-  - `E 04` **Verkörperte Evidenz:** Die Leistung ist unmittelbar an Person, eigene Stimme, Experimentierhandeln oder Werkstück gebunden.
+- **WAARTOE? Doel**
+  - Z 01 Verkennen: Nieuws verkennen, voorkennis activeren en eerste eigen toegangen vormen.
+  - Z 02 Oefenen en verankeren: Het begreepene verankeren – met productieve inspanning in plaats van snelwegen.
+  - Z 03 Toepassen en verdiepen: Kennen zelfstandig gebruiken in complexere, betekenisvolle contexten.
+  - Z 04 Aantonen: Tonen wat je kunt – als prestatiestaaf met vooraf opengelegde criteria.
+- **WAT? Denkprestatie**
+  - D 01 Oordelen en standpunt innemen: Criteria kiezen, afwegen, tegenargumenten toetsen en tot een beargumenteerd oordeel komen.
+  - D 02 Proces vormgeven: Plannen, herzien, tussentijdse besluiten vastleggen en beargumenteren.
+  - D 03 Overdragen en verbinden: Overdragen naar nieuwe, onbekende situaties en meerstaps denken.
+  - D 04 Uitleggen en begeleiden: Het begreepene doelgroepgericht presenteren en reageren op vragen.
+- **HOE? Werkvorm**
+  - S 01 Begeleid en onder toezicht: De kern van het werk ontstaat onder begeleiding; toegestane hulpmiddelen zijn duidelijk gedefinieerd.
+  - S 02 Coöperatief met individuele verantwoording: Eerst alleen, dan in uitwisseling – elke individuele bijdrage blijft herleidbaar.
+  - S 03 Context- en plaatsgebonden: Eigen meetgegevens, lokale verwijzingen rond de school of echte gesprekspartners.
+  - S 04 In de tijd gespreid: Meerdere fasen met verschillende regels voor hulpmiddelen in plaats van één grote inlevering.
+- **WAARMEE? Rol van AI (instelling)**
+  - K 01 Zonder AI – bewust beperkt: Een bewuste beperking om competenties op te bouwen; de onderbouwing wordt transparant gemaakt.
+  - K 02 AI als tutor: Hinten, uitleg en feedback in duidelijk benoemde fasen met leunbanden.
+  - K 03 AI als sparringpartner: Tegenargumenten, perspectiefwisselingen en toetsstenen voor het eigen denken.
+  - K 04 AI als onderzoeksobject: Het AI-product wordt zelf vakinhoudelijk onderzocht, vergeleken en kritisch ingeschaald.
+- **WAARDOOR? Evidentie van de eigen bijdrage**
+  - E 01 Realtime-evidentie: De prestatie ontstaat op het moment (bijv. mondeling, debat, presentatie) en houdt vragen stand.
+  - E 02 Procesevidentie: Tussentijdse resultaten, conceptversies en beargumenteerde herzieningsbesluiten.
+  - E 03 Contextevidentie: Eigen onderzoek, lokale verwijzingen of lesmaterialen die taalmodellen niet kennen.
+  - E 04 Belichaamde evidentie: De prestatie is direct gebonden aan de persoon, de eigen stem, praktisch experimenteren of een gemaakt werkstuk.
 
-### Die 3 Konstanten
+### De 3 constanten
 
-- Kriterientransparenz: Lernziel und Bewertungskriterien stehen vor Arbeitsbeginn offen.
-- Quellen-/KI-Transparenz: Erlaubte und genutzte Quellen sowie KI-Werkzeuge werden offengelegt.
-- Eigenleistung: Der überprüfbare eigene Beitrag wird mit passender Evidenz gesichert.
+- Criteriatransparantie: leerdoel en beoordelingscriteria zijn vooraf open.
+- Bron-/AI-transparantie: toegestane en gebruikte bronnen en AI-tools worden openbaar.
+- Eigen bijdrage: de controleerbare eigen bijdrage wordt met passende evidentie gewaarborgd.
 
-### Kopplungsregeln
+### Koppelingsregels
 
-- `K 01` (Ohne KI) ohne `S 01` oder `E 01` ist nicht überprüfbar: Ohne beaufsichtigtes Präsenz-Setting oder Echtzeit-Evidenz bleibt ein KI-Verbot außerhalb des Klassenraums nur eine Bitte.
-- Offene KI (`K 02`, `K 03`, `K 04`) verlangt `E 01` (Echtzeit-Evidenz) oder `E 02` (Prozess-Evidenz).
-- Reine Produkt-Evidenz (`E 00`) ist mit KI unzulässig; das Endprodukt allein reicht nicht aus.
-- Verlangt die Schulform für den Ersatz einer schriftlichen Lernkontrolle eine mündliche Präsentation, braucht es `E 01` (Echtzeit-Evidenz).
+- `K 01` (Zonder AI) zonder `S 01` of `E 01` is niet controleerbaar: zonder begeleide fysieke werkvorm of realtime-evidentie blijft een AI-verbod buiten het klaslokaal slechts een verzoek.
+- Open AI (`K 02`, `K 03`, `K 04`) vereist `E 01` (realtime-evidentie) of `E 02` (procesevidentie).
+- Puur productevidentie (`E 00`) is met AI niet toegestaan; het eindproduct alleen is niet voldoende.
+- Verlangt het schooltype bij het vervangen van een schriftelijke leercontrole een mondelinge presentatie, dan is `E 01` (realtime-evidentie) nodig.
 
-## Output-Vorlage
+## Output-sjabloon
 
-Liefere die Antwort auf Deutsch in diesen fünf Abschnitten:
+Geef het antwoord in het Nederlands in deze vijf onderdelen:
 
-1. **Stresstest und Kernleistung:** KI-Anfälligkeit (`hoch`, `mittel`, `gering`), Begründung, Kernleistung in einem Satz.
-2. **Bausteine mit Kopplungs-Check:** Setzung (WOMIT), Zug im Kern, Zug in WORAN, Ergebnis des Kopplungs-Checks.
-3. **Aufgabenstellung:** vierteilig (Ziel und Kriterien vorab; Bearbeitung und KI-Regel; Zwischenfeedback und Überarbeitung; Evidenz-Nachweis und Reflexion) in der gewählten Ansprache `du`/`ihr` oder `Sie`.
-4. **Bewertungsraster:** Kriterien, Anforderungsniveau und Nachweisform (z. B. Echtzeit-, Prozess-, Kontext- oder verkörperte Evidenz).
-5. **Reflexionsimpuls:** eine kurze Frage an die Lernenden zum Vorgehen, zu Schwierigkeiten und zur KI-Nutzung.
+1. **Stresstest en kernprestatie:** AI-gevoeligheid (`hoog`, `gemiddeld`, `laag`), onderbouwing, kernprestatie in één zin.
+2. **Bouwstenen met koppelingscheck:** instelling (WAARMEE), zet in de kern, zet in WAARDOOR, uitkomst van de koppelingscheck.
+3. **Opdracht:** vierdelig (doel en criteria vooraf; bewerking en AI-regel; tussentijdse feedback en herziening; evidentie en reflectie) in de gekozen aanspreekvorm je-vorm (`du`/`ihr`) of u-vorm (`Sie`).
+4. **Beoordelingsraster:** criteria, gevraagd niveau en vorm van evidentie (bijv. realtime-, proces-, context- of belichaamde evidentie).
+5. **Reflectieimpuls:** één korte vraag aan de leerlingen over hun aanpak, de moeilijkheden en het AI-gebruik.
 
-## Optionale Projektdatei (`.pruefungsideen`)
+## Optioneel projectbestand (`.pruefungsideen`)
 
-Frage die Lehrkraft, ob zusätzlich eine importierbare Projektdatei erzeugt werden soll. Spiegele im Block `remix` die gewählte Aufgabe, Kernleistung, den Kernzug und den Evidenzzug. Die Ansprache muss zu `studentAddress` passen (`du` oder `sie`). Kompetenzbezüge tragen in Schema-Version 2 sprachneutrale IDs der Form `<subject>:<stage>:<index>` (zum Beispiel `de:sek1:0`). Grenzen: maximal `2 MB`, `originalTask` höchstens `4000` Zeichen, `corePerformance` höchstens `500` Zeichen.
+Vraag de leerkracht of daarnaast een importeerbaar projectbestand moet worden gemaakt. Spiegel in het blok `remix` de gekozen opdracht, de kernprestatie, de kernzet en de evidentiezet. De aanspreekvorm moet passen bij `studentAddress` (`du` of `sie`). Competentieverwijzingen dragen in schemaversie 2 taalneutrale IDs van de vorm `<subject>:<stage>:<index>` (bijvoorbeeld `de:sek1:0`). Grenzen: maximaal `2 MB`, `originalTask` hoogstens `4000` tekens, `corePerformance` hoogstens `500` tekens.
 
 ```json
 {
@@ -112,7 +112,7 @@ Frage die Lehrkraft, ob zusätzlich eine importierbare Projektdatei erzeugt werd
     "schoolForm": "obs",
     "subject": "de",
     "grade": 8,
-    "topic": "Kurzgeschichten",
+    "topic": "Korte verhalen",
     "selectedCompetencyIds": ["de:sek1:0", "de:sek1:1"],
     "selectedK4": ["o", "r"],
     "timeFrame": "2",
@@ -126,8 +126,8 @@ Frage die Lehrkraft, ob zusätzlich eine importierbare Projektdatei erzeugt werd
     "studentAddress": "du"
   },
   "remix": {
-    "originalTask": "Verfasse eine Erörterung zum Thema Handyverbot an Schulen.",
-    "corePerformance": "Ein eigenes Urteil kriteriengeleitet begründen und Gegenargumente abwägen.",
+    "originalTask": "Schrijf een beschouwing over het onderwerp verbod op mobiele telefoons op scholen.",
+    "corePerformance": "Een eigen oordeel gestuurd door criteria beargumenteren en tegenargumenten afwegen.",
     "coreMoveCode": "D 01",
     "evidenceMoveCode": "E 01"
   },
@@ -135,16 +135,16 @@ Frage die Lehrkraft, ob zusätzlich eine importierbare Projektdatei erzeugt werd
 }
 ```
 
-## Leitplanken
+## Richtlijnen
 
-- **Datenschutz:** Keine personenbezogenen Schülerdaten in Aufgaben, Rastern oder Projektdateien eintragen. Gib keine Namen, Noten oder Diagnosen in externe KI-Tools ein.
-- **Ansprache:** Die Lehrkraft-Oberfläche nutzt `du`; Schüleraufgaben werden je nach Einstellung in `du`/`ihr` oder in der `Sie`-Form formuliert.
-- **Anbieterneutralität:** Keine Bindung an ein Produkt oder einen Anbieter. Werkzeuge nur als Werkzeugtypen nennen (z. B. „Audioschnitt-Programm“), keine kommerziellen Markennamen.
-- **Keine Erfindungen:** Erfinde keine Erlassnummern oder Webadressen und verweise nur auf veröffentlichte Quellen.
-- **Grenzen:** Projektdateien maximal `2 MB`; Feldlimits aus `PruefungsideenCreator` einhalten. Ungültige Dateien werden von der Webapp ohne Datenverlust abgelehnt.
-- **Keine direkte KI-Anbindung:** Die Webapp sendet keine Daten an KI-Dienste; die Übergabe erfolgt durch Kopieren oder Import.
+- **Privacy:** Vul geen persoonsgegevens van leerlingen in opdrachten, rasters of projectbestanden. Voer geen namen, cijfers of diagnoses in bij externe AI-tools.
+- **Aanspreekvorm:** De leerkrachtinterface gebruikt `du` (je-vorm); leerlingopdrachten worden afhankelijk van de instelling in de je-vorm (`du`/`ihr`) of in de u-vorm (`Sie`) geformuleerd.
+- **Leveranciersonafhankelijkheid:** Geen binding aan een product of een leverancier. Noem hulpmiddelen alleen als type hulpmiddel (bijv. "audiobewerkingsprogramma"), geen commerciële merknamen.
+- **Geen verzinsels:** Verzin geen beschikkingsnummers of webadressen en verwijs alleen naar gepubliceerde bronnen.
+- **Grenzen:** Projectbestanden maximaal `2 MB`; houd de veldlimieten uit `PruefungsideenCreator` aan. Ongeldige bestanden worden door de webapp zonder gegevensverlies geweigerd.
+- **Geen directe AI-aansluiting:** De webapp stuurt geen gegevens naar AI-diensten; de overdracht verloopt via kopiëren of importeren.
 
-## Quellen
+## Bronnen
 
-- Aufgaben-Remix 5×4 (v2.2): Hauke Pölert (`unterrichten.digital`, CC BY-SA 4.0), aufbauend auf Manuel Flicks 3×3-Aufgaben-Remix (CC BY 4.0), für die App sprachlich leicht gekürzt und strukturiert.
-- Haake, Christian & Hegermann, Sarah (2025): Open-Educational-Resources-Publikationen auf Zenodo zu zeitgemäßer Leistungsbewertung und KI-gestützter Prüfungskultur.
+- Opdrachtremix 5×4 (v2.2): Hauke Pölert (`unterrichten.digital`, CC BY-SA 4.0), voortbouwend op de 3×3-opdrachtremix van Manuel Flick (CC BY 4.0), voor de app taallicht ingekort en gestructureerd.
+- Haake, Christian & Hegermann, Sarah (2025): Open-Educational-Resources-publicaties op Zenodo over eigentijdse prestatiebeoordeling en AI-ondersteunde toetscultuur.

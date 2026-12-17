@@ -1,29 +1,30 @@
 ---
 name: pruefungsideen-config
-description: Erstellt oder prüft .pruefungsideen-Projektdateien (Schema-Version 2) für PruefungsideenCreator, damit Lehrkräfte oder externe KI-Tools Prüfungsplanungen lokal importieren können.
+description: Maakt of controleert .pruefungsideen-projectbestanden (schemaversie 2) voor PruefungsideenCreator, zodat leerkrachten of externe AI-tools toetsplanning lokaal kunnen importeren.
 ---
 
-# PruefungsideenCreator Projektdatei-Skill
+# PruefungsideenCreator projectbestand-skill
 
-Erzeuge eine valide `.pruefungsideen`-JSON-Datei (`schemaVersion: 2`), die
-Nutzende über `Projekt` → `Projekt laden …` direkt in `PruefungsideenCreator`
-(`https://pic.haak3.de`) importieren und dort weiterbearbeiten können.
+Maak een valide `.pruefungsideen`-JSON-bestand (`schemaVersion: 2`) dat
+gebruikers via `Project` → `Project laden …` direct in `PruefungsideenCreator`
+(`https://pic.haak3.de`) kunnen importeren en daar verder bewerken.
 
-Die Webapp besitzt keine direkte KI-Anbindung; der JSON-Import bzw. das
-Kopieren von KI-Prompts ist die einzige Übergabe. Der Skill ist anbieterneutral
-und funktioniert mit jeder Schul-KI (z. B. telli, Fobizz, ChatGPT, Claude oder
-einem lokalen Modell), ohne Bindung an einen Anbieter.
+De webapp heeft geen directe AI-aansluiting; de JSON-import respectievelijk het
+kopiëren van AI-prompts is de enige overdracht. De skill is leveranciersonafhankelijk
+en werkt met elke school-AI (bijv. telli, Fobizz, ChatGPT, Claude of
+een lokaal model), zonder binding aan een leverancier.
 
-## Arbeitskette
+## Werkketen
 
-1. **Skill laden:** diesen Skill in die Schul-KI kopieren oder als `.md`-Datei
+1. **Skill laden:** deze skill naar de school-AI kopiëren of als `.md`-bestand
    laden.
-2. **Idee erarbeiten:** Aufgabe, Kernleistung und gewünschte Ansprache nennen;
-   für den Aufgaben-Remix 5×4 den Skill `pruefungsideen-ausarbeitung` verwenden.
-3. **Datei importieren:** die erzeugte `.pruefungsideen`-Datei über
-   `Projekt` → `Projekt laden …` in PruefungsideenCreator öffnen.
+2. **Idee uitwerken:** opdracht, kernprestatie en de gewenste aanspreekvorm
+   noemen; voor de opdrachtremix 5×4 de skill
+   `pruefungsideen-ausarbeitung` gebruiken.
+3. **Bestand importeren:** het gemaakte `.pruefungsideen`-bestand via
+   `Project` → `Project laden …` in PruefungsideenCreator openen.
 
-## Pflichtstruktur (`schemaVersion: 2`)
+## Verplichte structuur (`schemaVersion: 2`)
 
 ```json
 {
@@ -34,7 +35,7 @@ einem lokalen Modell), ohne Bindung an einen Anbieter.
     "schoolForm": "obs",
     "subject": "de",
     "grade": 8,
-    "topic": "Kurzgeschichten",
+    "topic": "Korte verhalen",
     "selectedCompetencyIds": ["de:sek1:0", "de:sek1:1"],
     "selectedK4": ["o", "r"],
     "timeFrame": "2",
@@ -57,41 +58,41 @@ einem lokalen Modell), ohne Bindung an einen Anbieter.
 }
 ```
 
-## Erlaubte Werte
+## Toegestane waarden
 
 - `schoolForm`: `gs` | `hs` | `rs` | `obs` | `gym` | `igs` | `kgs` | `go` | `fl`
 - `subject`: `de` | `ma` | `en` | `fs2` | `la` | `bio` | `ch` | `ph` | `nw` | `ek` | `gesch` | `pol` | `pw` | `wi` | `gl` | `su` | `re` | `wun` | `ku` | `mu` | `ds` | `sp` | `inf` | `tec` | `sem`
-- `grade`: Ganzzahl `1..13` (passend zur Schulform)
-- `selectedK4`: Teilmenge von `["o", "l", "r", "k"]` (Kommunikation, Kollaboration, Kreativität, Kritisches Denken)
-- `timeFrame`: `"1"` (1–2 Std.) | `"2"` (bis 2 Wochen) | `"3"` (Projekt)
-- `socialForm`: `"E"` (Einzeln) | `"G"` (Gruppe) | `"x"` (Offen)
-- `techLevel`: `"0"` (Analog) | `"1"` (Tablets/Smartphones) | `"2"` (Laptops/PC)
-- `aiRole`: `"K01"` (Ohne KI) | `"K02"` (Tutor) | `"K03"` (Sparringspartner) | `"K04"` (Gegenstand)
-- `sliders`: Array mit genau 10 Ganzzahlen `0..4`
-- `agileMethods`: Teilmenge von `["kan", "scr", "dt"]`
+- `grade`: geheel getal `1..13` (passend bij het schooltype)
+- `selectedK4`: deelverzameling van `["o", "l", "r", "k"]` (Communicatie, Samenwerking, Creativiteit, Kritisch denken)
+- `timeFrame`: `"1"` (1–2 lessen) | `"2"` (tot 2 weken) | `"3"` (project)
+- `socialForm`: `"E"` (individueel) | `"G"` (groep) | `"x"` (open)
+- `techLevel`: `"0"` (analoog) | `"1"` (tablets / smartphones) | `"2"` (laptops / pc)
+- `aiRole`: `"K01"` (Zonder AI) | `"K02"` (tutor) | `"K03"` (sparringpartner) | `"K04"` (onderzoeksobject)
+- `sliders`: array met precies 10 gehele getallen `0..4`
+- `agileMethods`: deelverzameling van `["kan", "scr", "dt"]`
 - `categoryFilter`: `"all"` | `"tx"` | `"fo"` | `"au"` | `"vi"` | `"pj"` | `"pr"`
-- `selectedCompetencyIds`: Array mit bis zu 30 Kompetenz-IDs der Form `"<subject>:<stage>:<index>"` (Stufen: `sek1`, `gs`, `go`; zum Beispiel `"de:sek1:0"`). Die IDs sind sprachneutral; die App zeigt sie in der aktiven Sprache an.
+- `selectedCompetencyIds`: array met tot 30 competentie-IDs van de vorm `"<subject>:<stage>:<index>"` (stadia: `sek1`, `gs`, `go`; bijvoorbeeld `"de:sek1:0"`). De IDs zijn taalneutraal; de app toont ze in de actieve taal.
 - `studentAddress`: `"du"` | `"sie"`
 
-## Ansprache für Lernende
+## Aanspreekvorm voor leerlingen
 
-- `studentAddress: "du"` formuliert Schüleraufgaben in der `du`/`ihr`-Form.
-- `studentAddress: "sie"` formuliert Schüleraufgaben in der `Sie`-Form.
-- Die Lehrkraft-Ansprache in der App und in Erklärtexten bleibt `du`.
+- `studentAddress: "du"` formuleert leerlingopdrachten in de je-vorm (`du`/`ihr`).
+- `studentAddress: "sie"` formuleert leerlingopdrachten in de u-vorm (`Sie`).
+- De aanspreekvorm voor de leerkracht in de app en in uitlegteksten blijft `du`.
 
-## Anbieterneutralität
+## Leveranciersonafhankelijkheid
 
-- Nenne keine Produkt- oder Anbieternamen als Voraussetzung; Werkzeuge nur als
-  Werkzeugtypen beschreiben (z. B. „Tabellenkalkulation“).
-- Erfinde keine Erlassnummern oder Webadressen.
-- Verweise für die Ausarbeitung von Aufgaben und Bewertungsrastern auf den Skill
+- Noem geen product- of leveranciersnamen als voorwaarde; beschrijf hulpmiddelen
+  alleen als type hulpmiddel (bijv. "rekenblad").
+- Verzin geen beschikkingsnummers of webadressen.
+- Verwijs voor de uitwerking van opdrachten en beoordelingsrasters naar de skill
   `pruefungsideen-ausarbeitung`.
 
-## Grenzen und Datenschutz
+## Grenzen en privacy
 
-- Maximale Dateigröße: `2 MB`.
-- Feldlimits: `originalTask` höchstens `4000` Zeichen, `corePerformance`
-  höchstens `500` Zeichen, Move-Codes höchstens `16` Zeichen.
-- Keine personenbezogenen Schülerdaten in `topic`, `remix` oder `bookmarks`
-  eintragen.
-- Ungültige Dateien werden von der Webapp ohne Datenverlust abgelehnt.
+- Maximale bestandsgrootte: `2 MB`.
+- Veldlimieten: `originalTask` hoogstens `4000` tekens, `corePerformance`
+  hoogstens `500` tekens, zetcodes hoogstens `16` tekens.
+- Vul geen persoonsgegevens van leerlingen in `topic`, `remix` of `bookmarks`
+  in.
+- Ongeldige bestanden worden door de webapp zonder gegevensverlies geweigerd.

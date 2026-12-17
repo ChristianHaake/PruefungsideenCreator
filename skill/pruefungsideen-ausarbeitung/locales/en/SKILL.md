@@ -1,107 +1,107 @@
 ---
 name: pruefungsideen-ausarbeitung
-description: Überarbeitet bestehende Prüfungsaufgaben nach dem Aufgaben-Remix 5×4 oder formuliert neue Schüleraufgaben mit Bewertungsraster für PruefungsideenCreator – mit Stresstest, Kopplungs-Check und optionalem .pruefungsideen-Entwurf.
+description: Reworks existing exam tasks according to the 5×4 task remix or drafts new student tasks with an assessment grid for PruefungsideenCreator – with stress test, coupling check and an optional .pruefungsideen draft.
 ---
 
-# PruefungsideenCreator Ausarbeitungs-Skill
+# PruefungsideenCreator Task Development Skill
 
-## Zweck und Auslöser
+## Purpose and trigger
 
-Nutze diesen Skill, wenn du eine bestehende Klassenarbeit oder Lernkontrolle nach dem Aufgaben-Remix 5×4 überarbeiten oder eine neue Schüleraufgabe mit passendem Bewertungsraster formulieren willst. Der Skill funktioniert in jeder Schul-KI (z. B. telli, Fobizz, ChatGPT, Claude oder einem lokalen Modell) und ist anbieterneutral.
+Use this skill when you want to rework an existing class test or learning assessment according to the 5×4 task remix, or draft a new student task with a matching assessment grid. The skill works in any school AI (e.g. telli, Fobizz, ChatGPT, Claude or a local model) and is vendor-neutral.
 
-Die Webapp besitzt keine direkte KI-Anbindung. Du kopierst diesen Skill in deine Schul-KI und überträgst das Ergebnis anschließend manuell oder über eine `.pruefungsideen`-Projektdatei in PruefungsideenCreator.
+The web app has no direct AI connection. Copy this skill into your school AI and then transfer the result into PruefungsideenCreator manually or via a `.pruefungsideen` project file.
 
-## Eingaben
+## Inputs
 
-Frage zu Beginn nur fehlende Angaben ab:
+Ask only for the missing details at the start:
 
-- Bisherige Aufgabe im Wortlaut (bei Modus A) oder Thema und Anlass (bei Modus B)
-- Kernleistung (optional, ein Satz)
-- Schulform, Jahrgang, Fach und Thema
-- Zeitrahmen, Sozialform und Technik
-- KI-Rolle als Setzung: `K 01` (Ohne KI), `K 02` (KI als Tutor), `K 03` (KI als Sparringspartner) oder `K 04` (KI als Gegenstand)
-- Auswahl der 4K-Zukunftskompetenzen: Kommunikation, Kollaboration, Kreativität, Kritisches Denken
-- Ansprache für Schüleraufgaben: `du`/`ihr` oder `Sie`
+- The existing task in its exact wording (Mode A) or topic and occasion (Mode B)
+- Core performance (optional, one sentence)
+- School type, grade, subject and topic
+- Time frame, grouping and technology
+- AI role as AI setting: `K 01` (Without AI), `K 02` (AI as tutor), `K 03` (AI as sparring partner) or `K 04` (AI as object of study)
+- Selection of the 4K future skills: Communication, Collaboration, Creativity, Critical thinking
+- Form of address for student tasks: informal `du`/`ihr` or formal `Sie`
 
-## Modus A: Bestehende Aufgabe remixen
+## Mode A: Remix an existing task
 
-1. **Stresstest:** Schätze die KI-Anfälligkeit als `hoch`, `mittel` oder `gering` ein und beschreibe, wie ein Sprachmodell die bisherige Aufgabe lösen würde.
-2. **Kernleistung:** Benenne in einem Satz, was Lernende selbst können müssen und was ihnen keine KI abnehmen soll.
-3. **Bausteine wählen:** Lege genau eine Setzung (`K 01`–`K 04`) fest, wähle einen Zug für den Kern (aus WOZU, WAS oder WIE) und einen Zug für die Evidenz (WORAN).
-4. **Kopplungs-Check:** Prüfe die Setzung gegen die Evidenz nach den Regeln unten und schärfe bei Bedarf nach.
-5. **Aufgabenstellung umbauen:** Formuliere die Aufgabe mit den drei Konstanten neu und nenne Zwischenfeedback, Überarbeitung und Nachweis der Eigenleistung ausdrücklich.
+1. **Stress test:** Estimate the AI susceptibility as `high`, `medium` or `low` and describe how a language model would solve the current task.
+2. **Core performance:** State in one sentence what learners must be able to do themselves and what no AI should take off their hands.
+3. **Choose the building blocks:** Fix exactly one AI setting (`K 01`–`K 04`), choose one move for the core (from WHY, WHAT or HOW) and one move for the evidence (HOW TO PROVE).
+4. **Coupling check:** Check the AI setting against the evidence according to the rules below and sharpen it if necessary.
+5. **Rework the task:** Redraft the task using the three constants and name interim feedback, revision and the evidence of the learner’s own contribution explicitly.
 
-## Modus B: Neue Aufgabe formulieren
+## Mode B: Draft a new task
 
-1. Kläre Ziel, Kernleistung und Bewertungskriterien vorab.
-2. Entwickle eine Aufgabenstellung nach dem vierteiligen Schema:
-   1. Ziel und Kriterien vorab
-   2. Bearbeitung und KI-Regel (Setzung)
-   3. Zwischenfeedback und Überarbeitung
-   4. Evidenz-Nachweis und kurze Reflexion
-3. Wähle genau einen Kernzug und einen Evidenzzug und führe den Kopplungs-Check durch.
-4. Ergänze ein Bewertungsraster mit Kriterien, Anforderungsniveau und Nachweisform.
+1. Clarify objective, core performance and assessment criteria in advance.
+2. Develop the task following the four-part scheme:
+   1. Objective and criteria in advance
+   2. Work process and AI rule (AI setting)
+   3. Interim feedback and revision
+   4. Evidence of the learner’s own contribution and a brief reflection
+3. Choose exactly one core move and one evidence move and run the coupling check.
+4. Add an assessment grid with criteria, demand level and form of evidence.
 
-## 5×4-Regeln
+## 5×4 rules
 
-### Planungsregel
+### Planning rule
 
-Eine Setzung (WOMIT), ein Zug im Kern, ein Zug in WORAN sowie ein Kopplungs-Check.
+One AI setting (WITH WHAT?), one move in the core, one move in HOW TO PROVE, plus a coupling check.
 
-### Dimensionen und Züge
+### Dimensions and moves
 
-- **WOZU? Zweck**
-  - `Z 01` **Erarbeiten:** Neues erschließen, Vorwissen aktivieren und erste eigene Zugriffe bilden.
-  - `Z 02` **Üben & Sichern:** Verstandenes festigen – mit produktiver Anstrengung statt Abkürzung.
-  - `Z 03` **Anwenden & Vertiefen:** Wissen in komplexeren, bedeutsamen Zusammenhängen selbstständig nutzen.
-  - `Z 04` **Nachweisen:** Können zeigen – als Leistungsnachweis mit vorab offengelegten Kriterien.
-- **WAS? Denkleistung**
-  - `D 01` **Urteilen & Position beziehen:** Kriterien wählen, abwägen, Gegenargumente prüfen und begründet einordnen.
-  - `D 02` **Prozess gestalten:** Planen, überarbeiten, Zwischenentscheidungen festhalten und begründen.
-  - `D 03` **Transferieren & verknüpfen:** Auf neue, unbekannte Situationen übertragen und mehrstufig denken.
-  - `D 04` **Erklären & anleiten:** Verstandenes adressatengerecht aufbereiten und auf Rückfragen reagieren.
-- **WIE? Setting**
-  - `S 01` **Beaufsichtigt & begleitet:** Der Kern der Arbeit entsteht in Präsenz; erlaubte Hilfsmittel sind klar definiert.
-  - `S 02` **Kooperativ mit Einzelrechenschaft:** Erst allein, dann im Austausch – jeder Einzelbeitrag bleibt nachvollziehbar.
-  - `S 03` **Kontext- & ortsgebunden:** Eigene Messdaten, lokale Bezüge im Schulumfeld oder reale Gesprächspartner.
-  - `S 04` **Zeitlich gestaffelt:** Mehrere Phasen mit unterschiedlichen Hilfsmittelregeln statt einer großen Endabgabe.
-- **WOMIT? Rolle der KI (Setzung)**
-  - `K 01` **Ohne KI – begründet begrenzt:** Bewusste Begrenzung für den Kompetenzaufbau; die Begründung wird transparent gemacht.
-  - `K 02` **KI als Tutor:** Hinweise, Erklärungen und Feedback in klar benannten Phasen mit Leitplanken.
-  - `K 03` **KI als Sparringspartner:** Gegenpositionen, Perspektivwechsel und Prüfsteine für das eigene Denken.
-  - `K 04` **KI als Gegenstand:** Das KI-Produkt wird selbst fachlich geprüft, verglichen und kritisch eingeordnet.
-- **WORAN? Evidenz der Eigenleistung**
-  - `E 01` **Echtzeit-Evidenz:** Die Leistung entsteht im Moment (z. B. Kolloquium, Debatte, Präsentation) und hält Rückfragen stand.
-  - `E 02` **Prozess-Evidenz:** Zwischenstände, Entwurfsversionen und begründete Überarbeitungsentscheidungen.
-  - `E 03` **Kontext-Evidenz:** Eigene Erhebungen, lokale Bezüge oder Unterrichtsmaterialien, die Sprachmodelle nicht kennen.
-  - `E 04` **Verkörperte Evidenz:** Die Leistung ist unmittelbar an Person, eigene Stimme, Experimentierhandeln oder Werkstück gebunden.
+- **WHY? Purpose**
+  - Z 01 Explore: Explore new material, activate prior knowledge and form first own approaches.
+  - Z 02 Practise & consolidate: Consolidate what has been understood – with productive effort instead of shortcuts.
+  - Z 03 Apply & deepen: Use knowledge independently in more complex, meaningful contexts.
+  - Z 04 Demonstrate: Show what learners can do – as a performance assessment with criteria disclosed in advance.
+- **WHAT? Thinking skill**
+  - D 01 Judge & take a position: Choose criteria, weigh up, examine counter-arguments and reach a reasoned judgement.
+  - D 02 Shape the process: Plan, revise, record and justify interim decisions.
+  - D 03 Transfer & connect: Transfer to new, unfamiliar situations and think in multiple steps.
+  - D 04 Explain & guide: Present what has been understood in a way suited to the audience and respond to questions.
+- **HOW? Setting**
+  - S 01 Supervised & supported: The core of the work is produced in person; permitted aids are clearly defined.
+  - S 02 Cooperative with individual accountability: First alone, then in exchange – every individual contribution remains traceable.
+  - S 03 Context- & place-bound: Own measurement data, local references around the school or real interview partners.
+  - S 04 Staggered over time: Several phases with different rules on aids instead of one big final submission.
+- **WITH WHAT? Role of AI (setting)**
+  - K 01 Without AI – deliberately limited: A deliberate limit to build competence; the reason is made transparent.
+  - K 02 AI as tutor: Hints, explanations and feedback in clearly named phases with guard rails.
+  - K 03 AI as sparring partner: Counter-positions, changes of perspective and touchstones for the learner’s own thinking.
+  - K 04 AI as object of study: The AI product itself is examined, compared and critically classified on subject grounds.
+- **HOW TO PROVE? Evidence of own contribution**
+  - E 01 Real-time evidence: The performance is produced in the moment (e.g. colloquium, debate, presentation) and stands up to questions.
+  - E 02 Process evidence: Interim results, draft versions and reasoned revision decisions.
+  - E 03 Context evidence: Own surveys, local references or teaching materials that language models do not know in advance.
+  - E 04 Embodied evidence: The performance is bound directly to the person, their own voice, hands-on experimenting or a built artefact.
 
-### Die 3 Konstanten
+### The 3 constants
 
-- Kriterientransparenz: Lernziel und Bewertungskriterien stehen vor Arbeitsbeginn offen.
-- Quellen-/KI-Transparenz: Erlaubte und genutzte Quellen sowie KI-Werkzeuge werden offengelegt.
-- Eigenleistung: Der überprüfbare eigene Beitrag wird mit passender Evidenz gesichert.
+- Criteria transparency: learning objective and assessment criteria are open before work begins.
+- Source/AI transparency: permitted and used sources and AI tools are disclosed.
+- Own contribution: the verifiable personal contribution is secured with suitable evidence.
 
-### Kopplungsregeln
+### Coupling rules
 
-- `K 01` (Ohne KI) ohne `S 01` oder `E 01` ist nicht überprüfbar: Ohne beaufsichtigtes Präsenz-Setting oder Echtzeit-Evidenz bleibt ein KI-Verbot außerhalb des Klassenraums nur eine Bitte.
-- Offene KI (`K 02`, `K 03`, `K 04`) verlangt `E 01` (Echtzeit-Evidenz) oder `E 02` (Prozess-Evidenz).
-- Reine Produkt-Evidenz (`E 00`) ist mit KI unzulässig; das Endprodukt allein reicht nicht aus.
-- Verlangt die Schulform für den Ersatz einer schriftlichen Lernkontrolle eine mündliche Präsentation, braucht es `E 01` (Echtzeit-Evidenz).
+- `K 01` (Without AI) without `S 01` or `E 01` cannot be verified: without a supervised in-person setting or real-time evidence, an AI ban outside the classroom remains a mere request.
+- Open AI (`K 02`, `K 03`, `K 04`) requires `E 01` (real-time evidence) or `E 02` (process evidence).
+- Pure product evidence (`E 00`) is not permissible with AI; the final product alone is not enough.
+- If the school type requires an oral presentation to replace a written assessment, `E 01` (real-time evidence) is needed.
 
-## Output-Vorlage
+## Output template
 
-Liefere die Antwort auf Deutsch in diesen fünf Abschnitten:
+Provide the answer in English in these five sections:
 
-1. **Stresstest und Kernleistung:** KI-Anfälligkeit (`hoch`, `mittel`, `gering`), Begründung, Kernleistung in einem Satz.
-2. **Bausteine mit Kopplungs-Check:** Setzung (WOMIT), Zug im Kern, Zug in WORAN, Ergebnis des Kopplungs-Checks.
-3. **Aufgabenstellung:** vierteilig (Ziel und Kriterien vorab; Bearbeitung und KI-Regel; Zwischenfeedback und Überarbeitung; Evidenz-Nachweis und Reflexion) in der gewählten Ansprache `du`/`ihr` oder `Sie`.
-4. **Bewertungsraster:** Kriterien, Anforderungsniveau und Nachweisform (z. B. Echtzeit-, Prozess-, Kontext- oder verkörperte Evidenz).
-5. **Reflexionsimpuls:** eine kurze Frage an die Lernenden zum Vorgehen, zu Schwierigkeiten und zur KI-Nutzung.
+1. **Stress test and core performance:** AI susceptibility (`high`, `medium`, `low`), reasoning, core performance in one sentence.
+2. **Building blocks with coupling check:** AI setting (WITH WHAT?), move in the core, move in HOW TO PROVE, result of the coupling check.
+3. **Task statement:** four parts (objective and criteria in advance; work process and AI rule; interim feedback and revision; evidence and reflection) in the chosen form of address, informal `du`/`ihr` or formal `Sie`.
+4. **Assessment grid:** criteria, demand level and form of evidence (e.g. real-time, process, context or embodied evidence).
+5. **Reflection prompt:** one short question for the learners about their approach, difficulties and use of AI.
 
-## Optionale Projektdatei (`.pruefungsideen`)
+## Optional project file (`.pruefungsideen`)
 
-Frage die Lehrkraft, ob zusätzlich eine importierbare Projektdatei erzeugt werden soll. Spiegele im Block `remix` die gewählte Aufgabe, Kernleistung, den Kernzug und den Evidenzzug. Die Ansprache muss zu `studentAddress` passen (`du` oder `sie`). Kompetenzbezüge tragen in Schema-Version 2 sprachneutrale IDs der Form `<subject>:<stage>:<index>` (zum Beispiel `de:sek1:0`). Grenzen: maximal `2 MB`, `originalTask` höchstens `4000` Zeichen, `corePerformance` höchstens `500` Zeichen.
+Ask the teacher whether an importable project file should be generated as well. Mirror the chosen task, the core performance, the core move and the evidence move in the `remix` block. The form of address must match `studentAddress` (`du` or `sie`). In schema version 2, competency references carry language-neutral IDs of the form `<subject>:<stage>:<index>` (for example `de:sek1:0`). Limits: maximum `2 MB`, `originalTask` at most `4000` characters, `corePerformance` at most `500` characters.
 
 ```json
 {
@@ -112,7 +112,7 @@ Frage die Lehrkraft, ob zusätzlich eine importierbare Projektdatei erzeugt werd
     "schoolForm": "obs",
     "subject": "de",
     "grade": 8,
-    "topic": "Kurzgeschichten",
+    "topic": "Short stories",
     "selectedCompetencyIds": ["de:sek1:0", "de:sek1:1"],
     "selectedK4": ["o", "r"],
     "timeFrame": "2",
@@ -126,8 +126,8 @@ Frage die Lehrkraft, ob zusätzlich eine importierbare Projektdatei erzeugt werd
     "studentAddress": "du"
   },
   "remix": {
-    "originalTask": "Verfasse eine Erörterung zum Thema Handyverbot an Schulen.",
-    "corePerformance": "Ein eigenes Urteil kriteriengeleitet begründen und Gegenargumente abwägen.",
+    "originalTask": "Write an argumentative essay on the topic of banning mobile phones in schools.",
+    "corePerformance": "Justify an independent judgement guided by criteria and weigh up counter-arguments.",
     "coreMoveCode": "D 01",
     "evidenceMoveCode": "E 01"
   },
@@ -135,16 +135,16 @@ Frage die Lehrkraft, ob zusätzlich eine importierbare Projektdatei erzeugt werd
 }
 ```
 
-## Leitplanken
+## Guard rails
 
-- **Datenschutz:** Keine personenbezogenen Schülerdaten in Aufgaben, Rastern oder Projektdateien eintragen. Gib keine Namen, Noten oder Diagnosen in externe KI-Tools ein.
-- **Ansprache:** Die Lehrkraft-Oberfläche nutzt `du`; Schüleraufgaben werden je nach Einstellung in `du`/`ihr` oder in der `Sie`-Form formuliert.
-- **Anbieterneutralität:** Keine Bindung an ein Produkt oder einen Anbieter. Werkzeuge nur als Werkzeugtypen nennen (z. B. „Audioschnitt-Programm“), keine kommerziellen Markennamen.
-- **Keine Erfindungen:** Erfinde keine Erlassnummern oder Webadressen und verweise nur auf veröffentlichte Quellen.
-- **Grenzen:** Projektdateien maximal `2 MB`; Feldlimits aus `PruefungsideenCreator` einhalten. Ungültige Dateien werden von der Webapp ohne Datenverlust abgelehnt.
-- **Keine direkte KI-Anbindung:** Die Webapp sendet keine Daten an KI-Dienste; die Übergabe erfolgt durch Kopieren oder Import.
+- **Data privacy:** Never enter personal student data in tasks, grids or project files. Do not enter names, grades or diagnoses into external AI tools.
+- **Form of address:** The teacher interface uses the informal `du`; student tasks are phrased in the informal `du`/`ihr` or in the formal `Sie` form, depending on the setting.
+- **Vendor-neutral:** No ties to a product or provider. Name tools only as tool types (e.g. "audio editing program"), never commercial brand names.
+- **No inventions:** Do not invent decree numbers or web addresses, and refer only to published sources.
+- **Limits:** Project files at most `2 MB`; observe the field limits from `PruefungsideenCreator`. Invalid files are rejected by the web app without any data loss.
+- **No direct AI connection:** The web app does not send any data to AI services; the handover takes place by copying or import.
 
-## Quellen
+## Sources
 
-- Aufgaben-Remix 5×4 (v2.2): Hauke Pölert (`unterrichten.digital`, CC BY-SA 4.0), aufbauend auf Manuel Flicks 3×3-Aufgaben-Remix (CC BY 4.0), für die App sprachlich leicht gekürzt und strukturiert.
-- Haake, Christian & Hegermann, Sarah (2025): Open-Educational-Resources-Publikationen auf Zenodo zu zeitgemäßer Leistungsbewertung und KI-gestützter Prüfungskultur.
+- 5×4 task remix (v2.2): Hauke Pölert (`unterrichten.digital`, CC BY-SA 4.0), building on Manuel Flick’s 3×3 task remix (CC BY 4.0), lightly condensed and structured for the app.
+- Haake, Christian & Hegermann, Sarah (2025): Open educational resources publications on Zenodo on contemporary assessment and an AI-supported exam culture.

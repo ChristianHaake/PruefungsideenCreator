@@ -1,9 +1,7 @@
 import type { CreatorLocale } from '../creator/creator-copy';
 
 /**
- * UI-Chrome-Texte der Stufe-1-Migration (#19).
- * Katalog- und Formatinhalte bleiben in dieser Etappe deutsch
- * und fallen fuer andere Locales auf de zurueck.
+ * UI- und Komponententexte fuer alle fuenf haak3-Zielsprachen (#19).
  */
 const de = {
   skipLink: 'Zum Hauptinhalt springen',
@@ -360,8 +358,8 @@ const en: Record<UiKey, string> = {
   plannerTopicLabel: 'Topic / teaching unit',
   plannerTopicPlaceholder: 'e.g. short stories, linear functions, climate change',
   plannerAddressLabel: 'Address in student task prompts',
-  plannerAddressDu: 'informal (du / ihr)',
-  plannerAddressSie: 'formal (Sie)',
+  plannerAddressDu: 'Neutral / informal (secondary)',
+  plannerAddressSie: 'Formal (upper secondary)',
   addressInformalShort: 'informal',
   addressFormalShort: 'formal',
   plannerCompetenciesLabel: 'Curriculum competency areas (multiple choice)',
@@ -606,8 +604,8 @@ const fr: Record<UiKey, string> = {
   plannerTopicLabel: 'Thème / séquence pédagogique',
   plannerTopicPlaceholder: 'p. ex. nouvelles, fonctions linéaires, changement climatique',
   plannerAddressLabel: 'Adresse dans les consignes pour les élèves',
-  plannerAddressDu: 'tutoiement (du / ihr)',
-  plannerAddressSie: 'vouvoiement (Sie)',
+  plannerAddressDu: 'tu / vous (tutoiement)',
+  plannerAddressSie: 'vous (vouvoiement formel)',
   addressInformalShort: 'tutoiement',
   addressFormalShort: 'vouvoiement',
   plannerCompetenciesLabel: 'Domaines de compétences du programme (choix multiple)',
@@ -852,8 +850,8 @@ const es: Record<UiKey, string> = {
   plannerTopicLabel: 'Tema / unidad didáctica',
   plannerTopicPlaceholder: 'p. ej. relatos breves, funciones lineales, cambio climático',
   plannerAddressLabel: 'Tratamiento en las consignas para el alumnado',
-  plannerAddressDu: 'tú (du / ihr)',
-  plannerAddressSie: 'usted (Sie)',
+  plannerAddressDu: 'tú / vosotros (cercano)',
+  plannerAddressSie: 'usted / ustedes (formal)',
   addressInformalShort: 'tú',
   addressFormalShort: 'usted',
   plannerCompetenciesLabel: 'Áreas de competencia del currículo (opción múltiple)',
@@ -1098,9 +1096,9 @@ const nl: Record<UiKey, string> = {
   plannerTopicLabel: 'Thema / leseenheid',
   plannerTopicPlaceholder: 'bijv. korte verhalen, lineaire functies, klimaatverandering',
   plannerAddressLabel: 'Aanspreekvorm in opdrachten voor leerlingen',
-  plannerAddressDu: 'je/u (du / ihr)',
-  plannerAddressSie: 'u (Sie)',
-  addressInformalShort: 'je/u',
+  plannerAddressDu: 'je / jullie (informeel)',
+  plannerAddressSie: 'u (formeel)',
+  addressInformalShort: 'je/jullie',
   addressFormalShort: 'u',
   plannerCompetenciesLabel: 'Competentiegebieden van het curriculum (meerkeuze)',
   plannerBasisPrefix: 'Basis:',

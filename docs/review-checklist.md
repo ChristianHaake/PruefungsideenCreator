@@ -27,7 +27,8 @@ https://git.2p4.org/Christian/Agent-Memory/src/branch/main/25_Development/standa
 - [x] Kernablauf funktioniert bei `320px`, `360px`, `390px`, `768px` und `1440px` sowie bei `200%` Zoom ohne horizontalen Seitenüberlauf. (automatisiert geprüft am `2026-12-17`, `tests/e2e/responsive.spec.ts` und `tests/e2e/a11y.spec.ts`; Geräteprüfung bleibt offen)
 - [x] Header-Informationsmenü (`≥ 44×44` px) exponiert `aria-expanded`, schließt mit `Escape` (inkl. Fokusrückgabe) sowie Außenklick und bündelt Informations- und Rechtsseiten. (`tests/e2e/shell.spec.ts`, `tests/e2e/a11y.spec.ts`)
 - [x] Kompakter Footer enthält `haak3`-Attribution, wahre Lokal-Verarbeitungsnotiz, aktiv-orangen `Unterstützen`-Link (`≥ 44×44` px) und `Weitere Apps` (`≥ 44×44` px). (automatisiert geprüft am `2026-12-16`, erneut durch `tests/e2e/shell.spec.ts` am `2026-12-17`)
-- [x] Sprachauswahl zeigt ausschließlich vollständig übersetzte Sprachen; fehlende Zielsprachen (`en`, `fr`, `es`, `nl`) sind in `docs/standard-conformance.md` erfasst. (alle fünf Sprachen für UI und sieben Inhaltsseiten vollständig; Katalog-Ausnahme dokumentiert; `tests/e2e/locale.spec.ts`, `src/content/pages.test.ts`, `src/i18n/i18n.test.tsx`)
+- [x] Sprachauswahl zeigt ausschließlich vollständig übersetzte Sprachen. (UI-Chrome und sieben Inhaltsseiten vollständig seit W5; Katalog-Fachinhalte seit M5/#31–#36 als Overlays für `en`, `fr`, `es`, `nl` vollständig und test-erzwungen; `tests/e2e/locale.spec.ts`, `src/data/catalog.test.ts`; Übersetzungsqualität als KI-Entwurf offen in #39, siehe `docs/standard-conformance.md`)
+- [ ] Fachliche Betreiberprüfung der Katalog-Übersetzungen je Sprache (#39): Terminologie (`docs/terminology-en|fr|es|nl.md`), 33 Formate, Curricula, Glossar und KI-Skills gegen die deutsche Fassung prüfen und freigeben.
 
 ## Barrierefreiheit
 
@@ -40,7 +41,7 @@ https://git.2p4.org/Christian/Agent-Memory/src/branch/main/25_Development/standa
 
 ## Daten und Datenschutz
 
-- [x] `localStorage`-Schlüssel und Projektdateien sind versioniert (`schemaVersion: 1`). (`docs/architecture.md`: `pic.project.v1`, `pic.locale.v1`, `pic.project.corrupt-backup.v1`, `pic.intro-seen.v1`; `src/domain/projectCodec.test.ts`)
+- [x] `localStorage`-Schlüssel und Projektdateien sind versioniert (`schemaVersion: 2`, mit automatischer Lesemigration für `schemaVersion: 1`). (`docs/architecture.md`: `pic.project.v1`, `pic.locale.v1`, `pic.project.corrupt-backup.v1`, `pic.intro-seen.v1`; `src/domain/projectCodec.test.ts`, `src/domain/projectCodec.migration.test.ts`)
 - [x] Importierte Dateien werden vor Zustandsersetzung laufzeitvalidiert. (`src/domain/projectCodec.test.ts`)
 - [x] Dateigrößen- und Feldlimits sind aktiv; fehlerhafte Importe erhalten das aktuelle Projekt. (`src/domain/projectCodec.test.ts`: 2-MB-Limit, Feldgrenzen, Schema-Versionen)
 - [x] Unlesbare lokale Speicherstände werden vor Neuinitialisierung gesichert (`pic.project.corrupt-backup.v1`). (`src/App.test.tsx`)
@@ -66,6 +67,7 @@ Die automatisierten Screenreader- und Zoom-Pruefungen sind in `docs/accessibilit
 - [x] Stage-DNS und Stage-Deploy für `https://stage.pic.haak3.de` (deployt am `2026-12-17`, Commit `3db229d`, Version `c6eabb40-b254-4c4c-a757-1431aa0a691b`; Stage-Smoke Exit `0`, Live-Locale-E2E `3/3`)
 - [ ] Cloudflare-„Workers Builds: pruefungsideencreator“-Check im Dashboard prüfen
 - [ ] Rollback-Build für `1.0.0` festlegen und Produktions-Deploy mit anschließender Live-Verifikation freigeben
+- [ ] KI-Übersetzungen der Katalog-Fachinhalte und Skills fachlich freigeben (#39; vier Sprachen, siehe oben)
 
 ## Engineering und Creator-Sync
 

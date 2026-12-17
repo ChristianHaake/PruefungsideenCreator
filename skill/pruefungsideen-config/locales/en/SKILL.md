@@ -1,29 +1,31 @@
 ---
 name: pruefungsideen-config
-description: Erstellt oder prüft .pruefungsideen-Projektdateien (Schema-Version 2) für PruefungsideenCreator, damit Lehrkräfte oder externe KI-Tools Prüfungsplanungen lokal importieren können.
+description: Creates or validates .pruefungsideen project files (schema version 2) for PruefungsideenCreator so that teachers or external AI tools can import exam planning locally.
 ---
 
-# PruefungsideenCreator Projektdatei-Skill
+# PruefungsideenCreator Project File Skill
 
-Erzeuge eine valide `.pruefungsideen`-JSON-Datei (`schemaVersion: 2`), die
-Nutzende über `Projekt` → `Projekt laden …` direkt in `PruefungsideenCreator`
-(`https://pic.haak3.de`) importieren und dort weiterbearbeiten können.
+Produce a valid `.pruefungsideen` JSON file (`schemaVersion: 2`) that
+users can import directly into `PruefungsideenCreator`
+(`https://pic.haak3.de`) via `Project` → `Load project …` and continue
+working with it there.
 
-Die Webapp besitzt keine direkte KI-Anbindung; der JSON-Import bzw. das
-Kopieren von KI-Prompts ist die einzige Übergabe. Der Skill ist anbieterneutral
-und funktioniert mit jeder Schul-KI (z. B. telli, Fobizz, ChatGPT, Claude oder
-einem lokalen Modell), ohne Bindung an einen Anbieter.
+The web app has no direct AI connection; the JSON import or copying of
+AI prompts is the only handover. The skill is vendor-neutral
+and works with any school AI (e.g. telli, Fobizz, ChatGPT, Claude or
+a local model), without ties to a provider.
 
-## Arbeitskette
+## Workflow
 
-1. **Skill laden:** diesen Skill in die Schul-KI kopieren oder als `.md`-Datei
-   laden.
-2. **Idee erarbeiten:** Aufgabe, Kernleistung und gewünschte Ansprache nennen;
-   für den Aufgaben-Remix 5×4 den Skill `pruefungsideen-ausarbeitung` verwenden.
-3. **Datei importieren:** die erzeugte `.pruefungsideen`-Datei über
-   `Projekt` → `Projekt laden …` in PruefungsideenCreator öffnen.
+1. **Load the skill:** copy this skill into the school AI or load it
+   as an `.md` file.
+2. **Develop the idea:** state the task, the core performance and the
+   desired form of address; for the 5×4 task remix use the skill
+   `pruefungsideen-ausarbeitung`.
+3. **Import the file:** open the generated `.pruefungsideen` file in
+   PruefungsideenCreator via `Project` → `Load project …`.
 
-## Pflichtstruktur (`schemaVersion: 2`)
+## Required structure (`schemaVersion: 2`)
 
 ```json
 {
@@ -34,7 +36,7 @@ einem lokalen Modell), ohne Bindung an einen Anbieter.
     "schoolForm": "obs",
     "subject": "de",
     "grade": 8,
-    "topic": "Kurzgeschichten",
+    "topic": "Short stories",
     "selectedCompetencyIds": ["de:sek1:0", "de:sek1:1"],
     "selectedK4": ["o", "r"],
     "timeFrame": "2",
@@ -57,41 +59,40 @@ einem lokalen Modell), ohne Bindung an einen Anbieter.
 }
 ```
 
-## Erlaubte Werte
+## Allowed values
 
 - `schoolForm`: `gs` | `hs` | `rs` | `obs` | `gym` | `igs` | `kgs` | `go` | `fl`
 - `subject`: `de` | `ma` | `en` | `fs2` | `la` | `bio` | `ch` | `ph` | `nw` | `ek` | `gesch` | `pol` | `pw` | `wi` | `gl` | `su` | `re` | `wun` | `ku` | `mu` | `ds` | `sp` | `inf` | `tec` | `sem`
-- `grade`: Ganzzahl `1..13` (passend zur Schulform)
-- `selectedK4`: Teilmenge von `["o", "l", "r", "k"]` (Kommunikation, Kollaboration, Kreativität, Kritisches Denken)
-- `timeFrame`: `"1"` (1–2 Std.) | `"2"` (bis 2 Wochen) | `"3"` (Projekt)
-- `socialForm`: `"E"` (Einzeln) | `"G"` (Gruppe) | `"x"` (Offen)
-- `techLevel`: `"0"` (Analog) | `"1"` (Tablets/Smartphones) | `"2"` (Laptops/PC)
-- `aiRole`: `"K01"` (Ohne KI) | `"K02"` (Tutor) | `"K03"` (Sparringspartner) | `"K04"` (Gegenstand)
-- `sliders`: Array mit genau 10 Ganzzahlen `0..4`
-- `agileMethods`: Teilmenge von `["kan", "scr", "dt"]`
+- `grade`: integer `1..13` (matching the school type)
+- `selectedK4`: subset of `["o", "l", "r", "k"]` (Communication, Collaboration, Creativity, Critical thinking)
+- `timeFrame`: `"1"` (1–2 lessons) | `"2"` (up to 2 weeks) | `"3"` (project)
+- `socialForm`: `"E"` (individual) | `"G"` (group) | `"x"` (open)
+- `techLevel`: `"0"` (analogue) | `"1"` (tablets / smartphones) | `"2"` (laptops / PC)
+- `aiRole`: `"K01"` (Without AI) | `"K02"` (tutor) | `"K03"` (sparring partner) | `"K04"` (object of study)
+- `sliders`: array with exactly 10 integers `0..4`
+- `agileMethods`: subset of `["kan", "scr", "dt"]`
 - `categoryFilter`: `"all"` | `"tx"` | `"fo"` | `"au"` | `"vi"` | `"pj"` | `"pr"`
-- `selectedCompetencyIds`: Array mit bis zu 30 Kompetenz-IDs der Form `"<subject>:<stage>:<index>"` (Stufen: `sek1`, `gs`, `go`; zum Beispiel `"de:sek1:0"`). Die IDs sind sprachneutral; die App zeigt sie in der aktiven Sprache an.
+- `selectedCompetencyIds`: array with up to 30 competency IDs of the form `"<subject>:<stage>:<index>"` (stages: `sek1`, `gs`, `go`; for example `"de:sek1:0"`). The IDs are language-neutral; the app displays them in the active language.
 - `studentAddress`: `"du"` | `"sie"`
 
-## Ansprache für Lernende
+## Form of address for learners
 
-- `studentAddress: "du"` formuliert Schüleraufgaben in der `du`/`ihr`-Form.
-- `studentAddress: "sie"` formuliert Schüleraufgaben in der `Sie`-Form.
-- Die Lehrkraft-Ansprache in der App und in Erklärtexten bleibt `du`.
+- `studentAddress: "du"` phrases student tasks in the informal `du`/`ihr` form.
+- `studentAddress: "sie"` phrases student tasks in the formal `Sie` form.
+- The teacher’s form of address in the app and in explanatory texts remains the informal `du`.
 
-## Anbieterneutralität
+## Vendor neutrality
 
-- Nenne keine Produkt- oder Anbieternamen als Voraussetzung; Werkzeuge nur als
-  Werkzeugtypen beschreiben (z. B. „Tabellenkalkulation“).
-- Erfinde keine Erlassnummern oder Webadressen.
-- Verweise für die Ausarbeitung von Aufgaben und Bewertungsrastern auf den Skill
+- Do not name products or providers as a requirement; describe tools only as
+  tool types (e.g. "spreadsheet").
+- Do not invent decree numbers or web addresses.
+- For drafting tasks and assessment grids, refer to the skill
   `pruefungsideen-ausarbeitung`.
 
-## Grenzen und Datenschutz
+## Limits and data privacy
 
-- Maximale Dateigröße: `2 MB`.
-- Feldlimits: `originalTask` höchstens `4000` Zeichen, `corePerformance`
-  höchstens `500` Zeichen, Move-Codes höchstens `16` Zeichen.
-- Keine personenbezogenen Schülerdaten in `topic`, `remix` oder `bookmarks`
-  eintragen.
-- Ungültige Dateien werden von der Webapp ohne Datenverlust abgelehnt.
+- Maximum file size: `2 MB`.
+- Field limits: `originalTask` at most `4000` characters, `corePerformance`
+  at most `500` characters, move codes at most `16` characters.
+- Never enter personal student data in `topic`, `remix` or `bookmarks`.
+- Invalid files are rejected by the web app without any data loss.

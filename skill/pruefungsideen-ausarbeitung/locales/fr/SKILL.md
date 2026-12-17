@@ -1,107 +1,107 @@
 ---
 name: pruefungsideen-ausarbeitung
-description: Überarbeitet bestehende Prüfungsaufgaben nach dem Aufgaben-Remix 5×4 oder formuliert neue Schüleraufgaben mit Bewertungsraster für PruefungsideenCreator – mit Stresstest, Kopplungs-Check und optionalem .pruefungsideen-Entwurf.
+description: Révise des tâches d’examen existantes selon le remix de tâches 5×4 ou rédige de nouvelles consignes d’élève avec grille d’évaluation pour PruefungsideenCreator – avec test de résistance, contrôle de couplage et fichier .pruefungsideen facultatif.
 ---
 
-# PruefungsideenCreator Ausarbeitungs-Skill
+# Skill d’élaboration de PruefungsideenCreator
 
-## Zweck und Auslöser
+## Objet et déclencheur
 
-Nutze diesen Skill, wenn du eine bestehende Klassenarbeit oder Lernkontrolle nach dem Aufgaben-Remix 5×4 überarbeiten oder eine neue Schüleraufgabe mit passendem Bewertungsraster formulieren willst. Der Skill funktioniert in jeder Schul-KI (z. B. telli, Fobizz, ChatGPT, Claude oder einem lokalen Modell) und ist anbieterneutral.
+Utilise ce Skill lorsque tu veux réviser une épreuve ou un contrôle existant selon le remix de tâches 5×4 ou rédiger une nouvelle consigne d’élève avec la grille d’évaluation adaptée. Le Skill fonctionne dans toute IA scolaire (par ex. telli, Fobizz, ChatGPT, Claude ou un modèle local) et est indépendant de tout fournisseur.
 
-Die Webapp besitzt keine direkte KI-Anbindung. Du kopierst diesen Skill in deine Schul-KI und überträgst das Ergebnis anschließend manuell oder über eine `.pruefungsideen`-Projektdatei in PruefungsideenCreator.
+La webapp ne dispose d’aucune connexion directe à l’IA. Tu copies ce Skill dans ton IA scolaire, puis tu transfères le résultat manuellement ou via un fichier de projet `.pruefungsideen` dans PruefungsideenCreator.
 
-## Eingaben
+## Données d’entrée
 
-Frage zu Beginn nur fehlende Angaben ab:
+Ne demande au début que les indications manquantes :
 
-- Bisherige Aufgabe im Wortlaut (bei Modus A) oder Thema und Anlass (bei Modus B)
-- Kernleistung (optional, ein Satz)
-- Schulform, Jahrgang, Fach und Thema
-- Zeitrahmen, Sozialform und Technik
-- KI-Rolle als Setzung: `K 01` (Ohne KI), `K 02` (KI als Tutor), `K 03` (KI als Sparringspartner) oder `K 04` (KI als Gegenstand)
-- Auswahl der 4K-Zukunftskompetenzen: Kommunikation, Kollaboration, Kreativität, Kritisches Denken
-- Ansprache für Schüleraufgaben: `du`/`ihr` oder `Sie`
+- Tâche existante dans son libellé exact (mode A) ou thème et occasion (mode B)
+- Performance clé (facultatif, une phrase)
+- Type d’établissement, niveau, discipline et thème
+- Horizon temporel, mode de travail et technique
+- Rôle de l’IA comme cadrage : `K 01` (Sans IA), `K 02` (IA comme tuteur), `K 03` (IA comme partenaire de réflexion) ou `K 04` (IA comme objet d’étude)
+- Choix des compétences du futur (4C) : Communication, Collaboration, Créativité, Pensée critique
+- Forme d’adresse pour les consignes aux élèves : tutoiement ou vouvoiement
 
-## Modus A: Bestehende Aufgabe remixen
+## Mode A : remixer une tâche existante
 
-1. **Stresstest:** Schätze die KI-Anfälligkeit als `hoch`, `mittel` oder `gering` ein und beschreibe, wie ein Sprachmodell die bisherige Aufgabe lösen würde.
-2. **Kernleistung:** Benenne in einem Satz, was Lernende selbst können müssen und was ihnen keine KI abnehmen soll.
-3. **Bausteine wählen:** Lege genau eine Setzung (`K 01`–`K 04`) fest, wähle einen Zug für den Kern (aus WOZU, WAS oder WIE) und einen Zug für die Evidenz (WORAN).
-4. **Kopplungs-Check:** Prüfe die Setzung gegen die Evidenz nach den Regeln unten und schärfe bei Bedarf nach.
-5. **Aufgabenstellung umbauen:** Formuliere die Aufgabe mit den drei Konstanten neu und nenne Zwischenfeedback, Überarbeitung und Nachweis der Eigenleistung ausdrücklich.
+1. **Test de résistance :** Estime la vulnérabilité à l’IA comme `élevée`, `moyenne` ou `faible` et décris comment un modèle de langage résoudrait la tâche existante.
+2. **Performance clé :** Nomme en une phrase ce que les élèves doivent savoir faire eux-mêmes et ce qu’aucune IA ne doit leur épargner.
+3. **Choisir les composants :** Fixe exactement un cadrage (`K 01`–`K 04`), choisis une trajectoire pour le cœur (parmi POURQUOI, QUOI ou COMMENT) et une trajectoire pour l’évidence (COMMENT PROUVER).
+4. **Contrôle de couplage :** Vérifie le cadrage par rapport à l’évidence selon les règles ci-dessous et précise-le au besoin.
+5. **Reformuler la consigne :** Reformule la tâche avec les trois constantes et nomme explicitement le feedback intermédiaire, la révision et la preuve de la contribution personnelle.
 
-## Modus B: Neue Aufgabe formulieren
+## Mode B : rédiger une nouvelle tâche
 
-1. Kläre Ziel, Kernleistung und Bewertungskriterien vorab.
-2. Entwickle eine Aufgabenstellung nach dem vierteiligen Schema:
-   1. Ziel und Kriterien vorab
-   2. Bearbeitung und KI-Regel (Setzung)
-   3. Zwischenfeedback und Überarbeitung
-   4. Evidenz-Nachweis und kurze Reflexion
-3. Wähle genau einen Kernzug und einen Evidenzzug und führe den Kopplungs-Check durch.
-4. Ergänze ein Bewertungsraster mit Kriterien, Anforderungsniveau und Nachweisform.
+1. Clarifie l’objectif, la performance clé et les critères d’évaluation en amont.
+2. Élabore une consigne selon le schéma en quatre parties :
+   1. Objectif et critères en amont
+   2. Traitement et règle IA (cadrage)
+   3. Feedback intermédiaire et révision
+   4. Preuve par l’évidence et courte réflexion
+3. Choisis exactement une trajectoire du cœur et une trajectoire d’évidence et effectue le contrôle de couplage.
+4. Complète avec une grille d’évaluation comprenant critères, niveau d’exigence et forme de preuve.
 
-## 5×4-Regeln
+## Règles du 5×4
 
-### Planungsregel
+### Règle de planification
 
-Eine Setzung (WOMIT), ein Zug im Kern, ein Zug in WORAN sowie ein Kopplungs-Check.
+Un cadrage de l’IA (AVEC QUOI), une trajectoire au cœur, une trajectoire en COMMENT PROUVER ainsi qu’un contrôle de couplage.
 
-### Dimensionen und Züge
+### Dimensions et trajectoires
 
-- **WOZU? Zweck**
-  - `Z 01` **Erarbeiten:** Neues erschließen, Vorwissen aktivieren und erste eigene Zugriffe bilden.
-  - `Z 02` **Üben & Sichern:** Verstandenes festigen – mit produktiver Anstrengung statt Abkürzung.
-  - `Z 03` **Anwenden & Vertiefen:** Wissen in komplexeren, bedeutsamen Zusammenhängen selbstständig nutzen.
-  - `Z 04` **Nachweisen:** Können zeigen – als Leistungsnachweis mit vorab offengelegten Kriterien.
-- **WAS? Denkleistung**
-  - `D 01` **Urteilen & Position beziehen:** Kriterien wählen, abwägen, Gegenargumente prüfen und begründet einordnen.
-  - `D 02` **Prozess gestalten:** Planen, überarbeiten, Zwischenentscheidungen festhalten und begründen.
-  - `D 03` **Transferieren & verknüpfen:** Auf neue, unbekannte Situationen übertragen und mehrstufig denken.
-  - `D 04` **Erklären & anleiten:** Verstandenes adressatengerecht aufbereiten und auf Rückfragen reagieren.
-- **WIE? Setting**
-  - `S 01` **Beaufsichtigt & begleitet:** Der Kern der Arbeit entsteht in Präsenz; erlaubte Hilfsmittel sind klar definiert.
-  - `S 02` **Kooperativ mit Einzelrechenschaft:** Erst allein, dann im Austausch – jeder Einzelbeitrag bleibt nachvollziehbar.
-  - `S 03` **Kontext- & ortsgebunden:** Eigene Messdaten, lokale Bezüge im Schulumfeld oder reale Gesprächspartner.
-  - `S 04` **Zeitlich gestaffelt:** Mehrere Phasen mit unterschiedlichen Hilfsmittelregeln statt einer großen Endabgabe.
-- **WOMIT? Rolle der KI (Setzung)**
-  - `K 01` **Ohne KI – begründet begrenzt:** Bewusste Begrenzung für den Kompetenzaufbau; die Begründung wird transparent gemacht.
-  - `K 02` **KI als Tutor:** Hinweise, Erklärungen und Feedback in klar benannten Phasen mit Leitplanken.
-  - `K 03` **KI als Sparringspartner:** Gegenpositionen, Perspektivwechsel und Prüfsteine für das eigene Denken.
-  - `K 04` **KI als Gegenstand:** Das KI-Produkt wird selbst fachlich geprüft, verglichen und kritisch eingeordnet.
-- **WORAN? Evidenz der Eigenleistung**
-  - `E 01` **Echtzeit-Evidenz:** Die Leistung entsteht im Moment (z. B. Kolloquium, Debatte, Präsentation) und hält Rückfragen stand.
-  - `E 02` **Prozess-Evidenz:** Zwischenstände, Entwurfsversionen und begründete Überarbeitungsentscheidungen.
-  - `E 03` **Kontext-Evidenz:** Eigene Erhebungen, lokale Bezüge oder Unterrichtsmaterialien, die Sprachmodelle nicht kennen.
-  - `E 04` **Verkörperte Evidenz:** Die Leistung ist unmittelbar an Person, eigene Stimme, Experimentierhandeln oder Werkstück gebunden.
+- **POURQUOI ? Finalité**
+  - Z 01 Découvrir: Découvrir du nouveau, activer les prérequis et former de premières approches personnelles.
+  - Z 02 S’entraîner & consolider: Consolider ce qui est compris – par un effort productif plutôt que par des raccourcis.
+  - Z 03 Appliquer & approfondir: Utiliser ses connaissances de manière autonome dans des contextes plus complexes et signifiants.
+  - Z 04 Prouver: Montrer ce que l’on sait faire – comme épreuve avec des critères révélés à l’avance.
+- **QUOI ? Performance intellectuelle**
+  - D 01 Juger & prendre position: Choisir des critères, peser le pour et le contre, examiner des contre-arguments et se forger un jugement motivé.
+  - D 02 Conduire le processus: Planifier, réviser, consigner et justifier les décisions intermédiaires.
+  - D 03 Transférer & relier: Transférer vers des situations nouvelles et inconnues et penser en plusieurs étapes.
+  - D 04 Expliquer & guider: Mettre ce qui est compris en forme pour le destinataire et réagir aux questions.
+- **COMMENT ? Cadre de travail**
+  - S 01 Supervisé & accompagné: Le cœur du travail se fait en présentiel ; les aides autorisées sont clairement définies.
+  - S 02 Coopératif avec redevabilité individuelle: D’abord seul, puis en échange – chaque contribution individuelle reste traçable.
+  - S 03 Lié au contexte & au lieu: Données de mesure personnelles, références locales autour de l’école ou interlocuteurs réels.
+  - S 04 Échelonné dans le temps: Plusieurs phases avec des règles d’aides différentes au lieu d’une grande remise finale.
+- **AVEC QUOI ? Rôle de l’IA (cadrage)**
+  - K 01 Sans IA – limitation justifiée: Une limitation délibérée pour construire les compétences ; la justification est rendue transparente.
+  - K 02 IA comme tuteur: Indices, explications et feedback dans des phases clairement nommées, avec des garde-fous.
+  - K 03 IA comme partenaire de réflexion: Contre-arguments, changements de perspective et pierres de touche pour la réflexion personnelle.
+  - K 04 IA comme objet d’étude: Le produit de l’IA est lui-même examiné, comparé et classé de façon critique sur le fond.
+- **COMMENT PROUVER ? Évidence de la contribution**
+  - E 01 Évidence en temps réel: La performance naît sur le moment (par ex. colloque, débat, présentation) et résiste aux questions.
+  - E 02 Évidence de processus: Résultats intermédiaires, versions de brouillon et décisions de révision motivées.
+  - E 03 Évidence de contexte: Enquêtes personnelles, références locales ou supports de cours que les modèles de langage ne connaissent pas.
+  - E 04 Évidence incarnée: La performance est liée directement à la personne, à sa propre voix, à l’expérimentation pratique ou à un objet réalisé.
 
-### Die 3 Konstanten
+### Les 3 constantes
 
-- Kriterientransparenz: Lernziel und Bewertungskriterien stehen vor Arbeitsbeginn offen.
-- Quellen-/KI-Transparenz: Erlaubte und genutzte Quellen sowie KI-Werkzeuge werden offengelegt.
-- Eigenleistung: Der überprüfbare eigene Beitrag wird mit passender Evidenz gesichert.
+- Transparence des critères : objectif d’apprentissage et critères d’évaluation sont ouverts avant le début du travail.
+- Transparence des sources/de l’IA : sources autorisées et utilisées ainsi qu’outils d’IA sont révélés.
+- Contribution personnelle : la contribution vérifiable de l’élève est sécurisée par une évidence adaptée.
 
-### Kopplungsregeln
+### Règles de couplage
 
-- `K 01` (Ohne KI) ohne `S 01` oder `E 01` ist nicht überprüfbar: Ohne beaufsichtigtes Präsenz-Setting oder Echtzeit-Evidenz bleibt ein KI-Verbot außerhalb des Klassenraums nur eine Bitte.
-- Offene KI (`K 02`, `K 03`, `K 04`) verlangt `E 01` (Echtzeit-Evidenz) oder `E 02` (Prozess-Evidenz).
-- Reine Produkt-Evidenz (`E 00`) ist mit KI unzulässig; das Endprodukt allein reicht nicht aus.
-- Verlangt die Schulform für den Ersatz einer schriftlichen Lernkontrolle eine mündliche Präsentation, braucht es `E 01` (Echtzeit-Evidenz).
+- `K 01` (Sans IA) sans `S 01` ni `E 01` n’est pas vérifiable : sans cadre présentiel supervisé ni évidence en temps réel, une interdiction de l’IA en dehors de la salle de classe ne reste qu’une demande.
+- L’IA ouverte (`K 02`, `K 03`, `K 04`) exige `E 01` (évidence en temps réel) ou `E 02` (évidence de processus).
+- La seule évidence de produit (`E 00`) est inadmissible avec l’IA ; le produit final seul ne suffit pas.
+- Si le type d’établissement exige, pour remplacer un contrôle écrit, une présentation orale, il faut `E 01` (évidence en temps réel).
 
-## Output-Vorlage
+## Modèle de réponse
 
-Liefere die Antwort auf Deutsch in diesen fünf Abschnitten:
+Fournis la réponse en français dans les cinq sections suivantes :
 
-1. **Stresstest und Kernleistung:** KI-Anfälligkeit (`hoch`, `mittel`, `gering`), Begründung, Kernleistung in einem Satz.
-2. **Bausteine mit Kopplungs-Check:** Setzung (WOMIT), Zug im Kern, Zug in WORAN, Ergebnis des Kopplungs-Checks.
-3. **Aufgabenstellung:** vierteilig (Ziel und Kriterien vorab; Bearbeitung und KI-Regel; Zwischenfeedback und Überarbeitung; Evidenz-Nachweis und Reflexion) in der gewählten Ansprache `du`/`ihr` oder `Sie`.
-4. **Bewertungsraster:** Kriterien, Anforderungsniveau und Nachweisform (z. B. Echtzeit-, Prozess-, Kontext- oder verkörperte Evidenz).
-5. **Reflexionsimpuls:** eine kurze Frage an die Lernenden zum Vorgehen, zu Schwierigkeiten und zur KI-Nutzung.
+1. **Test de résistance et performance clé :** vulnérabilité à l’IA (`élevée`, `moyenne`, `faible`), justification, performance clé en une phrase.
+2. **Composants avec contrôle de couplage :** cadrage de l’IA (AVEC QUOI), trajectoire du cœur, trajectoire d’évidence (COMMENT PROUVER), résultat du contrôle de couplage.
+3. **Consigne :** en quatre parties (objectif et critères en amont ; traitement et règle IA ; feedback intermédiaire et révision ; preuve par l’évidence et réflexion) dans la forme d’adresse choisie, tutoiement ou vouvoiement.
+4. **Grille d’évaluation :** critères, niveau d’exigence et forme de preuve (par ex. évidence en temps réel, de processus, de contexte ou incarnée).
+5. **Impulsion de réflexion :** une courte question aux élèves sur la démarche, les difficultés et l’utilisation de l’IA.
 
-## Optionale Projektdatei (`.pruefungsideen`)
+## Fichier de projet facultatif (`.pruefungsideen`)
 
-Frage die Lehrkraft, ob zusätzlich eine importierbare Projektdatei erzeugt werden soll. Spiegele im Block `remix` die gewählte Aufgabe, Kernleistung, den Kernzug und den Evidenzzug. Die Ansprache muss zu `studentAddress` passen (`du` oder `sie`). Kompetenzbezüge tragen in Schema-Version 2 sprachneutrale IDs der Form `<subject>:<stage>:<index>` (zum Beispiel `de:sek1:0`). Grenzen: maximal `2 MB`, `originalTask` höchstens `4000` Zeichen, `corePerformance` höchstens `500` Zeichen.
+Demande à l’enseignant si un fichier de projet importable doit en outre être créé. Reflète dans le bloc `remix` la tâche choisie, la performance clé, la trajectoire du cœur et la trajectoire d’évidence. La forme d’adresse doit correspondre à `studentAddress` (`du` ou `sie`). Les références aux compétences portent, dans la version de schéma 2, des IDs linguistiquement neutres de la forme `<subject>:<stage>:<index>` (par exemple `de:sek1:0`). Limites : au maximum `2 MB`, `originalTask` au plus `4000` caractères, `corePerformance` au plus `500` caractères.
 
 ```json
 {
@@ -112,7 +112,7 @@ Frage die Lehrkraft, ob zusätzlich eine importierbare Projektdatei erzeugt werd
     "schoolForm": "obs",
     "subject": "de",
     "grade": 8,
-    "topic": "Kurzgeschichten",
+    "topic": "Nouvelles courtes",
     "selectedCompetencyIds": ["de:sek1:0", "de:sek1:1"],
     "selectedK4": ["o", "r"],
     "timeFrame": "2",
@@ -126,8 +126,8 @@ Frage die Lehrkraft, ob zusätzlich eine importierbare Projektdatei erzeugt werd
     "studentAddress": "du"
   },
   "remix": {
-    "originalTask": "Verfasse eine Erörterung zum Thema Handyverbot an Schulen.",
-    "corePerformance": "Ein eigenes Urteil kriteriengeleitet begründen und Gegenargumente abwägen.",
+    "originalTask": "Rédige un essai argumentatif sur le thème de l’interdiction du téléphone portable à l’école.",
+    "corePerformance": "Justifier un jugement personnel guidé par des critères et peser des contre-arguments.",
     "coreMoveCode": "D 01",
     "evidenceMoveCode": "E 01"
   },
@@ -135,16 +135,16 @@ Frage die Lehrkraft, ob zusätzlich eine importierbare Projektdatei erzeugt werd
 }
 ```
 
-## Leitplanken
+## Garde-fous
 
-- **Datenschutz:** Keine personenbezogenen Schülerdaten in Aufgaben, Rastern oder Projektdateien eintragen. Gib keine Namen, Noten oder Diagnosen in externe KI-Tools ein.
-- **Ansprache:** Die Lehrkraft-Oberfläche nutzt `du`; Schüleraufgaben werden je nach Einstellung in `du`/`ihr` oder in der `Sie`-Form formuliert.
-- **Anbieterneutralität:** Keine Bindung an ein Produkt oder einen Anbieter. Werkzeuge nur als Werkzeugtypen nennen (z. B. „Audioschnitt-Programm“), keine kommerziellen Markennamen.
-- **Keine Erfindungen:** Erfinde keine Erlassnummern oder Webadressen und verweise nur auf veröffentlichte Quellen.
-- **Grenzen:** Projektdateien maximal `2 MB`; Feldlimits aus `PruefungsideenCreator` einhalten. Ungültige Dateien werden von der Webapp ohne Datenverlust abgelehnt.
-- **Keine direkte KI-Anbindung:** Die Webapp sendet keine Daten an KI-Dienste; die Übergabe erfolgt durch Kopieren oder Import.
+- **Protection des données :** N’inscris pas de données personnelles d’élèves dans les consignes, les grilles ou les fichiers de projet. Ne saisis aucun nom, aucune note ni aucun diagnostic dans des outils IA externes.
+- **Forme d’adresse :** L’interface enseignant s’adresse aux enseignants au tutoiement ; les consignes aux élèves sont formulées, selon le réglage `studentAddress` (`du` ou `sie`), au tutoiement ou au vouvoiement.
+- **Neutralité à l’égard des fournisseurs :** Aucune dépendance envers un produit ou un fournisseur. Nomme les outils uniquement comme types d’outils (par ex. « programme de montage audio »), sans noms de marques commerciales.
+- **Aucune invention :** N’invente aucun numéro d’arrêté ni aucune adresse web et ne renvoie qu’à des sources publiées.
+- **Limites :** Fichiers de projet au maximum `2 MB` ; respecte les limites de champs de `PruefungsideenCreator`. Les fichiers non valides sont refusés par la webapp sans perte de données.
+- **Aucune connexion directe à l’IA :** La webapp n’envoie aucune donnée à des services d’IA ; le transfert se fait par copie ou par import.
 
-## Quellen
+## Sources
 
-- Aufgaben-Remix 5×4 (v2.2): Hauke Pölert (`unterrichten.digital`, CC BY-SA 4.0), aufbauend auf Manuel Flicks 3×3-Aufgaben-Remix (CC BY 4.0), für die App sprachlich leicht gekürzt und strukturiert.
-- Haake, Christian & Hegermann, Sarah (2025): Open-Educational-Resources-Publikationen auf Zenodo zu zeitgemäßer Leistungsbewertung und KI-gestützter Prüfungskultur.
+- Remix de tâches 5×4 (v2.2) : Hauke Pölert (`unterrichten.digital`, CC BY-SA 4.0), qui s’appuie sur le remix de tâches 3×3 de Manuel Flick (CC BY 4.0), légèrement raccourci et restructuré pour l’application.
+- Haake, Christian & Hegermann, Sarah (2025) : publications Open Educational Resources sur Zenodo sur l’évaluation actuelle des acquis et sur une culture d’examen assistée par l’IA.
