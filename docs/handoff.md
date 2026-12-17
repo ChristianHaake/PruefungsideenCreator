@@ -4,8 +4,8 @@ Stand: `2026-12-17` (Wellen W0–W4 umgesetzt, unveröffentlicht auf Branch `fea
 
 ## 0. Stand nach den Umsetzungswellen (2026-12-17)
 
-Die Wellen W0–W4 des Ausplanungsplans liegen auf `feat/export-suite` (Spitze `63018fd`) und als Pull Request `#29` gegen `main`.
-Merge und Deploy brauchen weiterhin die ausdrückliche Freigabe des Betreibers.
+Die Wellen W0–W4 des Ausplanungsplans sind über Pull Request `#29` gemergt (`main` = `798d6f2`) und am 2026-12-17 deployt worden.
+Künftige Merges und Deploys brauchen weiterhin die ausdrückliche Freigabe des Betreibers.
 
 | Welle | Inhalt | Stand |
 | --- | --- | --- |
@@ -28,11 +28,11 @@ Abweichung zu `#24`: keine. Befund Cloudflare-Integration: Der Check „Workers 
 | Live-URL | `https://pic.haak3.de` (veröffentlicht am `2026-12-16`) |
 | Stage-URL | `https://stage.pic.haak3.de` (nicht bereitgestellt) |
 | Cloudflare Worker | `pruefungsideencreator` |
-| Aktive Produktionsversion | `6a16ac72-cf9c-4bb3-b22a-054fb06da3e2`, Tag `426d31f`, Traffic `100 %` |
-| Build-Commit | `426d31f6d5041f79fcc05615a8e34998a4e06ece` |
+| Aktive Produktionsversion | `affa49f8-a33b-4beb-a84a-3e1b15e7bdd9`, Tag `798d6f2` (Deploy 2026-12-17) |
+| Build-Commit | `798d6f20a2ccd0f2cafdc02c95365802cf1a51cd` |
 | Standard-Referenz | `/Users/christianhaake/Gitea/Agent-Memory/25_Development/standards/haak3-webapps` (`1.2.0-draft`) |
 | Creator-Lock-Commit | `599dc4d59dfb52785d986decc53235a838a15af5` (`creator-source.lock.json`) |
-| Git-Arbeitszustand | `main` auf `8eca96c`, sauber; Umsetzungswellen auf Branch `feat/export-suite` (`84dce85`); kein Push, Merge oder Deploy ohne ausdrückliche Freigabe |
+| Git-Arbeitszustand | `main` auf `798d6f2`, sauber (Merge PR `#29`); kein Push, Merge oder Deploy ohne ausdrückliche Freigabe |
 
 ## 2. Verbindliche Leitplanken
 

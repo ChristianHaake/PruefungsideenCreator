@@ -11,7 +11,10 @@
 | W3 (`#18`, `#19`, `#20`) | Schulform `allgemein` mit 25 Fächern und sachlichem Rahmen ohne NDS-Paragrafenpflicht; NDS-Wordschweif in UI, Prompts und Glossar neutralisiert; i18n Stufe 1 (`src/i18n/`), Sprachumschalter, `pic.locale.v1`, 5 Locales für UI-Chrome; `content/en/` mit 7 Seiten, `fr`/`es`/`nl` fallen auf Deutsch zurück (getestet) |
 | W4 (`#22`–`#24`) | `chunkSizeWarningLimit: 500`, `advancedChunks` (rolldown): `index` `174.92 kB`, `vendor` `230.88 kB`, `formats` `110.58 kB`, `ContentPageView` lazy `184.68 kB`, Export-Chunks dynamisch — keine Chunk-Warnung; `workshop.spec.ts` (`3` Tests); `wrangler.jsonc` mit Produktionsroute `pic.haak3.de` |
 | Gesamtprüfung nach allen Wellen | `npm run typecheck` Exit `0`; `npm run lint` Exit `0`, `0` Warnungen; `npm run test` Exit `0`, `70` Tests; `npm run build` Exit `0`; `npm run test:contrast` Exit `0`, `44` Prüfungen, `0` Abweichungen; `npm run test:e2e:chromium` Exit `0`, `26` Tests |
-| Nicht ausgeführt | `npm run smoke:production` und Live-Deploy: Deploy und Push brauchen die Freigabe des Betreibers; Stage-Worker und DNS für `stage.pic.haak3.de` fehlen weiter |
+| Merge und CI (`main`) | Pull Request `#29` gemergt (`798d6f2`); CI-Lauf `49937179472` auf `main` erfolgreich (Verify-Gate mit `26` E2E-Tests) |
+| Produktions-Deploy | `BUILD_COMMIT=798d6f2… npm run build` Exit `0`; `npx wrangler deploy --env="" --domains pic.haak3.de --tag 798d6f2` Exit `0`, Version `affa49f8-a33b-4beb-a84a-3e1b15e7bdd9` |
+| Live-Verifikation Produktion | Alle 8 Routen auf `https://pic.haak3.de` liefern HTTP `200`; `build-commit` ist `798d6f20a2ccd0f2cafdc02c95365802cf1a51cd`; Security-Header inklusive `connect-src 'none'` entsprechen `public/_headers`. Prüfung per `curl --resolve` gegen den Cloudflare-Edge (`104.21.16.228`) |
+| Nicht ausgeführt | `npm run smoke:production`: der lokale Router-Resolver loest `pic.haak3.de` nicht auf (Stand wie im Handoff); `verify` und die Live-Pruefung decken die Grenzen ab. Stage-Worker und DNS für `stage.pic.haak3.de` fehlen weiter |
 
 ## Historisch: Stand 2026-12-16
 
