@@ -1,6 +1,6 @@
 # Agent Handoff: `PruefungsideenCreator`
 
-Stand: `2026-12-17` (W0–W4 in Produktion; W5–W6 + M3 + M5 als Merge-Commit `c147693` auf `main`, CI grün und auf Stage `stage.pic.haak3.de` deployt & live verifiziert; Betreiber-Gates offen)
+Stand: `2026-12-17` (W0–W4 in Produktion; W5–W6 + M3 + M5 + Rechtstexte/Prüfgenerator als Commit `5816735` auf `main`, CI `50055604400` grün und auf Stage `stage.pic.haak3.de` Version `7e822841-081e-4c5f-9b38-56aa70d04800` live verifiziert; Betreiber-Endabnahme offen)
 
 ## 0. Stand nach den Umsetzungswellen (2026-12-17)
 
@@ -29,13 +29,13 @@ Abweichung zu `#24`: keine. Befund Cloudflare-Integration: Der Check „Workers 
 | Arbeitsverzeichnis | `/Users/christianhaake/Git-Repos/PruefungsideenCreator` |
 | GitHub-Repository | `https://github.com/ChristianHaake/PruefungsideenCreator` (`PUBLIC`) |
 | Live-URL | `https://pic.haak3.de` (veröffentlicht am `2026-12-16`) |
-| Stage-URL | `https://stage.pic.haak3.de` (Commit `c147693`, Version `fdda4ac3-9619-42cf-87c5-b698b2e796cf`, deployt `2026-12-17`) |
+| Stage-URL | `https://stage.pic.haak3.de` (Commit `5816735`, Version `7e822841-081e-4c5f-9b38-56aa70d04800`, deployt `2026-12-17`) |
 | Cloudflare Worker | `pruefungsideencreator` |
 | Aktive Produktionsversion | `affa49f8-a33b-4beb-a84a-3e1b15e7bdd9`, Tag `798d6f2` (Deploy 2026-12-17) |
 | Build-Commit | `798d6f20a2ccd0f2cafdc02c95365802cf1a51cd` |
 | Standard-Referenz | `/Users/christianhaake/Gitea/Agent-Memory/25_Development/standards/haak3-webapps` (`1.2.0-draft`) |
 | Creator-Lock-Commit | `599dc4d59dfb52785d986decc53235a838a15af5` (`creator-source.lock.json`) |
-| Git-Arbeitszustand | `main` auf `c147693` (gepusht nach `origin/main`), sauber; Produktions-Deploy braucht ausdrückliche Freigabe |
+| Git-Arbeitszustand | `main` auf `5816735` (gepusht nach `origin/main`), sauber; alle 15 Rechtstexte ausgefüllt + `npm run review:tables` bereit; Produktions-Deploy & `1.0.0`-Bump brauchen ausdrückliche Freigabe |
 
 ## 2. Verbindliche Leitplanken
 

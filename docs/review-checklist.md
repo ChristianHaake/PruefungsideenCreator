@@ -8,7 +8,7 @@ https://git.2p4.org/Christian/Agent-Memory/src/branch/main/25_Development/standa
 - **Version:** `0.1.0` (Release `1.0.0` vorbereitet; Bump erst nach Erfüllung der Betreiber-Gates)
 - **Prüfdatum:** `2026-12-17` (automatisierte Prüfung; Geräte- und Betreiber-Gates offen)
 - **Prüfende Person:** `Christian Haake`
-- **Stage-Revision / URL:** `https://stage.pic.haak3.de` (Commit `c147693`, Version `fdda4ac3-9619-42cf-87c5-b698b2e796cf`, Build-Stempel `c147693cfb0937659e29828312d132af36801397`, deployt und live verifiziert am `2026-12-17`)
+- **Stage-Revision / URL:** `https://stage.pic.haak3.de` (Commit `5816735`, Version `7e822841-081e-4c5f-9b38-56aa70d04800`, Build-Stempel `58167354acb223dbb0b97a05a76316a35e7fde53`, deployt und live verifiziert am `2026-12-17`)
 - **Rollback-Build / Datenpfad:** Produktionsstand `798d6f2` (Version `affa49f8-a33b-4beb-a84a-3e1b15e7bdd9`); Rollback-Build für `1.0.0` vor Release festlegen (Betreiber-Gate)
 
 ## Produkt
@@ -54,7 +54,7 @@ https://git.2p4.org/Christian/Agent-Memory/src/branch/main/25_Development/standa
 - [x] Externe Links öffnen mit `target="_blank"` und `rel="noopener noreferrer"` ohne Drittanbieter-Embeds. (`ContentPageView.tsx`, `src/App.test.tsx`, `public/_headers` mit `frame-ancestors 'none'`/`connect-src 'none'`)
 - [x] GitHub-Repository-Icon wird erst nach bestätigter öffentlicher Sichtbarkeit aktiviert. (Sichtbarkeit am `2026-12-16` bestätigt, Icon aktiv)
 - [x] Markdown-Rendering lässt kein unsicheres Roh-HTML zu. (`react-markdown` ohne `rehype-raw`, dokumentiert in `docs/architecture.md`)
-- [ ] **Betreiber-Pflicht vor Release:** `AGB`, `Datenschutz` und `Impressum` (sowie etwaige KI-Übersetzungen inkl. Verbindlichkeitshinweis) sind durch Christian Haake vollständig ausgefüllt und rechtlich freigegeben. (**Betreiber-Gate:** deutsche Entwürfe und KI-Übersetzungen in `en/fr/es/nl` bleiben bis zur Prüfung von Original und jeder Übersetzung Entwürfe)
+- [ ] **Betreiber-Pflicht vor Release:** `AGB`, `Datenschutz` und `Impressum` (sowie alle KI-Übersetzungen inkl. Verbindlichkeitshinweis) sind durch Christian Haake rechtlich abgenommen. (**Vorbereitet auf Stage (`5816735`):** Alle 15 Dateien sind vollständig mit Anschrift und Cloudflare-Workers-Assets-Angaben ausgefüllt; nur deine Endfreigabe für `#24` steht noch aus)
 
 ## Offene Betreiber-Pruefungen
 
@@ -64,7 +64,7 @@ Die automatisierten Screenreader- und Zoom-Pruefungen sind in `docs/accessibilit
 - [ ] `200 %` Zoom im echten Browser (Firefox, Edge, Safari) und auf dem Smartphone — `B-4` und `B-5`
 - [ ] Hochkontrastmodus und `prefers-contrast` — `B-6`
 - [ ] Dark Mode mit Screenreader durchlaufen — `B-7`
-- [x] Stage-DNS und Stage-Deploy für `https://stage.pic.haak3.de` (deployt am `2026-12-17`, Commit `c147693`, Version `fdda4ac3-9619-42cf-87c5-b698b2e796cf`; Stage-Smoke Exit `0`, Live-Locale-E2E `4/4`)
+- [x] Stage-DNS und Stage-Deploy für `https://stage.pic.haak3.de` (deployt am `2026-12-17`, Commit `5816735`, Version `7e822841-081e-4c5f-9b38-56aa70d04800`; Stage-Smoke Exit `0`, Live-Playwright `5/5`)
 - [ ] Cloudflare-„Workers Builds: pruefungsideencreator“-Check im Dashboard prüfen
 - [ ] Rollback-Build für `1.0.0` festlegen und Produktions-Deploy mit anschließender Live-Verifikation freigeben
 - [ ] KI-Übersetzungen der Katalog-Fachinhalte und Skills fachlich freigeben (#39; vier Sprachen, siehe oben)

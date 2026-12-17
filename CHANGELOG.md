@@ -4,7 +4,7 @@ Alle wesentlichen Änderungen an `PruefungsideenCreator`.
 
 ## [1.0.0] – 2026-12-17 (Release-Vorbereitung, Betreiber-Gates offen)
 
-> Status: W5 und W6 sind als Commit `3db229d` umgesetzt, auf Stage deployt und geprüft. Die rechtliche Endfreigabe (AGB, Datenschutz, Impressum und alle KI-Übersetzungen), die Geräteprüfungen `B-1`–`B-7`, der Cloudflare-„Workers Builds“-Check und die Rollback-Build-Festlegung sind offen. Deshalb bleibt `package.json` auf `0.1.0`; dieser Stand ist nicht in Produktion deployt.
+> Status: Alle Meilensteine M1–M5 sowie alle 15 ausgefüllten Rechtstexte (`de|en|fr|es|nl`) und der 5-Sprachen-Prüfgenerator (`npm run review:tables`) sind als Commit `5816735` umgesetzt, in GitHub Actions (`50055604400`, Node 22) grün verifiziert und auf `https://stage.pic.haak3.de` (Version `7e822841-081e-4c5f-9b38-56aa70d04800`) live geprüft. Bis zu deiner Endfreigabe der Betreiber-Gates (`#16`, `#24`, `#39` sowie Gerätechecks `B-1`–`B-7`) bleibt `package.json` auf `0.1.0` und Produktion (`https://pic.haak3.de`) auf `798d6f2`.
 
 ### M5 – Katalog-Lokalisierung & Projektdatei Schema 2 (Arbeitszweig `feat/m5-katalog-lokalisierung`; Betreiber-Review #39 offen)
 
@@ -37,5 +37,5 @@ Alle wesentlichen Änderungen an `PruefungsideenCreator`.
 
 - Lokale Prüfung `2026-12-17`: `npm run verify` Exit `0` (Lint `0` Warnungen, Typecheck, `80` Unit-Tests, Build, Kontrast `44` Prüfungen/`0` Abweichungen, `29` E2E-Tests inklusive `tests/e2e/locale.spec.ts`).
 - `npm run smoke:production -- https://pic.haak3.de` Exit `0` gegen die zuletzt deployte Produktion (`798d6f2`).
-- Stage `https://stage.pic.haak3.de` am `2026-12-17` mit Merge-Commit `c147693` deployt (Version `fdda4ac3-9619-42cf-87c5-b698b2e796cf`, Build-Commit-Stempel `c147693cfb0937659e29828312d132af36801397`): Stage-Smoke Exit `0` (Routen, Header, Stempel) und Live-`locale.spec.ts` `4/4` bestanden. GitHub Actions CI-Lauf `50046779768` auf `main` (Node 22) erfolgreich.
+- Stage `https://stage.pic.haak3.de` am `2026-12-17` mit Commit `5816735` deployt (Version `7e822841-081e-4c5f-9b38-56aa70d04800`, Build-Commit-Stempel `58167354acb223dbb0b97a05a76316a35e7fde53`): Stage-Smoke Exit `0` (Routen, Header, Stempel) und Live-Playwright (`locale.spec.ts` + `shell.spec.ts`) `5/5` bestanden. GitHub Actions CI-Lauf `50055604400` auf `main` (Node 22) erfolgreich.
 - Commit-Referenzen: M1 über PR `#25` (`5a9e842`), KI-Skills über PR `#28` (`426d31f`), W0–W4/M2 über PR `#29` (`798d6f2`, live). W5/W6: Commit `3db229d` (Stage `c6eabb40-b254-4c4c-a757-1431aa0a691b`, Produktion unverändert).
