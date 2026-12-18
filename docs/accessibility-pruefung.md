@@ -50,7 +50,7 @@ Gemessene Zielgroessen bei `390 px`: Kontextleiste (Schaltflaechen `≥ 44 × 44
 - Die Pruefungen A2, A3, A6, A7 und die Zielgroessen beziehen sich deshalb auf das Glossar-Panel (Header), die Schrittnavigation und die Kontextleiste. Die Pruefungen A14 bis A16 bleiben unveraendert.
 - Neu geprueft: Schrittwechsel per Tastatur, Deep-Link ueber `?schritt=…`, Detaildialog mit Fokusrueckgabe, Sichtbarkeit der Kontextleiste bei jedem Scrollstand, Zielgroessen der Regler und Glossarbegriffe sowie der Druck im Dark Mode. Ergebnisse in `tests/e2e/work-surface.spec.ts`.
 - Gemessen am lokalen Preview-Build (`2026-12-19`, Chromium, `1280 x 800 px` und `390 x 844 px`): `11` fokussierbare Elemente vor der ersten Karte (Grenzwert `15`), maximal `5` Glossarbegriffe je Karte, Kontextleiste nach dem Scrollen an `0 px`, Kartenreihe ohne Streckung (Höhenabweichung `22 px` bei `1280 px`), kein horizontaler Seitenueberlauf.
-- Live am Stage-Stand geprueft (`2026-12-18`, Commit `b179f27`, `https://stage.pic.haak3.de`): `1280 x 800 px` und `390 x 844 px` liefern dieselben Werte wie der lokale Preview-Build. Die Geraetepruefungen `B-1` bis `B-7` bleiben offen.
+- Live am Stage-Stand geprueft (`2026-12-18`, Commit `58b0b3e`, `https://stage.pic.haak3.de`): `1280 x 800 px` und `390 x 844 px` liefern dieselben Werte wie der lokale Preview-Build. Die Geraetepruefungen `B-1` bis `B-7` bleiben offen.
 
 ## 200-Prozent-Zoom: Methode
 
