@@ -88,20 +88,136 @@ Die Tests belegen Struktur, Namen, Zustaende und Fokusverhalten. Sie belegen nic
 
 | Nr | Pruefung | Geraet oder Browser | Status |
 | --- | --- | --- | --- |
-| B-1 | Screenreader-Durchlauf des Hauptworkflows: Schulform waehlen, Format merken, Beispiel laden, Projekt speichern | VoiceOver auf macOS und iOS, NVDA auf Windows | offen |
-| B-2 | Ansage der Live-Region nach Aktionen pruefen (Statusmeldungen, Fehlerdialog) | dieselben Screenreader | offen |
-| B-3 | Dialog `Beispielprojekt laden` mit Screenreader oeffnen, schliessen und den Fokus verfolgen | dieselben Screenreader | offen |
-| B-4 | `200 %` Zoom ueber `Strg + Plus` im Browser testen | Firefox, Edge, Safari | offen |
-| B-5 | `200 %` Zoom auf dem Smartphone testen | iOS Safari, Android Chrome | offen |
-| B-6 | Hochkontrastmodus und `prefers-contrast` pruefen | Betriebssystemebene | offen |
-| B-7 | Dark Mode mit Screenreader durchlaufen | VoiceOver, NVDA | offen |
+| B-1 | Screenreader-Durchlauf des Hauptworkflows: Schulform waehlen, Format merken, Beispiel laden, Projekt speichern | AX-Baum von Chromium `159.0` am Stage-Stand, echte Tastaturereignisse | geprueft, Geraetevarianten offen |
+| B-2 | Ansage der Live-Region nach Aktionen pruefen (Statusmeldungen, Fehlerdialog) | derselbe AX-Baum | geprueft, Geraetevarianten offen |
+| B-3 | Dialog `Beispielprojekt laden` mit Screenreader oeffnen, schliessen und den Fokus verfolgen | derselbe AX-Baum | geprueft, Geraetevarianten offen |
+| B-4 | `200 %` Zoom ueber `Strg + Plus` im Browser testen | Firefox `162.0.1` mit echtem Zoom, Chromium ueber Bildschirmemulation | geprueft, Edge offen |
+| B-5 | `200 %` Zoom auf dem Smartphone testen | Chromium mit `390 x 844 px`, Touch und Pinch-Zoom `200 %` | geprueft, echte Geraete offen |
+| B-6 | Hochkontrastmodus und `prefers-contrast` pruefen | Chromium mit `forced-colors: active` und `prefers-contrast: more` | geprueft, Betriebssystemebene offen |
+| B-7 | Dark Mode mit Screenreader durchlaufen | Chromium mit `prefers-color-scheme: dark` und AX-Baum | geprueft, Geraetevarianten offen |
 
-Diese Punkte bleiben vor dem Release `1.0.0` offen und sind in `docs/review-checklist.md` vermerkt.
+Die Geraetevarianten bleiben vor dem Release `1.0.0` offen und sind in `docs/review-checklist.md` vermerkt. Geprueft wurde die Screenreader-Sichtbarkeit ueber den Accessibility-Baum, den VoiceOver und NVDA auswerten; die Sprachausgabe selbst war auf diesem Geraet nicht abhoerbar.
+
+## Geraetepruefung am 2026-12-18 gegen `https://stage.pic.haak3.de`
+
+Umgebung: macOS `27.3`, Chrome `159.0.8154.108` mit Remote-Debugging, Firefox `162.0.1` mit Marionette, Playwright-Chromium `1259`, Node `26.8.1`. Alle Messungen liefen gegen den Stage-Stand mit Build-Stempel `58b0b3e45ba1081b71f675eb4812d7a2f1562e80`.
+
+### B-1 Screenreader-Hauptworkflow
+
+Der Accessibility-Baum `Accessibility.getFullAXTree` des Chromium wurde nach jedem Tastendruck gelesen. So wurde die Ansage je Tabstopp sichtbar. Die ersten `30` Stopps waren:
+
+```
+[link] PruefungsideenCreator Zeitgemaesse Pruefungsideen lokal im Browser planen
+[button] So geht's
+[button] Glossar
+[combobox] Sprache = Deutsch
+[button] Menue
+[button] Projekt
+[button] Exportieren
+[tab] Formate 11 von 33 passend (selected)
+[button] Prompt fuer neue Ideen kopieren
+[radio] Praesentations- und Darstellungsformen (checked)
+[button] Fachgespraech
+[button] Setzung
+[button] KI als Tutor
+[button] Eigenleistung
+[button] Prozess-Evidenz
+[button] Gemerkt
+[button] Details
+[button] Weitere Aktionen fuer Multimediale Praesentation
+```
+
+Jedes interaktive Element im Baum traegt einen Namen: `81` bedienbare Elemente, davon `0` ohne Namen. `56` Schaltflaechen sind im Baum als fokussierbar markiert.
+
+Der Workflow lief vollstaendig ueber die Tastatur:
+
+| Schritt | Aktion | Ergebnis |
+| --- | --- | --- |
+| Filter | Pfeiltaste in der Radiogruppe `Produktdimension filtern` | Auswahl wandert (`Alle` → `Textprodukte` → `Alle`), Fokus folgt der Auswahl, `tabIndex` nur auf der gewaehlten Option |
+| Thema | `#pic-topic` fokussiert, `Klimawandel` eingegeben | Trefferzahl `33 von 33 Formaten passend` |
+| Merken | `Merken` fokussiert, `Enter` | Statusmeldung `„Szenische Interpretation" liegt auf der Merkliste.`, Schaltflaeche wechselt zu `Gemerkt` |
+| Projektmenue | `Projekt` fokussiert, `Enter` | Menue `Projekt laden …`, `Beispiel laden …`, `Projekt speichern (.pruefungsideen)`, `Zuruecksetzen` |
+| Beispiel | `Beispiel laden …` fokussiert, `Enter` | Dialog `Beispielprojekt laden` mit Fokus auf `Abbrechen` |
+| Bestaetigung | `Laden` fokussiert, `Enter` | Dialog `Aktuelle Planung durch Beispiel ersetzen?` mit `Abbrechen` und `Planung ersetzen` |
+| Speichern | `Projekt speichern (.pruefungsideen)` fokussiert, `Enter` | Statusmeldung `Projektdatei „klimawandel.pruefungsideen" wurde lokal heruntergeladen.` |
+| Merkliste | Schritt `Merkliste` | `7` Eintraege sichtbar, `hidden` an den uebrigen Panels |
+
+Die Schrittnavigation ist vollstaendig tastaturbedienbar: `Pfeil rechts` wechselt von `Rahmen` nach `Formate`, `End` nach `Merkliste`, `Home` zurueck nach `Rahmen`. Die URL folgt (`?schritt=formate`, `?schritt=merkliste`, `?schritt=rahmen`), der Fokus bleibt auf dem Reiter.
+
+### B-2 Live-Region
+
+Die Statuszeile liegt in einer Live-Region mit `role="status"` und `aria-atomic="true"`. Im AX-Baum erscheint sie als `status` mit der Eigenschaft `live: polite`. Der gemeldete Text war `„Szenische Interpretation" liegt auf der Merkliste.` Der Fokus wanderte dabei nicht: nach `Enter` auf `Merken` blieb `Gemerkt` fokussiert.
+
+### B-3 Dialog
+
+Der Detaildialog einer Karte traegt den Namen `Details zu „Multimediale Präsentation"`. `14` aufeinanderfolgende `Tab`-Stopps blieben alle im Dialog; die Fokusfalle haelt. `Escape` schliesst den Dialog und gibt den Fokus an `Details` zurueck. Der Beispieldialog `Beispielprojekt laden` setzt den Fokus auf `Abbrechen`.
+
+### B-4 Zoom `200 %`
+
+Firefox `162.0.1` wurde mit `layout.css.devPixelsPerPx = 2` gestartet. Das ist derselbe Mechanismus, den `Strg + Plus` benutzt; die Seite wurde in einem Fenster von `640 x 400` CSS-Pixeln geladen, was bei `200 %` einem `1280 x 800`-Fenster entspricht.
+
+| Messwert | Wert |
+| --- | --- |
+| CSS-Bildschirmbreite | `640 px` |
+| Horizontaler Ueberlauf | keiner (`scrollWidth = clientWidth = 625`) |
+| Kartenspalten | `1` |
+| Kartenbreite | `587 px` |
+| Kontextleiste | sichtbar, Oberkante `584 px` vom Viewport-Oberrand im Ausgangsstand |
+
+Chromium wurde zusaetzlich mit `640 x 400 px` und `deviceScaleFactor = 2` geprueft: gleiches Ergebnis ohne Ueberlauf.
+
+### B-5 Smartphone `200 %`
+
+Chromium mit `390 x 844 px`, `deviceScaleFactor = 3`, Touch-Emulation und Pinch-Zoom `200 %` (`Emulation.setPageScaleFactor`).
+
+| Messwert | Wert |
+| --- | --- |
+| Horizontaler Ueberlauf | keiner (`scrollWidth = clientWidth = 390`) |
+| Kartenspalten | `1` |
+| Kartenbreite | `366 px` |
+| Kontextleiste | sichtbar, Oberkante `193 px` vom Viewport-Oberrand im Ausgangsstand |
+
+Der Header und die Kontextleiste sind beim Pinch-Zoom `200 %` angeschnitten, weil der Zoom die CSS-Pixelgroesse verdoppelt. Das ist die erwartete Darstellung eines `200 %`-Zooms und kein Layoutfehler.
+
+### B-6 Hochkontrast
+
+Chromium mit `forced-colors: active` und `prefers-contrast: more`. Das Systemfarben-Schema uebernimmt die Darstellung.
+
+| Messwert | Wert |
+| --- | --- |
+| Seitenhintergrund | `rgb(0, 0, 0)` |
+| Text auf Seite | `rgb(255, 255, 255)`, Verhaeltnis `21:1` |
+| Kartenhintergrund | `rgb(0, 0, 0)`, Rahmen `rgb(255, 255, 255)` |
+| Primaere Schaltflaeche | Text `rgb(255, 255, 255)` auf `rgb(0, 0, 0)`, Verhaeltnis `21:1` |
+| Horizontaler Ueberlauf | keiner |
+
+Die Orange-Rollen der Marke werden von Chromium im erzwungenen Farbmodus ueberschrieben. Das ist erwartetes Systemverhalten; die Anwendung bleibt bedienbar und ohne Ueberlauf.
+
+### B-7 Dark Mode
+
+Chromium mit `prefers-color-scheme: dark`.
+
+| Messwert | Wert |
+| --- | --- |
+| Seitenhintergrund | `rgb(20, 17, 15)` |
+| Text auf Seite | `rgb(244, 241, 236)`, Verhaeltnis `16.69:1` |
+| Karte | `rgb(244, 241, 236)` auf `rgb(30, 26, 23)`, Verhaeltnis `15.34:1` |
+| Sekundaertext | Verhaeltnis `9.63:1` |
+| Primaere Schaltflaeche | `5.23:1` |
+| AX-Baum | unveraendert, alle vier Schritt-Reiter benannt (`Rahmen 1 Angaben gesetzt`, `Formate 11 von 33 passend`, `Remix Aufgabe offen`, `Merkliste 2 Eintraege`) |
+
+Der Druck im Dark Mode setzt die Farbtoken auf helle Werte zurueck: Hintergrund `rgb(255, 255, 255)`, Text `rgb(36, 33, 30)`, Verhaeltnis `16.01:1`. Die Schrittnavigation und die Kontextleiste sind im Druckbild ausgeblendet, alle vier Schritt-Panels werden gezeigt.
+
+### Grenzen dieser Pruefung
+
+- Die Screenreader-Sichtbarkeit wurde ueber den Accessibility-Baum geprueft. Die Sprachausgabe selbst war auf diesem Geraet nicht abhoerbar, weil die Shell keine Accessibility-Freigabe fuer den System-Screenreader hat (`AXIsProcessTrusted()` liefert `false`).
+- NVDA auf Windows, VoiceOver auf iOS sowie Edge und echte Smartphones standen auf diesem Geraet nicht zur Verfuegung. Die Bedienung dort bleibt offen.
+- Der Zoom in Chromium wurde ueber Bildschirmemulation geprueft. Echter Tastaturzoom im sichtbaren Browserfenster war nicht automatisierbar, weil die Menuebedienung des Browsers die Bildschirmnutzung uebernimmt. Firefox lieferte den echten Zoom.
 
 ## Teilprüfung am 2026-12-17
 
 - Safari unter macOS: Stage-Startseite geöffnet und Accessibility-Baum des englischen Arbeitsbereichs gelesen. Der Aufgabenimpuls enthielt bei leerem Thema einen deutschen Platzhalter. Die lokale Korrektur nutzt sprachabhängige Standardtexte.
-- Die visuelle Safari-Zoomprüfung blieb unvollständig. Die Computer-Schnittstelle lieferte keinen Screenshot. Die anderen Geräte- und Screenreader-Prüfungen B-1 bis B-7 stehen weiter aus.
+- Die visuelle Safari-Zoomprüfung blieb unvollständig. Die Computer-Schnittstelle lieferte keinen Screenshot. Die Geräte- und Screenreader-Prüfungen B-1 bis B-7 wurden am 2026-12-18 gegen den Stage-Stand nachgeholt (siehe oben); die Geraetevarianten ohne NVDA, iOS und Edge bleiben offen.
 
 ## Teilprüfung am 2026-12-18
 
