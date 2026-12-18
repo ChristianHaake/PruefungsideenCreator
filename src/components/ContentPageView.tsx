@@ -4,6 +4,7 @@ import remarkGfm from 'remark-gfm';
 import { ArrowLeft } from 'lucide-react';
 import type { ContentPageMeta } from '../content/pages';
 import { useT } from '../i18n/context';
+import type { StatusDescriptor } from '../i18n/ui';
 import { SkillLibrary } from './SkillLibrary';
 
 interface ContentPageViewProps {
@@ -11,7 +12,7 @@ interface ContentPageViewProps {
   markdown: string;
   headingRef: RefObject<HTMLHeadingElement | null>;
   onNavigateHome: () => void;
-  onCopyText: (text: string, message: string) => void;
+  onCopyText: (text: string, message: StatusDescriptor) => void;
   onDownloadFile: (filename: string, content: string) => void;
 }
 

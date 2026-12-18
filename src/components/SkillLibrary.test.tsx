@@ -46,13 +46,10 @@ describe('SkillLibrary', () => {
 
     fireEvent.click(screen.getAllByRole('button', { name: 'Kopieren' })[0]!);
 
-    expect(onCopyText).toHaveBeenCalledWith(
-      SKILLS[0]!.content,
-      expect.stringContaining(SKILLS[0]!.title),
-    );
-    const message = onCopyText.mock.calls[0]![1] as string;
-    expect(message).toMatch(/kopiert/i);
-    expect(message).toMatch(/keine personenbezogenen Schülerdaten/i);
+    expect(onCopyText).toHaveBeenCalledWith(SKILLS[0]!.content, {
+      key: 'skillCopyStatus',
+      vars: { title: SKILLS[0]!.title },
+    });
   });
 
   it('übergibt Dateinamen und Inhalt beim Download', () => {

@@ -1,6 +1,16 @@
 import type { CreatorLocale } from '../creator/creator-copy';
 
 /**
+ * Statusmeldung als Schluessel mit Platzhaltern oder als Text einer fremden
+ * Quelle (z. B. ein Importfehler). Schluesseldeskriptoren folgen dem
+ * Sprachwechsel beim Rendern; ein Textdeskriptor traegt die Sprache seines
+ * Texts und verschwindet, sobald eine andere Sprache aktiv ist.
+ */
+export type StatusDescriptor =
+  | { key: UiKey; vars?: Record<string, string | number> }
+  | { text: string; textLocale: CreatorLocale };
+
+/**
  * UI- und Komponententexte fuer alle fuenf haak3-Zielsprachen (#19).
  */
 const de = {

@@ -3,13 +3,14 @@ import { ClipboardCopy, RefreshCw, Trash2 } from 'lucide-react';
 import { useLocaleContext, useT } from '../i18n/context';
 import { LOCALES } from '../i18n/locales';
 import type { BookmarkEntry } from '../domain/projectCodec';
+import type { StatusDescriptor } from '../i18n/ui';
 
 interface BookmarkSectionProps {
   bookmarks: readonly BookmarkEntry[];
   currentContext: string;
   onRemoveBookmark: (id: string) => void;
   onUpdateBookmark: (id: string) => void;
-  onCopyText: (text: string, message: string) => void;
+  onCopyText: (text: string, message: StatusDescriptor) => void;
 }
 
 /**
@@ -70,7 +71,7 @@ export function BookmarkSection({
           onClick={() =>
             onCopyText(
               bookmarks.map((b) => b.text).join('\n\n———\n\n'),
-              t('bookmarkCopyAllStatus'),
+              { key: 'bookmarkCopyAllStatus' },
             )
           }
         >
@@ -145,10 +146,10 @@ export function BookmarkSection({
                       className="secondary-btn"
                       aria-label={t('bookmarkCopyAria', { title: item.title })}
                       onClick={() =>
-                        onCopyText(
-                          item.text,
-                          t('bookmarkCopyStatus', { title: item.title }),
-                        )
+                        onCopyText(item.text, {
+                          key: 'bookmarkCopyStatus',
+                          vars: { title: item.title },
+                        })
                       }
                     >
                       <ClipboardCopy size={16} aria-hidden="true" />

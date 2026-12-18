@@ -5,7 +5,7 @@ import type { AgileMethodId, GlossaryEntry, K4Id } from '../data/remixAndGlossar
 import { useCatalog } from '../data/catalogHooks';
 import type { PlannerFilters } from '../domain/plannerEngine';
 import { useT } from '../i18n/context';
-import type { UiKey } from '../i18n/ui';
+import type { StatusDescriptor, UiKey } from '../i18n/ui';
 import { GlossaryText } from './GlossaryText';
 
 interface PlannerSidebarProps {
@@ -13,7 +13,7 @@ interface PlannerSidebarProps {
   onUpdateFilters: (patch: Partial<PlannerFilters>) => void;
   onSelectGlossaryTerm: (entry: GlossaryEntry, trigger: HTMLElement) => void;
   /** Statusmeldung fuer stille Pfade (z. B. Regler zuruecksetzen). */
-  onStatus?: (message: string) => void;
+  onStatus?: (message: StatusDescriptor) => void;
 }
 
 function toggleItem<T>(list: readonly T[], value: T): T[] {
@@ -458,7 +458,7 @@ export function PlannerSidebar({
                   onUpdateFilters({
                     sliders: catalog.sliderDimensions.map(() => 2),
                   });
-                  onStatus?.(t('statusSlidersReset'));
+                  onStatus?.({ key: 'statusSlidersReset' });
                 }}
               >
                 <RotateCcw size={16} aria-hidden="true" />

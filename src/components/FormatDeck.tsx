@@ -27,6 +27,7 @@ import {
 } from '../domain/promptGenerator';
 import type { BookmarkEntry } from '../domain/projectCodec';
 import { useT } from '../i18n/context';
+import type { StatusDescriptor } from '../i18n/ui';
 import { AppDialog } from './AppDialog';
 import { CardOverflowMenu } from './CardOverflowMenu';
 import { GlossaryText } from './GlossaryText';
@@ -39,7 +40,7 @@ interface FormatDeckProps {
   onUpdateFilters: (patch: Partial<PlannerFilters>) => void;
   onToggleBookmark: (scored: ScoredFormat) => void;
   onDownloadFbgConfig: (format: ExamFormat) => void;
-  onCopyText: (text: string, message: string) => void;
+  onCopyText: (text: string, message: StatusDescriptor) => void;
   onSelectGlossaryTerm: (entry: GlossaryEntry, trigger: HTMLElement) => void;
 }
 
@@ -56,7 +57,7 @@ interface FormatCardProps {
   showFitMeter: boolean;
   onToggleBookmark: (scored: ScoredFormat) => void;
   onDownloadFbgConfig: (format: ExamFormat) => void;
-  onCopyText: (text: string, message: string) => void;
+  onCopyText: (text: string, message: StatusDescriptor) => void;
   onSelectGlossaryTerm: (entry: GlossaryEntry, trigger: HTMLElement) => void;
 }
 
@@ -278,10 +279,10 @@ function FormatCard({
             type="button"
             className="secondary-btn"
             onClick={() =>
-              onCopyText(
-                buildFormatElaborationPrompt(format, filters, catalog),
-                t('formatCopyPromptStatus', { title: format.title }),
-              )
+              onCopyText(buildFormatElaborationPrompt(format, filters, catalog), {
+                key: 'formatCopyPromptStatus',
+                vars: { title: format.title },
+              })
             }
           >
             <ClipboardCopy size={17} aria-hidden="true" />
@@ -468,10 +469,9 @@ export function FormatDeck({
           type="button"
           className="secondary-btn"
           onClick={() =>
-            onCopyText(
-              buildNewIdeasPrompt(filters, catalog),
-              t('formatCopyNewPromptStatus'),
-            )
+            onCopyText(buildNewIdeasPrompt(filters, catalog), {
+              key: 'formatCopyNewPromptStatus',
+            })
           }
         >
           <Sparkles size={17} aria-hidden="true" />

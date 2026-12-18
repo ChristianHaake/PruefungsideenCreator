@@ -20,6 +20,7 @@ import {
 } from '../domain/remixEngine';
 import { buildRemixPrompt } from '../domain/promptGenerator';
 import { useT } from '../i18n/context';
+import type { StatusDescriptor, UiKey } from '../i18n/ui';
 import { GlossaryText } from './GlossaryText';
 
 interface RemixWorkshopProps {
@@ -29,10 +30,10 @@ interface RemixWorkshopProps {
   onSetAiRole: (aiRole: AiRoleId) => void;
   onSaveRemixBookmark: (result: LocalRemixOutput) => void;
   onSaveAiImportBookmark: (title: string, text: string) => void;
-  onCopyText: (text: string, label: string) => void;
+  onCopyText: (text: string, label: StatusDescriptor) => void;
   onSelectGlossaryTerm: (entry: GlossaryEntry, trigger: HTMLElement) => void;
   /** Statusmeldung fuer stille Pfade (z. B. leere KI-Eingabe). */
-  onStatus?: (message: string) => void;
+  onStatus?: (message: StatusDescriptor) => void;
 }
 
 const AI_CODE_TO_ROLE: Record<string, AiRoleId> = {
@@ -59,8 +60,8 @@ export function RemixWorkshop({
 }: RemixWorkshopProps) {
   const t = useT();
   const catalog = useCatalog();
-  const [result, setResult] = useState<LocalRemixOutput | null>(null);
-  const [taskError, setTaskError] = useState('');
+  const [resultRequested, setResultRequested] = useState(false);
+  const [taskError, setTaskError] = useState<UiKey | null>(null);
   const [aiPasteOpen, setAiPasteOpen] = useState(false);
   const [aiPasteText, setAiPasteText] = useState('');
   const aiToggleRef = useRef<HTMLButtonElement>(null);
@@ -129,6 +130,13 @@ export function RemixWorkshop({
     return buildLocalRemix(remix, filters, catalog);
   }, [remix, filters, catalog]);
 
+  // Das Ergebnis bleibt abgeleitet: Ein Sprachwechsel oder eine
+  // Filteraenderung berechnet es aus dem aktiven Katalog neu.
+  const result = useMemo(() => {
+    if (!resultRequested || !remix.originalTask.trim()) return null;
+    return buildLocalRemix(remix, filters, catalog);
+  }, [resultRequested, remix, filters, catalog]);
+
   const aiMoveCode = `K ${filters.aiRole.slice(1)}`;
   const isMoveSelected = (dimensionKey: string, moveCode: string): boolean => {
     if (dimensionKey === 'K') return moveCode === aiMoveCode;
@@ -159,26 +167,23 @@ export function RemixWorkshop({
 
   const handleGenerateLocal = () => {
     if (!remix.originalTask.trim()) {
-      setTaskError(t('remixTaskRequiredError'));
+      setTaskError('remixTaskRequiredError');
       document.getElementById('rm-task')?.focus();
       return;
     }
-    setTaskError('');
-    setResult(buildLocalRemix(remix, filters, catalog));
+    setTaskError(null);
+    setResultRequested(true);
   };
 
   const handleCopyPrompt = () => {
     const prompt = buildRemixPrompt(remix, filters, catalog);
-    onCopyText(
-      prompt,
-      t('remixCopyPromptStatus'),
-    );
+    onCopyText(prompt, { key: 'remixCopyPromptStatus' });
   };
 
   const handleSaveExternalAi = () => {
     const trimmed = aiPasteText.trim();
     if (!trimmed) {
-      onStatus?.(t('statusAiPasteEmpty'));
+      onStatus?.({ key: 'statusAiPasteEmpty' });
       return;
     }
     const base = remix.originalTask.trim();
@@ -217,13 +222,13 @@ export function RemixWorkshop({
             placeholder={t('remixTaskPlaceholder')}
             value={remix.originalTask}
             onChange={(event) => {
-              if (taskError) setTaskError('');
+              if (taskError) setTaskError(null);
               onUpdateRemix({ originalTask: event.target.value });
             }}
           />
           {taskError && (
             <p id="rm-task-err" className="field-error" role="alert">
-              {taskError}
+              {t(taskError)}
             </p>
           )}
         </div>
@@ -496,9 +501,7 @@ export function RemixWorkshop({
               <button
                 type="button"
                 className="secondary-btn"
-                onClick={() =>
-                  onCopyText(result.summaryText, t('remixCopyStatus'))
-                }
+                onClick={() => onCopyText(result.summaryText, { key: 'remixCopyStatus' })}
               >
                 <ClipboardCopy size={17} aria-hidden="true" />
                 <span>{t('remixCopyTextButton')}</span>

@@ -273,3 +273,45 @@ test('Produktions-Host sperrt Sprachentwürfe auch über URL und Speicher (#39)'
   await expect.poll(() => page.evaluate(() => window.localStorage.getItem('pic.locale.v1'))).toBe('de');
   await expect(page).toHaveURL(`${productionOrigin}/hilfe`);
 });
+
+test('Statusmeldung und Remix-Ergebnis folgen dem Sprachwechsel (#43)', async ({
+  page,
+  baseURL,
+}) => {
+  // Schluesseldeskriptoren und das abgeleitete Remix-Ergebnis brauchen den
+  // freigegebenen Sprachsatz der Pruef-Hosts (#39).
+  if (!hostOffersAllLocales(baseURL)) return;
+
+  await page.addInitScript(() => {
+    window.localStorage.setItem('pic.intro-seen.v1', '1');
+  });
+  await page.goto('/?schritt=formate');
+
+  // Schluesseldeskriptor: die Meldung wechselt mit der Sprache.
+  await page
+    .getByRole('button', { name: 'Merken', exact: true })
+    .first()
+    .click();
+  const status = page.locator('.status-banner');
+  await expect(status).toContainText('liegt auf der Merkliste');
+  await page.getByRole('combobox', { name: 'Sprache' }).selectOption('en');
+  await expect(status).toContainText('is on the bookmarks');
+  await expect(status).not.toContainText('liegt auf der Merkliste');
+
+  // Das Remix-Ergebnis entsteht neu aus dem aktiven Katalog.
+  await page.goto('/?schritt=remix');
+  await page
+    .locator('#rm-task')
+    .fill('Verfasse eine Erörterung zum Handyverbot.');
+  await page
+    .getByRole('button', { name: 'Run stress test & remix locally' })
+    .click();
+  const result = page.locator('.remix-result');
+  await expect(result).toBeVisible();
+  await expect(result).toContainText('1. Local stress test');
+
+  await page.getByRole('combobox', { name: 'Language' }).selectOption('de');
+  await expect(result).toContainText('1. Lokaler Stresstest');
+  await expect(result).not.toContainText('1. Local stress test');
+});
+

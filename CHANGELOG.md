@@ -6,6 +6,7 @@ Alle wesentlichen Änderungen an `PruefungsideenCreator`.
 
 ### Behobene Fehler
 
+- **Sprachwechsel:** Transiente Statusmeldungen und das Remix-Ergebnis hielten den übersetzten Text des Aktionsmoments fest; `App` hält Statusmeldungen jetzt als Schlüsseldeskriptor und übersetzt sie beim Rendern, eine Importfehlermeldung trägt ihre Sprache und verfällt beim Sprachwechsel, und `RemixWorkshop` berechnet das Ergebnis aus dem aktiven Katalog neu statt als Schnappschuss.
 - **Fokusführung:** Der Wechsel auf eine Inhaltsseite setzte den Fokus über einen 300-ms-Timer, der gegen das Nachladen des Lazy-Chunks lief; `ContentPageView` trägt den Fokus jetzt selbst beim Mount auf seine Überschrift. `navigate()` behält nur den synchronen Frame-Versuch für `/` und die unbekannte Route.
 - **Modale Dialoge:** Ein Glossarbegriff im Detaildialog legte den Definitionsdialog über den offenen Dialog; jetzt schließt er den Detaildialog mit Fokusrückgabe auf den Details-Knopf der Karte, und das Glossar-Panel schließt einen offenen Definitionsdialog. Es bleibt höchstens ein modaler Dialog offen.
 - **Tastaturbedienung:** Die fünf Radiogruppen in Schritt `Rahmen` und die 5×4-Matrix gaben jede Option als eigenen Tabstopp frei; jetzt liegt je Gruppe und je Matrixzeile genau ein Tabstopp, und Pfeiltasten, `Home` und `End` führen die Bedienung (Radiogruppen: Auswahl folgt dem Fokus; Matrix: Fokus wandert, Auswahl per `Enter` oder Klick).
