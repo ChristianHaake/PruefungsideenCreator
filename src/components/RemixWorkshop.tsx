@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import {
   BookmarkPlus,
   CheckCircle2,
@@ -58,6 +58,7 @@ export function RemixWorkshop({
   const [taskError, setTaskError] = useState('');
   const [aiPasteOpen, setAiPasteOpen] = useState(false);
   const [aiPasteText, setAiPasteText] = useState('');
+  const aiToggleRef = useRef<HTMLButtonElement>(null);
 
   const coreGroups = catalog.remixDimensions.filter((d) =>
     ['Z', 'D', 'S'].includes(d.key),
@@ -130,6 +131,9 @@ export function RemixWorkshop({
     onSaveAiImportBookmark(title, trimmed);
     setAiPasteText('');
     setAiPasteOpen(false);
+    // Der Speicher-Knopf verschwindet mit dem Panel; der Fokus geht zurueck
+    // auf den Umschalter, statt auf dem Body zu landen.
+    requestAnimationFrame(() => aiToggleRef.current?.focus());
   };
 
   return (
@@ -311,6 +315,7 @@ export function RemixWorkshop({
           <button
             type="button"
             className="secondary-btn"
+            ref={aiToggleRef}
             aria-expanded={aiPasteOpen}
             onClick={() => setAiPasteOpen((o) => !o)}
           >
@@ -346,7 +351,11 @@ export function RemixWorkshop({
         )}
 
         {result && (
-          <div className="remix-result" aria-label={t('remixResultAria')}>
+          <div
+            className="remix-result"
+            role="region"
+            aria-label={t('remixResultAria')}
+          >
             <h3>{t('remixResultStep1')}</h3>
             <p>
               <strong>

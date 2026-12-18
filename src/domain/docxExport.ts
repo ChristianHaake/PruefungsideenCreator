@@ -64,7 +64,7 @@ function documentXml(doc: ExportDocument): string {
     paragraph(doc.meta.titel, 'Title'),
     paragraph(`${doc.labels.context}: ${doc.rahmenLabel}`),
     paragraph(
-      `${doc.labels.date}: ${formatExportDate(doc.meta.datum)} · ${doc.labels.address}: ${doc.marke === 'sie' ? doc.labels.addressFormal : doc.labels.addressInformal}`,
+      `${doc.labels.date}: ${formatExportDate(doc.meta.datum, doc.locale)} · ${doc.labels.address}: ${doc.marke === 'sie' ? doc.labels.addressFormal : doc.labels.addressInformal}`,
     ),
   ];
   for (const abschnitt of doc.abschnitte) {

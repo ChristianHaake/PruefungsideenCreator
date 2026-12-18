@@ -14,6 +14,15 @@ Alle wesentlichen Änderungen an `PruefungsideenCreator`.
 - **Import:** Doppelte Merklisten-IDs werden abgelehnt (`bookmarkDuplicateId`, alle fünf Sprachen) statt still zu deduplizieren.
 - **UI/A11y:** Sprachwechsel übersetzt dauerhafte Statusmeldungen jetzt sofort; kollisionsfreie Merklisten-IDs; Fokus-Fallback beim Löschen des letzten Eintrags; vollständiges Menü-Pattern im Karten-Überlaufmenü (Fokus, Pfeiltasten, Tab/Escape); Glossar-Liste als gültiges `dl`-Markup mit aufgeräumtem Highlight-Timer; `aria-controls` nur bei geöffnetem Intro; Fokus-Wiederholung nach Lazy-Load in `navigate()`; Druckklappen überschreiben den manuellen Auf/Zu-Zustand nicht mehr.
 - **Skripte:** `contrast-check` meldet nicht parierbare Farben als „n/a" statt TypeError; `smoke-production` hat 15-s-Timeout und bucht Netzwerkfehler als Prüffehlschlag; `generate-review-tables` gibt eine handlungsorientierte Fehlermeldung statt eines rohen Stacks.
+- **Überschreib-Schutz:** `isProjectNonEmpty` prüfte Zeitrahmen, Sozialform, Technik, KI-Rolle, Kategoriefilter, „Alle zeigen", Ansprache und die Remix-Züge nicht; ein Import oder Beispielprojekt überschrieb diese Angaben ohne Rückfrage.
+- **State-Layer:** Scheitert das Lesen von `pic.project.v1`, schrieb der Persistenz-Effekt das Leerprojekt über einen unbekannten Stand; nach erfolgreicher Quarantäne bleibt `storageAvailable` nicht mehr dauerhaft falsch.
+- **Import-Validierung:** Doppelte Kompetenz-, 4K- und Agile-IDs werden entdoppelt (vorher zählten sie im Scoring mehrfach); `showAllFormats` wird nur bei echtem `true` gesetzt.
+- **i18n:** Die Prompt-Bedingungen enthielten deutsche Literalwörter; das Exportdatum folgte in Markdown, DOCX und ODT immer `de`, obwohl der Katalog die Sprache vorgibt.
+- **Markdown-Export:** Zeilenumbrüche aus Thema und Merkliste brachen Überschriften und Listen auf.
+- **Fokusführung:** Beispielstart, „Direkt loslegen", Projektmenü-Dialoge, Dialogwechsel (Beispiele → Überschreiben), Rückkehr aus Inhaltsseiten und das KI-Einfügepanel ließen den Fokus auf dem Body landen; Undo/Redo wirkt nicht mehr hinter einem offenen Dialog.
+- **Merkliste und Glossar:** Ein Sprachwechsel markierte jeden Eintrag als veralteten Kontext; eine alte Glossarsuche konnte den gezielt geöffneten Begriff ausblenden.
+- **Dateinamen:** Kürzung auf 48 bzw. 64 Zeichen konnte einen abschließenden Bindestrich hinterlassen.
+- **CI:** Workflow läuft mit `permissions: contents: read` und ohne persistierte Zugangsdaten; der HTML-Reporter erzeugt das Artefakt, das der Upload bisher ins Leere schrieb.
 
 ### Refactoring
 

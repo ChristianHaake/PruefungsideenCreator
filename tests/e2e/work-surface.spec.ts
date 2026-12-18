@@ -199,6 +199,8 @@ test.describe('Arbeitsflaeche: Schrittnavigation, Detaildialog und Kontextleiste
       };
     });
 
+    // Ohne Karte liefert die Zaehlung -1 und wuerde die Obergrenze bestehen.
+    expect(before.count).toBeGreaterThanOrEqual(0);
     expect(
       before.count,
       'Elemente vor der ersten Karte: ' + before.labels.join(' | '),

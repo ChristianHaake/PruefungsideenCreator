@@ -142,6 +142,9 @@ describe('Domänen-Sprache folgt dem Katalog (#37)', () => {
       expect(prompt).not.toContain('Antworte auf Deutsch');
       expect(prompt).not.toContain('Formuliere die Aufgabenstellung');
       expect(prompt).not.toContain('Kontext (');
+      // Bedingungen duerfen nicht als deutsche Literalwoerter bleiben.
+      expect(prompt).not.toContain('Zeitrahmen');
+      expect(prompt).not.toContain('Sozialform');
       // Alle Platzhalter ersetzt.
       expect(prompt).not.toMatch(/\{(\w+)\}/);
     }

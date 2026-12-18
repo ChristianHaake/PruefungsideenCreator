@@ -224,16 +224,3 @@ export function buildLocalRemix(
     summaryText,
   };
 }
-
-/** Anzeige-Label der KI-Anfaelligkeit in der aktiven Sprache. */
-export function susceptibilityLabel(
-  value: Susceptibility,
-  catalog: Catalog = deCatalog,
-): string {
-  const { remix } = catalog.texts;
-  return value === 'hoch'
-    ? remix.susceptibilityHigh
-    : value === 'mittel'
-      ? remix.susceptibilityMedium
-      : remix.susceptibilityLow;
-}

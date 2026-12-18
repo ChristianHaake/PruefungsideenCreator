@@ -55,6 +55,8 @@ interface ExportDocumentLabels {
 }
 
 export interface ExportDocument {
+  /** Aktive Sprache des Katalogs; steuert die Datumsformatierung der Renderer. */
+  locale: string;
   meta: ExportDocumentMeta;
   rahmenLabel: string;
   marke: StudentAddress;
@@ -232,6 +234,7 @@ export function buildExportDocument(
       datum,
       erlasshinweis: legal.badge,
     },
+    locale: catalog.locale,
     rahmenLabel: context,
     marke: filters.studentAddress,
     labels: {
@@ -309,7 +312,8 @@ export function buildExportFileStem(topic: string, subjectName: string): string 
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
-    .slice(0, 48);
+    .slice(0, 48)
+    .replace(/-+$/, '');
   return sanitized || 'pruefungsideen';
 }
 

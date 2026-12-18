@@ -308,7 +308,14 @@ function Workspace() {
     // Inhaltsseite noch laedt (Suspense-Fallback); ein zweiter Versuch nach
     // kurzer Wartezeit deckt lokale Ladezeiten ab.
     const focusHeading = () =>
-      nextPath === '/' ? workspaceHeadingRef.current : contentHeadingRef.current;
+      nextPath === '/'
+        ? // Ohne Intro fehlt die h1; dann traegt die Ueberschrift des
+          // sichtbaren Schritts den Fokus.
+          (workspaceHeadingRef.current ??
+          document.querySelector<HTMLElement>(
+            '.step-panel:not([hidden]) .step-heading',
+          ))
+        : contentHeadingRef.current;
     requestAnimationFrame(() => {
       if (window.location.pathname === nextPath) focusHeading()?.focus();
     });
@@ -347,6 +354,8 @@ function Workspace() {
       ) {
         return;
       }
+      // Hinter einem offenen Dialog darf kein Undo/Redo das Projekt aendern.
+      if (document.querySelector('dialog[open]')) return;
       const mod = event.metaKey || event.ctrlKey;
       if (!mod || event.altKey) return;
       if (event.key.toLowerCase() === 'z' && !event.shiftKey) {
@@ -389,12 +398,13 @@ function Workspace() {
       setPendingDialog(null);
       setStatusUrgent(false);
       setStatusMessage(t('statusExampleLoaded', { label: example.label }));
+      // Der aktive Schritt ist sichtbar und fokussierbar; die Deck-Ueberschrift
+      // liegt im Schritt "formate" und waere in anderen Schritten verborgen.
       requestAnimationFrame(() => {
-        const heading = document.getElementById('deck-heading');
-        heading?.focus({ preventScroll: true });
+        stepHeadingRefs.current.get(step)?.focus({ preventScroll: true });
       });
     },
-    [replaceProject, t],
+    [replaceProject, step, t],
   );
 
   // Der Menuepunkt "Beispiel laden ..." verschwindet beim Oeffnen des Dialogs.
@@ -475,11 +485,14 @@ function Workspace() {
   );
 
   const handleTriggerFileLoad = useCallback(() => {
-    if (document.activeElement instanceof HTMLElement) {
-      dialogReturnRef.current = document.activeElement;
-    }
+    // Der Menuepunkt verschwindet beim Oeffnen; Fokusrueckgabe braucht den
+    // stabilen Ausloeser des Projektmenues.
+    const trigger = findProjectTrigger();
+    dialogReturnRef.current =
+      trigger ??
+      (document.activeElement instanceof HTMLElement ? document.activeElement : null);
     fileInputRef.current?.click();
-  }, []);
+  }, [findProjectTrigger]);
 
   const handleFileSelected = useCallback(
     async (event: ChangeEvent<HTMLInputElement>) => {
@@ -530,9 +543,10 @@ function Workspace() {
   );
 
   const handleRequestReset = useCallback(() => {
-    if (document.activeElement instanceof HTMLElement) {
-      dialogReturnRef.current = document.activeElement;
-    }
+    const trigger = findProjectTrigger();
+    dialogReturnRef.current =
+      trigger ??
+      (document.activeElement instanceof HTMLElement ? document.activeElement : null);
     if (!isProjectNonEmpty(project)) {
       resetProject();
       setStatusUrgent(false);
@@ -540,7 +554,7 @@ function Workspace() {
       return;
     }
     setPendingDialog({ kind: 'reset' });
-  }, [project, resetProject, t]);
+  }, [findProjectTrigger, project, resetProject, t]);
 
   // window.print() erst nach dem naechsten Render aufrufen, damit
   // data-print-mode und die Druck-Kopfzeile im Druckbild stehen.
@@ -978,6 +992,11 @@ function Workspace() {
                 onClick={() => {
                   dismissIntro(false);
                   handleStepSelect('rahmen', 'pointer');
+                  // Der Button verschwindet; ohne Fokusuebergabe landet der
+                  // Fokus auf dem Body.
+                  requestAnimationFrame(() => {
+                    stepHeadingRefs.current.get('rahmen')?.focus();
+                  });
                 }}
               >
                 {t('startDirect')}
@@ -1302,7 +1321,10 @@ function Workspace() {
         returnFocus={glossaryTriggerRef}
       />
 
+      {/* key: ein Wechsel der Dialogart (Beispiele -> Ueberschreiben) muss den
+          Dialog neu aufbauen, sonst verliert der Fokus sein Ziel. */}
       <AppDialog
+        key={pendingDialog?.kind ?? 'closed'}
         open={pendingDialog !== null}
         title={
           pendingDialog?.kind === 'glossary'

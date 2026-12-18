@@ -86,8 +86,12 @@ export function BookmarkSection({
           </li>
         ) : (
           bookmarks.map((item, idx) => {
+            // Kontext nur in derselben Sprache vergleichen: nach einem
+            // Sprachwechsel unterscheiden sich die Texte, nicht die Auswahl.
             const contextStale =
-              currentContext.length > 0 && item.context !== currentContext;
+              item.contextLocale === locale &&
+              currentContext.length > 0 &&
+              item.context !== currentContext;
             const localeLabel = (code: string) =>
               LOCALES.find((meta) => meta.code === code)?.label ?? code;
             const showsLocale = item.locale !== locale;

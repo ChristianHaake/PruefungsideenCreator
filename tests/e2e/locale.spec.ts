@@ -201,8 +201,10 @@ test.describe('Katalog-Lokalisierung (M5, #31-#36)', () => {
     if (!hostOffersAllLocales(baseURL)) {
       await expect(page.locator('html')).toHaveAttribute('lang', 'de');
       await expect(page.locator('.lang-switch')).toHaveCount(0);
+      // Der Vergleich des Elements mit sich selbst waere immer wahr; geprueft
+      // wird, dass ueberhaupt ein deutscher Kartentitel steht.
       const germanTitle = (await page.locator('.format-card h3').first().textContent()) ?? '';
-      await expect(page.locator('.format-card h3').first()).toHaveText(germanTitle);
+      expect(germanTitle.trim().length).toBeGreaterThan(0);
       return;
     }
 

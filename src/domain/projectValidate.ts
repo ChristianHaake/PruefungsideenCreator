@@ -309,13 +309,6 @@ export function validateProjectData(
     migration!.droppedCompetencyLabels = resolved.dropped;
   } else {
     if (
-      f.selectedCompetencyIds === undefined &&
-      Array.isArray(f.selectedCompetencies)
-    ) {
-      // Toleranter Lesepfad: v2-Dateien mit uebergebenen Labels akzeptieren
-      // wir nicht; sie fallen auf den Fehler unten.
-    }
-    if (
       !Array.isArray(f.selectedCompetencyIds) ||
       f.selectedCompetencyIds.length > FIELD_LIMITS.maxCompetencies ||
       !f.selectedCompetencyIds.every(
@@ -331,9 +324,8 @@ export function validateProjectData(
       const match = /^gesch:sek1:([0-3])$/.exec(id);
       return match ? `gesch:go:${match[1]}` : id;
     });
-    if (schoolForm.value === 'go' && subject.value === 'gesch') {
-      selectedCompetencyIds = [...new Set(selectedCompetencyIds)];
-    }
+    // Doppelte IDs wuerden im Scoring mehrfach zaehlen und Labels wiederholen.
+    selectedCompetencyIds = [...new Set(selectedCompetencyIds)];
   }
 
   const k4Allowed = Object.keys(K4_LABELS) as K4Id[];
@@ -502,15 +494,15 @@ export function validateProjectData(
       grade: f.grade,
       topic: topic.value,
       selectedCompetencyIds,
-      selectedK4: f.selectedK4 as K4Id[],
+      selectedK4: [...new Set(f.selectedK4 as K4Id[])],
       timeFrame: timeFrame.value,
       socialForm: socialForm.value,
       techLevel: techLevel.value,
       aiRole: aiRole.value,
       sliders: rawSliders as number[],
-      agileMethods: rawAgile as AgileMethodId[],
+      agileMethods: [...new Set(rawAgile as AgileMethodId[])],
       categoryFilter: categoryFilter.value,
-      showAllFormats: Boolean(f.showAllFormats),
+      showAllFormats: f.showAllFormats === true,
       studentAddress: studentAddress.value,
     },
     remix: {
@@ -521,14 +513,6 @@ export function validateProjectData(
     },
     bookmarks,
   };
-
-  if (
-    migration &&
-    migration.droppedCompetencyLabels.length === 0 &&
-    sourceVersion === PROJECT_SCHEMA_VERSION
-  ) {
-    migration = undefined;
-  }
 
   return migration ? { ok: true, project, migration } : { ok: true, project };
 }

@@ -46,7 +46,7 @@ function contentXml(doc: ExportDocument): string {
     heading(doc.meta.titel, 1),
     para(`${doc.labels.context}: ${doc.rahmenLabel}`),
     para(
-      `${doc.labels.date}: ${formatExportDate(doc.meta.datum)} · ${doc.labels.address}: ${doc.marke === 'sie' ? doc.labels.addressFormal : doc.labels.addressInformal}`,
+      `${doc.labels.date}: ${formatExportDate(doc.meta.datum, doc.locale)} · ${doc.labels.address}: ${doc.marke === 'sie' ? doc.labels.addressFormal : doc.labels.addressInformal}`,
     ),
   ];
   for (const abschnitt of doc.abschnitte) {

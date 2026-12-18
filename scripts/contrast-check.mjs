@@ -107,7 +107,6 @@ for (const mode of ['light', 'dark']) {
   }
 }
 
-const currentMode = rows.length ? rows[0] : null;
 let lastMode = '';
 for (const row of rows) {
   if (row.mode !== lastMode) {

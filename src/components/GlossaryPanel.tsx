@@ -36,6 +36,9 @@ export function GlossaryPanel({
         .sort((a, b) => a.term.localeCompare(b.term, locale))
         .filter(
           (entry) =>
+            // Der gezielt geoeffnete Begriff bleibt sichtbar, auch wenn die
+            // Suche aus einer frueheren Sitzung noch filtert.
+            entry.id === targetEntryId ||
             !normalizedQuery ||
             entry.term.toLowerCase().includes(normalizedQuery) ||
             entry.definition.toLowerCase().includes(normalizedQuery) ||
@@ -43,7 +46,7 @@ export function GlossaryPanel({
               alias.toLowerCase().includes(normalizedQuery),
             ),
         ),
-    [catalog.glossary, locale, normalizedQuery],
+    [catalog.glossary, locale, normalizedQuery, targetEntryId],
   );
 
   // Das Panel scrollt zum gewaehlten Begriff und markiert ihn kurz.

@@ -160,11 +160,15 @@ export function useProjectState(catalog: Catalog = deCatalog) {
         setState((current) =>
           current.quarantineRaw === null
             ? current
-            : { ...current, quarantineRaw: null },
+            : { ...current, quarantineRaw: null, storageAvailable: true },
         );
       }
       return;
     }
+    // Lesen ist gescheitert: der Inhalt von STORAGE_KEY ist unbekannt. Ein
+    // Schreiben wuerde ein vorhandenes Projekt mit dem Leerprojekt
+    // ueberschreiben, ohne dass eine Sicherung existiert.
+    if (!state.storageAvailable) return;
     try {
       window.localStorage.setItem(STORAGE_KEY, serializeProject(state.present));
       if (state.storageWriteFailed) {
@@ -187,7 +191,7 @@ export function useProjectState(catalog: Catalog = deCatalog) {
         );
       }
     }
-  }, [state.present, state.quarantineRaw, state.storageWriteFailed]);
+  }, [state.present, state.quarantineRaw, state.storageAvailable, state.storageWriteFailed]);
 
   const commitChange = useCallback(
     (updater: (current: ExamIdeaProject) => ExamIdeaProject) => {

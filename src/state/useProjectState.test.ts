@@ -7,6 +7,10 @@ import {
   type SubjectId,
 } from '../data/curriculaNds';
 import {
+  createEmptyProject,
+  serializeProject,
+} from '../domain/projectCodec';
+import {
   CORRUPT_BACKUP_KEY,
   CORRUPT_BACKUP_PREV_KEY,
   STORAGE_KEY,
@@ -101,6 +105,22 @@ describe('useProjectState Persistenz', () => {
       result.current.updateFilters({ grade: 7 });
     });
     expect(window.localStorage.getItem(STORAGE_KEY)).toBe(corrupt);
+  });
+
+  it('ueberschreibt den gespeicherten Stand nicht, wenn das Lesen scheitert', () => {
+    const stored = serializeProject(createEmptyProject('2026-12-17T10:00:00.000Z'));
+    window.localStorage.setItem(STORAGE_KEY, stored);
+    vi.spyOn(window.localStorage, 'getItem').mockImplementationOnce(() => {
+      throw new DOMException('SecurityError', 'SecurityError');
+    });
+
+    const { result } = renderHook(() => useProjectState());
+    act(() => {
+      result.current.updateFilters({ grade: 9 });
+    });
+
+    expect(result.current.storageAvailable).toBe(false);
+    expect(window.localStorage.getItem(STORAGE_KEY)).toBe(stored);
   });
 
   it('ueberschreibt das vorherige Backup nicht, wenn removeItem erst spaeter gelingt', () => {
