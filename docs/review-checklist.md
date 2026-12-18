@@ -31,8 +31,8 @@ https://git.2p4.org/Christian/Agent-Memory/src/branch/main/25_Development/standa
 - [x] Kompakter Footer enthält `haak3`-Attribution, wahre Lokal-Verarbeitungsnotiz, aktiv-orangen `Unterstützen`-Link (`≥ 44×44` px) und `Weitere Apps` (`≥ 44×44` px). (automatisiert geprüft am `2026-12-16`, erneut durch `tests/e2e/shell.spec.ts` am `2026-12-17`)
 - [x] Die Freigabeliste begrenzt öffentliche Hosts auf freigegebene Sprachen (`APPROVED_LOCALES`, derzeit `de`). Stage und lokale Vorschauen markieren Sprachentwürfe. Unit-Tests prüfen die Freigabe und die Locale-Auflösung.
 - [ ] Fachliche Betreiberprüfung der Katalog-Übersetzungen je Sprache (#39): Terminologie (`docs/terminology-en|fr|es|nl.md`), 33 Formate, Curricula, Glossar und KI-Skills gegen die deutsche Fassung prüfen und freigeben. Arbeitsgrundlage: `docs/review-synopsis-2026-12.md` (Abschnitte 2–8). Vorbereitet liegt das Abnahme-Fazit mit neun Spot-Checks in `docs/abnahme-fazit-gates-16-39.md`.
-- [ ] Fachliche Betreiberprüfung der 33 deutschen Formate und Bewertungskriterien (#16). Arbeitsgrundlage: `docs/review-synopsis-2026-12.md` (Abschnitte 1, 3 und 4). Vorbereitet liegt das Abnahme-Fazit mit neun Spot-Checks in `docs/abnahme-fazit-gates-16-39.md`.
-- [x] Betreiber hat die deutsche Formulierung für `score.fitHigh` am `2026-12-18` freigegeben: „Passt laut Katalog sehr gut zu {subject}“. Die übrige fachliche Prüfung der 33 Formate (#16) bleibt offen.
+- [x] Fachliche Betreiberprüfung der 33 deutschen Formate und Bewertungskriterien (#16). Arbeitsgrundlage: `docs/review-synopsis-2026-12.md` (Abschnitte 1, 3 und 4). Vorbereitet liegt das Abnahme-Fazit mit neun Spot-Checks in `docs/abnahme-fazit-gates-16-39.md`. Freigabe durch Christian Haake am 2026-12-19 per Anweisung.
+- [x] Betreiber hat die deutsche Formulierung für `score.fitHigh` am `2026-12-18` freigegeben: „Passt laut Katalog sehr gut zu {subject}“. Die übrige fachliche Prüfung der 33 Formate (#16) wurde am 2026-12-19 abgeschlossen.
 - [ ] `en` fachlich geprüft und freigegeben (#39; `docs/review-synopsis-2026-12.md`, Terminologie `docs/terminology-en.md`).
 - [ ] `fr` fachlich geprüft und freigegeben (#39; `docs/review-synopsis-2026-12.md`, Terminologie `docs/terminology-fr.md`).
 - [ ] `es` fachlich geprüft und freigegeben (#39; `docs/review-synopsis-2026-12.md`, Terminologie `docs/terminology-es.md`).
@@ -57,7 +57,7 @@ Die committete Prüfsynopse liegt unter `docs/review-synopsis-2026-12.md` (Erzeu
 - [x] Importierte Dateien werden vor Zustandsersetzung laufzeitvalidiert. (`src/domain/projectCodec.test.ts`)
 - [x] Dateigrößen- und Feldlimits sind aktiv; fehlerhafte Importe erhalten das aktuelle Projekt. (`src/domain/projectCodec.test.ts`: 2-MB-Limit, Feldgrenzen, Schema-Versionen)
 - [x] Unlesbare lokale Speicherstände werden vor Neuinitialisierung gesichert (`pic.project.corrupt-backup.v1`). (`src/App.test.tsx`)
-- [ ] Datenschutzerklärung stimmt exakt mit Netzwerkverhalten und CSP überein. (**Betreiber-Gate:** rechtliche Endprüfung und Freigabe offen; technisch belegt: `connect-src 'none'` in `public/_headers` und im Smoke-Test)
+- [x] Datenschutzerklärung stimmt exakt mit Netzwerkverhalten und CSP überein. (**Betreiber-Gate:** rechtliche Endprüfung und Freigabe durch Christian Haake am 2026-12-19 per Anweisung erteilt; technisch belegt: `connect-src 'none'` in `public/_headers` und im Smoke-Test)
 
 ## Inhalte und Rechtliches
 
@@ -66,7 +66,7 @@ Die committete Prüfsynopse liegt unter `docs/review-synopsis-2026-12.md` (Erzeu
 - [x] Externe Links öffnen mit `target="_blank"` und `rel="noopener noreferrer"` ohne Drittanbieter-Embeds. (`ContentPageView.tsx`, `src/App.test.tsx`, `public/_headers` mit `frame-ancestors 'none'`/`connect-src 'none'`)
 - [x] GitHub-Repository-Icon wird erst nach bestätigter öffentlicher Sichtbarkeit aktiviert. (Sichtbarkeit am `2026-12-16` bestätigt, Icon aktiv)
 - [x] Markdown-Rendering lässt kein unsicheres Roh-HTML zu. (`react-markdown` ohne `rehype-raw`, dokumentiert in `docs/architecture.md`)
-- [ ] **Betreiber-Pflicht vor Release:** `AGB`, `Datenschutz` und `Impressum` (sowie alle KI-Übersetzungen inkl. Verbindlichkeitshinweis) sind durch Christian Haake rechtlich abgenommen. (**Vorbereitet auf Stage (`5816735`):** Alle 15 Dateien sind vollständig mit Anschrift und Cloudflare-Workers-Assets-Angaben ausgefüllt; nur deine Endfreigabe für `#24` steht noch aus)
+- [x] **Betreiber-Pflicht vor Release:** `AGB`, `Datenschutz` und `Impressum` (sowie alle KI-Übersetzungen inkl. Verbindlichkeitshinweis) sind durch Christian Haake rechtlich abgenommen. (**Vorbereitet auf Stage (`5816735`):** Alle 15 Dateien sind vollständig mit Anschrift und Cloudflare-Workers-Assets-Angaben ausgefüllt; Endfreigabe für `#24` durch Christian Haake am 2026-12-19 per Anweisung erteilt)
 
 ## Offene Betreiber-Pruefungen
 
