@@ -358,6 +358,9 @@ export function useProjectState(catalog: Catalog = deCatalog) {
   );
 
   const resetProject = useCallback(() => {
+    // Der Persist-Effekt darf das Leerprojekt nicht sofort zurueckschreiben:
+    // der Reset entfernt den Schluessel und hinterlaesst keinen Eintrag.
+    skipPersistRef.current = true;
     try {
       window.localStorage.removeItem(STORAGE_KEY);
     } catch {

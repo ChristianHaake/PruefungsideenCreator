@@ -75,7 +75,8 @@ describe('projectCodec', () => {
     const project = createEmptyProject();
     project.filters.schoolForm = 'gym';
     project.filters.subject = 'en';
-    project.filters.grade = 11;
+    // Note 10 ist die Obergrenze des Gymnasiums (Jg. 5-10).
+    project.filters.grade = 10;
     project.filters.topic = 'Climate Action';
     project.filters.studentAddress = 'sie';
     project.filters.aiRole = 'K03';
@@ -93,7 +94,7 @@ describe('projectCodec', () => {
         kind: 'format',
         formatId: 'pod',
         title: 'Podcast-Produktion',
-        context: 'Gym · EN · Jg. 11',
+        context: 'Gym · EN · Jg. 10',
         text: 'Aufgabe und Kriterien',
         savedAt: '2026-04-01T10:00:00.000Z',
         locale: 'de',
@@ -254,6 +255,19 @@ describe('projectCodec', () => {
     if (!result.ok) {
       expect(result.error).toContain('dieselbe ID');
     }
+  });
+
+  it('weist einen Jahrgang ausserhalb der GradeRange der Schulform ab', () => {
+    const project = createEmptyProject();
+    project.filters.schoolForm = 'gs';
+    project.filters.grade = 13;
+    const rejected = parseProjectJson(serializeProject(project));
+    expect(rejected.ok).toBe(false);
+
+    // Grenzfall: Note 4 ist die Obergrenze der Grundschule.
+    project.filters.grade = 4;
+    const boundary = parseProjectJson(serializeProject(project));
+    expect(boundary.ok).toBe(true);
   });
 
   it('builds sanitized .pruefungsideen filenames', () => {

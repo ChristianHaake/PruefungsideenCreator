@@ -236,6 +236,13 @@ export function validateProjectData(
     return { ok: false, error: msg.gradeRange };
   }
 
+  // Jahrgang gegen die gewaehlte Schulform: Noten ausserhalb der gradeRange
+  // wurden frueher beim Lesen auf den Bereich geklemmt und jetzt abgewiesen.
+  const [minGrade, maxGrade] = SCHOOL_FORMS[schoolForm.value].gradeRange;
+  if (f.grade < minGrade || f.grade > maxGrade) {
+    return { ok: false, error: msg.gradeRange };
+  }
+
   const topic = readBoundedString(msg, f.topic, FIELD_LIMITS.topic, msg.labelTopic, '');
   if (!topic.ok) return topic;
 

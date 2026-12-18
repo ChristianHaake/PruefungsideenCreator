@@ -190,6 +190,30 @@ describe('useProjectState Persistenz', () => {
     ) as { filters: { grade: number } };
     expect(parsed.filters.grade).toBe(9);
   });
+
+  it('hinterlaesst nach dem Reset keinen Eintrag und schreibt wieder danach', () => {
+    const { result } = renderHook(() => useProjectState());
+    act(() => {
+      result.current.updateFilters({ grade: 9 });
+    });
+    expect(window.localStorage.getItem(STORAGE_KEY)).not.toBeNull();
+
+    act(() => {
+      result.current.resetProject();
+    });
+    // Der Persist-Effekt durfte das Leerprojekt nicht zurueckschreiben.
+    expect(window.localStorage.getItem(STORAGE_KEY)).toBeNull();
+
+    act(() => {
+      result.current.updateFilters({ grade: 8 });
+    });
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    expect(raw).not.toBeNull();
+    const parsed = JSON.parse(raw as string) as {
+      filters: { grade: number };
+    };
+    expect(parsed.filters.grade).toBe(8);
+  });
 });
 
 describe('useProjectState Verlauf und Normalisierung', () => {
