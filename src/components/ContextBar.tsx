@@ -9,6 +9,12 @@ interface ContextBarProps {
   hitCount: string;
   /** Beschriftung des Kontextlabels. */
   contextLabel: string;
+  /** Die vier immer gesetzten Bedingungen. */
+  conditions: readonly string[];
+  /** Sichtbare Beschriftung der Bedingungszeile. */
+  conditionsLabel: string;
+  /** Programmatischer Name der Bedingungszeile. */
+  conditionsAria: string;
   children: ReactNode;
 }
 
@@ -21,6 +27,9 @@ export function ContextBar({
   context,
   hitCount,
   contextLabel,
+  conditions,
+  conditionsLabel,
+  conditionsAria,
   children,
 }: ContextBarProps) {
   return (
@@ -32,6 +41,16 @@ export function ContextBar({
         </p>
         <p className="context-bar__hits">{hitCount}</p>
         <div className="context-bar__actions">{children}</div>
+      </div>
+      <div
+        className="context-bar__conditions"
+        role="group"
+        aria-label={conditionsAria}
+      >
+        <span className="context-bar__label">{conditionsLabel}</span>
+        <span className="context-bar__conditions-value">
+          {conditions.join(' · ')}
+        </span>
       </div>
     </section>
   );

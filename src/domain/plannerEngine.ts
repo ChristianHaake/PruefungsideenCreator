@@ -88,6 +88,47 @@ export function countActiveFilters(filters: PlannerFilters): number {
   return active.filter(Boolean).length;
 }
 
+/**
+ * Zaehlt die tatsaechlich gesetzten Angaben fuer den Reiter-Status.
+ * Sieben Felder sind immer gesetzt; weitere Angaben zaehlen nur, wenn sie
+ * vom Ausgangszustand abweichen oder befuellt sind.
+ */
+export function countSetFilters(filters: PlannerFilters): number {
+  const defaults = createDefaultFilters();
+  const setFields = 7;
+  const extras = [
+    filters.topic.trim().length > 0,
+    filters.selectedCompetencyIds.length > 0,
+    filters.selectedK4.length > 0,
+    filters.agileMethods.length > 0,
+    filters.sliders.some((value, index) => value !== defaults.sliders[index]),
+    filters.categoryFilter !== defaults.categoryFilter,
+    filters.studentAddress !== defaults.studentAddress,
+  ].filter(Boolean).length;
+  return setFields + extras;
+}
+
+/**
+ * Beschreibt die vier immer gesetzten Bedingungen in der Sprache des Katalogs.
+ */
+export function describeActiveConditions(
+  filters: PlannerFilters,
+  catalog: Catalog = deCatalog,
+): string[] {
+  const { texts } = catalog;
+  const timeOption = catalog.timeOptions.find((entry) => entry.id === filters.timeFrame);
+  const socialOption = catalog.socialOptions.find((entry) => entry.id === filters.socialForm);
+  const techOption = catalog.techOptions.find((entry) => entry.id === filters.techLevel);
+  const aiOption = catalog.aiRoleOptions.find((entry) => entry.id === filters.aiRole);
+
+  return [
+    `${texts.codec.labelTime}: ${timeOption?.label ?? ''}`,
+    `${texts.codec.labelSocial}: ${socialOption?.label ?? ''}`,
+    `${texts.codec.labelTech}: ${techOption?.label ?? ''}`,
+    `${texts.codec.labelAiRole}: ${aiOption?.label ?? ''}`,
+  ];
+}
+
 export function createDefaultRemixDraft(): RemixDraftInput {
   return {
     originalTask: '',

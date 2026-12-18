@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Search } from 'lucide-react';
 import { useCatalog } from '../data/catalogHooks';
 import { useLocaleContext, useT } from '../i18n/context';
-import { CreatorDialog } from '../creator/CreatorShell';
+import { AppDialog } from './AppDialog';
 
 interface GlossaryPanelProps {
   open: boolean;
@@ -62,8 +62,9 @@ export function GlossaryPanel({
   }, [open, targetEntryId]);
 
   return (
-    <CreatorDialog
+    <AppDialog
       open={open}
+      preserveScroll={targetEntryId !== null}
       title={t('glossaryPanelTitle')}
       cancelLabel={t('close')}
       onCancel={onClose}
@@ -105,6 +106,6 @@ export function GlossaryPanel({
           ))
         )}
       </div>
-    </CreatorDialog>
+    </AppDialog>
   );
 }

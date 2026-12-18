@@ -11,7 +11,7 @@ Geplante Live-Anwendung: `https://pic.haak3.de`
 - **Zielgruppe:** Lehrkräfte, Studienseminare und Fachgruppen an allgemeinbildenden Schulen (Fokus Niedersachsen).
 - **Ablauf:**
   1. Schulform (9 allgemeinbildende Schulformen), Fach (25 Fächer), Jahrgang, Kerncurriculum-Kompetenzen, 4K, Zeit, Sozialform, Technik, KI-Rolle (`K01`–`K04`) und 10 Schieberegler wählen.
-  2. Aus **33 kuratierten Prüfungsformaten** auswählen – inklusive VORIS-Erlasshinweis, Kopplungs-Check (`Eigenleistung` × `KI-Rolle`), `du`/`Sie`-Aufgabenimpuls für Lernende, Bewertungsbaukasten und direktem **Feedbackbogen-Generator Config v5 Export (`.json`)**.
+  2. Aus **33 kuratierten Prüfungsformaten** auswählen – inklusive VORIS-Erlasshinweis, Kopplungs-Check (`Eigenleistung` × `KI-Rolle`), `du`/`Sie`-Aufgabenimpuls für Lernende, Bewertungsbaukasten und direktem **Feedbackbogen-Generator Config v5 Export (`.json`)**. Die Karte zeigt Aufgabenimpuls, „Prompt für KI“ und „Bewertungsbogen (.json)“ direkt sichtbar; die Begründung öffnet der Detaildialog.
   3. Bestehende Aufgaben im **Aufgaben-Remix 5×4** lokal testen und umbauen sowie herstellerneutrale **Prompts für Schul-KI** (z. B. telli, Fobizz, ChatGPT, Claude) kopieren – oder den mitgelieferten KI-Skill (`skill/pruefungsideen-config/SKILL.md`) nutzen.
 - **Abgrenzung:** Keine direkte KI-API-Anbindung, keine Benutzerkonten, keine Serverdatenbank und keine automatisierte Benotung.
 - **Beispielprojekte:** Fünf kuratierte Startbeispiele (von der Grundschule bis zur Oberstufe) lassen sich über `Projekt` → `Beispiel laden …` laden. Bestehende Eingaben werden vor dem Ersetzen geschützt.
@@ -43,7 +43,9 @@ Die Anwendung nutzt die gemeinsame Creator-Oberfläche aus dem `haak3 Web App St
 - Header-Informationsmenü (`44×44` px, `Escape`-Fokusrückgabe) für `Hilfe`, `Über die App`, `Kontakt`, `Unterstützen`, `AGB`, `Datenschutz` und `Impressum`,
 - Projekt-Aktionsleiste (`Projekt`-Menü mit `Laden`, `Speichern`, getrenntem `Zurücksetzen`, Icon-only `Rückgängig`/`Wiederholen` sowie primärem `Exportieren`-Menü),
 - kompakter Footer mit `haak3`-Hinweis, lokaler Verarbeitungsnotiz, aktiv-orangem internem `Unterstützen`-Link, lokalisiertem Link `Weitere Apps` und Link zum öffentlichen Quellcode-Repository,
-- Dark Mode nach der Systemvorgabe des Browsers (`prefers-color-scheme`) sowie eine unter `960 px` Breite ausklappbare Filterleiste mit Zählern aktiver Filter und Trefferzahl.
+- Dark Mode nach der Systemvorgabe des Browsers (`prefers-color-scheme`).
+- Die Arbeitsfläche führt mit einer sichtbaren Weiter-Schaltfläche durch die Schritte.
+- Die Kontextleiste zeigt die vier immer gesetzten Bedingungen und bleibt an jedem Scrollstand sichtbar.
 
 Die Rechtstexte in `content/agb.md`, `content/datenschutz.md` und `content/impressum.md` sind Entwürfe und müssen vor einer öffentlichen Freigabe durch den Betreiber geprüft werden.
 

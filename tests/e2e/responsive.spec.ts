@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-const WIDTHS = [320, 360, 390, 768, 1440];
+const WIDTHS = [320, 360, 384, 390, 640, 720, 768, 1440];
 
 test('Arbeitsflaeche bleibt ohne horizontalen Seitenueberlauf und die Schrittnavigation ist bedienbar', async ({
   page,

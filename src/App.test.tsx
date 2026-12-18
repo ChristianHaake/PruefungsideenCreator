@@ -174,6 +174,22 @@ describe('PruefungsideenCreator App', () => {
     expect(new URLSearchParams(window.location.search).get('schritt')).toBe('formate');
   });
 
+  it('fuehrt mit der sichtbaren Weiter-Schaltflaeche durch die Schritte', () => {
+    window.localStorage.setItem('pic.intro-seen.v1', '1');
+    render(<App />);
+
+    fireEvent.click(
+      screen.getByRole('button', { name: /Weiter zu den Formaten/ }),
+    );
+    expect(screen.getByRole('tab', { name: /Formate/i })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    expect(
+      screen.getByRole('button', { name: /Weiter zum Remix/ }),
+    ).toBeInTheDocument();
+  });
+
   it('opens the card details in a dialog and closes it again', () => {
     window.localStorage.setItem('pic.intro-seen.v1', '1');
     render(<App />);

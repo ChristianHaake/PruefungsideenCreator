@@ -27,7 +27,7 @@ import {
 } from '../domain/promptGenerator';
 import type { BookmarkEntry } from '../domain/projectCodec';
 import { useT } from '../i18n/context';
-import { CreatorDialog } from '../creator/CreatorShell';
+import { AppDialog } from './AppDialog';
 import { CardOverflowMenu } from './CardOverflowMenu';
 import { GlossaryText } from './GlossaryText';
 import { collectLinkTargets } from './glossaryLinks';
@@ -53,6 +53,7 @@ interface FormatCardProps {
   item: ScoredFormat;
   filters: PlannerFilters;
   isSaved: boolean;
+  showFitMeter: boolean;
   onToggleBookmark: (scored: ScoredFormat) => void;
   onDownloadFbgConfig: (format: ExamFormat) => void;
   onCopyText: (text: string, message: string) => void;
@@ -60,13 +61,15 @@ interface FormatCardProps {
 }
 
 /**
- * Ergebniskarte. Sie zeigt nur Entscheidungsrelevantes; die Details liegen im
- * Dialog, die Nebenaktionen im Ueberlaufmenue.
+ * Ergebniskarte. Sie traegt die Entscheidung: Titel, ein Satz, hoechstens ein
+ * Grund und eine Warnung, Aufgabenimpuls und sichtbare Aktionen. Die
+ * Begruendung bleibt im Detaildialog.
  */
 function FormatCard({
   item,
   filters,
   isSaved,
+  showFitMeter,
   onToggleBookmark,
   onDownloadFbgConfig,
   onCopyText,
@@ -90,13 +93,18 @@ function FormatCard({
     catalog.texts.context,
   );
   const subjectName = catalog.subjects[filters.subject].name;
+  const address = t(
+    filters.studentAddress === 'sie'
+      ? 'addressFormalShort'
+      : 'addressInformalShort',
+  );
   const activeAgileDescriptions = filters.agileMethods.map(
     (id) => `${catalog.agileMethods[id].label}: ${catalog.agileMethods[id].description}`,
   );
 
-  // Hoechstens drei Gruende oder Warnungen.
-  const reasons = item.reasons.slice(0, 3);
-  const warnings = item.warnings.slice(0, Math.max(0, 3 - reasons.length));
+  // Hoechstens ein Grund und eine Warnung. Die Warnung steht vorn.
+  const reason = item.reasons[0] ?? null;
+  const warning = item.warnings[0] ?? null;
 
   // Glossarverweise je Karte: nur das erste Vorkommen, hoechstens fuenf.
   const mediaText =
@@ -105,22 +113,20 @@ function FormatCard({
       : '';
   const cardTexts = [
     format.shortDescription,
-    ...reasons,
-    ...warnings,
+    ...(warning ? [warning] : []),
+    ...(reason ? [reason] : []),
     eigenleistungTerm,
     item.coupling.message,
     mediaText,
   ];
   const linkTargets = collectLinkTargets(cardTexts, catalog.glossary, 5);
   const descLinkable = linkTargets[0];
-  const reasonLinkable = linkTargets.slice(1, 1 + reasons.length);
-  const warningLinkable = linkTargets.slice(
-    1 + reasons.length,
-    1 + reasons.length + warnings.length,
-  );
-  const eigenLinkable = linkTargets[1 + reasons.length + warnings.length];
-  const couplingLinkable = linkTargets[2 + reasons.length + warnings.length];
-  const mediaLinkable = linkTargets[3 + reasons.length + warnings.length];
+  let linkIndex = 1;
+  const warningLinkable = warning ? linkTargets[linkIndex++] : undefined;
+  const reasonLinkable = reason ? linkTargets[linkIndex++] : undefined;
+  const eigenLinkable = linkTargets[linkIndex++];
+  const couplingLinkable = linkTargets[linkIndex++];
+  const mediaLinkable = linkTargets[linkIndex];
 
   return (
     <>
@@ -133,24 +139,28 @@ function FormatCard({
 
         <h3>{format.title}</h3>
 
-        <div className="fit-meter">
-          <span className="fit-meter__label">
-            {t('formatFitLabel')} <strong>{item.fitPercent}%</strong>
-          </span>
-          <div
-            className="fit-meter__track"
-            role="progressbar"
-            aria-label={t('formatFitAria', { title: format.title })}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={item.fitPercent}
-          >
+        {showFitMeter ? (
+          <div className="fit-meter">
+            <span className="fit-meter__label">
+              {t('formatFitLabel')} <strong>{item.fitPercent}%</strong>
+            </span>
             <div
-              className="fit-meter__fill"
-              style={{ width: `${item.fitPercent}%` }}
-            />
+              className="fit-meter__track"
+              role="progressbar"
+              aria-label={t('formatFitAria', { title: format.title })}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={item.fitPercent}
+            >
+              <div
+                className="fit-meter__fill"
+                style={{ width: `${item.fitPercent}%` }}
+              />
+            </div>
           </div>
-        </div>
+        ) : (
+          <p className="fit-equal">{t('formatFitEqual')}</p>
+        )}
 
         <p className="format-card__desc">
           <GlossaryText
@@ -160,32 +170,39 @@ function FormatCard({
           />
         </p>
 
-        <ul className="fit-reasons">
-          {reasons.map((r, index) => (
-            <li key={r} className="fit-reasons__ok">
-              <Check size={15} aria-hidden="true" />
-              <span>
-                <GlossaryText
-                  text={r}
-                  onSelectTerm={onSelectGlossaryTerm}
-                  linkable={reasonLinkable[index]}
-                />
-              </span>
-            </li>
-          ))}
-          {warnings.map((w, index) => (
-            <li key={w} className="fit-reasons__warn">
-              <AlertTriangle size={15} aria-hidden="true" />
-              <span>
-                <GlossaryText
-                  text={w}
-                  onSelectTerm={onSelectGlossaryTerm}
-                  linkable={warningLinkable[index]}
-                />
-              </span>
-            </li>
-          ))}
-        </ul>
+        <details className="card-task">
+          <summary>{t('formatTaskPromptLabel', { address })}</summary>
+          <blockquote className="task-quote">{taskText}</blockquote>
+        </details>
+
+        {(warning || reason) && (
+          <ul className="fit-reasons">
+            {warning && (
+              <li className="fit-reasons__warn">
+                <AlertTriangle size={15} aria-hidden="true" />
+                <span>
+                  <GlossaryText
+                    text={warning}
+                    onSelectTerm={onSelectGlossaryTerm}
+                    linkable={warningLinkable}
+                  />
+                </span>
+              </li>
+            )}
+            {reason && (
+              <li className="fit-reasons__ok">
+                <Check size={15} aria-hidden="true" />
+                <span>
+                  <GlossaryText
+                    text={reason}
+                    onSelectTerm={onSelectGlossaryTerm}
+                    linkable={reasonLinkable}
+                  />
+                </span>
+              </li>
+            )}
+          </ul>
+        )}
 
         <p
           className={`format-card__coupling format-card__coupling--${item.coupling.level}`}
@@ -245,30 +262,34 @@ function FormatCard({
             <span>{t('cardDetailsButton')}</span>
           </button>
 
+          <button
+            type="button"
+            className="secondary-btn"
+            onClick={() =>
+              onCopyText(
+                buildFormatElaborationPrompt(format, filters, catalog),
+                t('formatCopyPromptStatus', { title: format.title }),
+              )
+            }
+          >
+            <ClipboardCopy size={17} aria-hidden="true" />
+            <span>{t('formatCopyPromptButton')}</span>
+          </button>
+
+          <button
+            type="button"
+            className="secondary-btn"
+            onClick={() => onDownloadFbgConfig(format)}
+            title={t('formatFbgDownloadTitle', { title: format.title })}
+          >
+            <Download size={17} aria-hidden="true" />
+            <span>{t('formatFbgDownloadButton')}</span>
+          </button>
+
           <CardOverflowMenu
             label={t('cardMoreActionsLabel', { title: format.title })}
             trigger={<MoreVertical size={17} aria-hidden="true" />}
           >
-            <button
-              type="button"
-              onClick={() =>
-                onCopyText(
-                  buildFormatElaborationPrompt(format, filters, catalog),
-                  t('formatCopyPromptStatus', { title: format.title }),
-                )
-              }
-            >
-              <ClipboardCopy size={17} aria-hidden="true" />
-              <span>{t('formatCopyPromptButton')}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => onDownloadFbgConfig(format)}
-              title={t('formatFbgDownloadTitle', { title: format.title })}
-            >
-              <Download size={17} aria-hidden="true" />
-              <span>{t('formatFbgDownloadButton')}</span>
-            </button>
             <a
               href="https://fbg.haak3.de/"
               target="_blank"
@@ -282,7 +303,7 @@ function FormatCard({
         </div>
       </article>
 
-      <CreatorDialog
+      <AppDialog
         open={detailsOpen}
         title={t('cardDetailsTitle', { title: format.title })}
         cancelLabel={t('close')}
@@ -291,13 +312,7 @@ function FormatCard({
         className="app-dialog card-details-dialog"
       >
         <div className="detail-k">
-          {t('formatTaskPromptLabel', {
-            address: t(
-              filters.studentAddress === 'sie'
-                ? 'addressFormalShort'
-                : 'addressInformalShort',
-            ),
-          })}
+          {t('formatTaskPromptLabel', { address })}
         </div>
         <blockquote className="task-quote">{taskText}</blockquote>
 
@@ -391,7 +406,7 @@ function FormatCard({
             onSelectTerm={onSelectGlossaryTerm}
           />
         </p>
-      </CreatorDialog>
+      </AppDialog>
     </>
   );
 }
@@ -413,6 +428,10 @@ export function FormatDeck({
     ? scoredFormats.length
     : Math.max(6, Math.min(9, recommendedCount || 6));
   const visibleFormats = scoredFormats.slice(0, visibleLimit);
+  const fitValues = visibleFormats.map((item) => item.fitPercent);
+  const fitSpread =
+    fitValues.length > 0 ? Math.max(...fitValues) - Math.min(...fitValues) : 0;
+  const showFitMeter = fitSpread >= 5;
 
   const categoryRefs = useRef(new Map<'all' | FormatCategoryId, HTMLButtonElement>());
   const categoryEntries: ['all' | FormatCategoryId, string][] = [
@@ -513,6 +532,7 @@ export function FormatDeck({
                 item={item}
                 filters={filters}
                 isSaved={isSaved}
+                showFitMeter={showFitMeter}
                 onToggleBookmark={onToggleBookmark}
                 onDownloadFbgConfig={onDownloadFbgConfig}
                 onCopyText={onCopyText}

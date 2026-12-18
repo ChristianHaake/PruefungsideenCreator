@@ -70,6 +70,8 @@ export function PlannerSidebar({
   const activeAiOption = catalog.aiRoleOptions.find(
     (a) => a.id === filters.aiRole,
   );
+  const aiSettingTerm =
+    catalog.glossary.find((entry) => entry.id === 'setzung')?.term ?? 'Setzung';
 
   return (
     <aside className="planner-sidebar" aria-label={t('plannerFiltersAria')}>
@@ -331,7 +333,6 @@ export function PlannerSidebar({
           <div className="field-group">
             <span id="pic-ai-label" className="group-label">
               {t('plannerAiRolePrefix')}
-              <GlossaryText text={catalog.glossary.find((g) => g.id === 'setzung')?.term ?? 'Setzung'} onSelectTerm={onSelectGlossaryTerm} />
               {t('plannerAiRoleSuffix')}
             </span>
             <div
@@ -354,9 +355,10 @@ export function PlannerSidebar({
             {activeAiOption && (
               <p className="field-hint">
                 <GlossaryText
-                  text={`${activeAiOption.description} ${t('plannerAiCouplingHint')}`}
+                  text={`${aiSettingTerm}: ${t('plannerAiCouplingHint')}`}
                   onSelectTerm={onSelectGlossaryTerm}
-                />
+                />{' '}
+                {activeAiOption.description}
               </p>
             )}
           </div>

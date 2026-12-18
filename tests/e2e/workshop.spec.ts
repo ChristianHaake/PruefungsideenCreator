@@ -34,14 +34,13 @@ test('Werkstatt: Beispiel, Ansprache, Erlass, FBG-Download, Merkliste mit Update
   await expect(page.locator('.legal-banner')).toContainText('Rahmen');
   await expect(page.locator('.legal-badge')).toBeVisible();
 
-  // 4. FBG-v5-Download aus dem Überlaufmenü der ersten Karte (Schritt Formate)
+  // 4. FBG-v5-Download ueber die sichtbare Schaltflaeche der ersten Karte
   await page.getByRole('tab', { name: /Formate/ }).click();
   await expect(page.locator('#panel-formate')).toBeVisible();
   const firstCard = page.locator('.format-card').first();
-  await firstCard.locator('[data-card-overflow] button').click();
   const [fbgDownload] = await Promise.all([
     page.waitForEvent('download'),
-    page.getByRole('button', { name: 'Bewertungsbogen (.json)' }).first().click(),
+    firstCard.getByRole('button', { name: 'Bewertungsbogen (.json)' }).click(),
   ]);
   expect(fbgDownload.suggestedFilename()).toMatch(/^feedbackbogen-.*\.json$/);
   const fbgJson = JSON.parse(

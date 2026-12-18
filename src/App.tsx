@@ -29,7 +29,6 @@ import {
 import { CreatorFooter } from './creator/CreatorFooter';
 import {
   CreatorActionMenu,
-  CreatorDialog,
   CreatorHeader,
   CreatorInfoMenu,
   CreatorStatus,
@@ -56,7 +55,8 @@ import {
 import {
   buildContextLabel,
   buildFormatSummaryText,
-  countActiveFilters,
+  countSetFilters,
+  describeActiveConditions,
   scoreFormats,
   type LocalRemixOutput,
   type ScoredFormat,
@@ -73,6 +73,7 @@ import { LocaleProvider } from './i18n/LocaleContext';
 import { LOCALES } from './i18n/locales';
 import { useLocaleContext } from './i18n/context';
 import { useLocale } from './i18n/useLocale';
+import { AppDialog } from './components/AppDialog';
 import { BookmarkSection } from './components/BookmarkSection';
 import { ContextBar } from './components/ContextBar';
 import { FormatDeck } from './components/FormatDeck';
@@ -81,6 +82,7 @@ import { LegalBanner } from './components/LegalBanner';
 import { PdcaSection } from './components/PdcaSection';
 import { PlannerSidebar } from './components/PlannerSidebar';
 import { RemixWorkshop } from './components/RemixWorkshop';
+import { StepFooter } from './components/StepFooter';
 import { StepNav, type StepId } from './components/StepNav';
 import { useProjectState } from './state/useProjectState';
 
@@ -230,9 +232,19 @@ function Workspace() {
     [project.filters, catalog],
   );
 
-  const activeFilterCount = useMemo(
-    () => countActiveFilters(project.filters),
+  const setFilterCount = useMemo(
+    () => countSetFilters(project.filters),
     [project.filters],
+  );
+
+  const recommendedCount = useMemo(
+    () => scoredFormats.filter((item) => item.isRecommended).length,
+    [scoredFormats],
+  );
+
+  const activeConditions = useMemo(
+    () => describeActiveConditions(project.filters, catalog),
+    [project.filters, catalog],
   );
 
   const currentContext = useMemo(
@@ -749,7 +761,7 @@ function Workspace() {
       {
         id: 'rahmen' as StepId,
         label: t('stepFrame'),
-        status: t('stepStatusFrame', { n: activeFilterCount }),
+        status: t('stepStatusFrame', { n: setFilterCount }),
       },
       {
         id: 'formate' as StepId,
@@ -776,7 +788,7 @@ function Workspace() {
       },
     ],
     [
-      activeFilterCount,
+      setFilterCount,
       catalog.formats.length,
       project.bookmarks.length,
       project.remix.originalTask,
@@ -828,12 +840,14 @@ function Workspace() {
               <button
                 type="button"
                 className="header-howto-btn"
+                aria-label={t('howto')}
+                title={t('howto')}
                 aria-expanded={introOpen}
                 aria-controls="pic-intro"
                 onClick={() => dismissIntro(!introOpen)}
               >
                 <HelpCircle size={17} aria-hidden="true" />
-                <span>{t('howto')}</span>
+                <span className="header-howto-btn__label">{t('howto')}</span>
               </button>
             )}
             {!activeContentPage && !isUnknownRoute && (
@@ -841,11 +855,13 @@ function Workspace() {
                 ref={glossaryTriggerRef}
                 type="button"
                 className="header-howto-btn"
+                aria-label={t('glossaryOpen')}
+                title={t('glossaryOpen')}
                 aria-expanded={glossaryOpen}
                 onClick={handleToggleGlossary}
               >
                 <BookOpen size={17} aria-hidden="true" />
-                <span>{t('glossaryOpen')}</span>
+                <span className="header-howto-btn__label">{t('glossaryOpen')}</span>
               </button>
             )}
             <LanguageSwitch locale={locale} onChange={setLocale} label={t('language')} />
@@ -1013,6 +1029,9 @@ function Workspace() {
                 n: scoredFormats.length,
                 total: catalog.formats.length,
               })}
+              conditions={activeConditions}
+              conditionsLabel={t('contextConditionsLabel')}
+              conditionsAria={t('contextConditionsAria')}
             >
               <button
                 type="button"
@@ -1150,6 +1169,11 @@ function Workspace() {
                   setStatusMessage(message);
                 }}
               />
+              <StepFooter
+                nextLabel={t('stepNextFormats')}
+                nextStatus={t('stepNextFormatsStatus', { n: recommendedCount })}
+                onNext={() => handleStepSelect('formate', 'pointer')}
+              />
             </section>
 
             <section
@@ -1173,6 +1197,15 @@ function Workspace() {
                   onSelectGlossaryTerm={handleSelectGlossaryTerm}
                 />
               </div>
+              <StepFooter
+                nextLabel={t('stepNextRemix')}
+                nextStatus={
+                  project.remix.originalTask.trim()
+                    ? t('stepStatusRemixSet')
+                    : t('stepStatusRemixEmpty')
+                }
+                onNext={() => handleStepSelect('remix', 'pointer')}
+              />
             </section>
 
             <section
@@ -1197,6 +1230,15 @@ function Workspace() {
                   setStatusUrgent(false);
                   setStatusMessage(message);
                 }}
+              />
+              <StepFooter
+                nextLabel={t('stepNextBookmarks')}
+                nextStatus={
+                  project.bookmarks.length > 0
+                    ? t('stepStatusBookmarks', { n: project.bookmarks.length })
+                    : t('stepStatusBookmarksEmpty')
+                }
+                onNext={() => handleStepSelect('merkliste', 'pointer')}
               />
             </section>
 
@@ -1239,7 +1281,7 @@ function Workspace() {
         returnFocus={glossaryTriggerRef}
       />
 
-      <CreatorDialog
+      <AppDialog
         open={pendingDialog !== null}
         title={
           pendingDialog?.kind === 'glossary'
@@ -1338,7 +1380,7 @@ function Workspace() {
         ) : (
           <p>{t('resetBody')}</p>
         )}
-      </CreatorDialog>
+      </AppDialog>
 
       <CreatorFooter
         locale={locale}

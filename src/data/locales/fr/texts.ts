@@ -54,7 +54,7 @@ export const textsOverlay: TextsOverlay = {
     labelBookmarkText: 'Texte du favori',
   },
   score: {
-    fitHigh: 'Très éprouvé dans la matière {subject}',
+    fitHigh: 'Convient très bien à {subject} selon le catalogue',
     fitMedium: 'Bien transférable à {subject}',
     fitLow: 'Plutôt inhabituel pour {subject} (à vérifier de manière interdisciplinaire)',
     fitNone: 'Peu de lien direct avec {subject}',

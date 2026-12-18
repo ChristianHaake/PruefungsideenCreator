@@ -53,7 +53,7 @@ export const textsOverlay: TextsOverlay = {
     labelBookmarkText: 'Bookmark text',
   },
   score: {
-    fitHigh: 'Proven very effective in {subject}',
+    fitHigh: 'Fits {subject} very well according to the catalogue',
     fitMedium: 'Transfers well to {subject}',
     fitLow: 'Rather unusual for {subject} (check cross-subject use)',
     fitNone: 'Little direct connection to {subject}',

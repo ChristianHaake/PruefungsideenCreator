@@ -53,7 +53,7 @@ export const DE_TEXTS: CatalogTexts = {
     labelBookmarkText: 'Merklisten-Text',
   },
   score: {
-    fitHigh: 'Sehr bewährt im Fach {subject}',
+    fitHigh: 'Passt laut Katalog sehr gut zu {subject}',
     fitMedium: 'Gut auf {subject} übertragbar',
     fitLow: 'Für {subject} eher ungewöhnlich (fächerverbindend prüfen)',
     fitNone: 'Kaum direkter Bezug zu {subject}',

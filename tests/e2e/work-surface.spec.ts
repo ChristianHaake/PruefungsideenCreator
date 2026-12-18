@@ -81,6 +81,47 @@ test.describe('Arbeitsflaeche: Schrittnavigation, Detaildialog und Kontextleiste
     await expect(detailsButton).toBeFocused();
   });
 
+  test('Detaildialog und Glossar oeffnen oben und fokussieren Schliessen', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 600 });
+    await openWorkSurface(page, 'formate');
+
+    const detailsButton = page
+      .locator('.format-card')
+      .first()
+      .getByRole('button', { name: 'Details' });
+    await detailsButton.click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole('button', { name: 'Schließen' })).toBeFocused();
+    await expect.poll(() => dialog.evaluate((element) => element.scrollTop)).toBe(0);
+    await page.keyboard.press('Escape');
+
+    await page.getByRole('button', { name: 'Glossar' }).click();
+    const glossary = page.getByRole('dialog');
+    await expect(glossary).toBeVisible();
+    await expect(
+      glossary.getByRole('button', { name: 'Schließen' }),
+    ).toBeFocused();
+    await expect
+      .poll(() => glossary.evaluate((element) => element.scrollTop))
+      .toBe(0);
+  });
+
+  test('Frisches Projekt zeigt sieben Angaben und vier Bedingungen', async ({
+    page,
+  }) => {
+    await openWorkSurface(page, 'rahmen');
+
+    await expect(page.locator('#tab-rahmen')).toContainText('7 Angaben gesetzt');
+    const conditions = page.locator('.context-bar__conditions');
+    await expect(conditions).toContainText('Zeitrahmen');
+    await expect(conditions).toContainText('Sozialform');
+    await expect(conditions).toContainText('Technik');
+    await expect(conditions).toContainText('KI-Rolle');
+  });
+
   test('Kontextleiste bleibt am Seitenende sichtbar', async ({ page }) => {
     await openWorkSurface(page, 'formate');
 

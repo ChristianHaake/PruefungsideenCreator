@@ -13,8 +13,10 @@ import { EXAM_FORMATS, formatStudentTask } from '../data/formatsCatalog';
 import { buildFeedbackbogenConfigV5, buildFbgFilename } from './fbgExport';
 import {
   buildLocalRemix,
+  countSetFilters,
   createDefaultFilters,
   createDefaultRemixDraft,
+  describeActiveConditions,
   evaluateCouplingCheck,
   scoreFormats,
 } from './plannerEngine';
@@ -153,6 +155,36 @@ describe('curriculaNds & plannerEngine', () => {
 
     const { competencies } = getCompetenciesForSelection('allgemein', 'de', 8);
     expect(competencies.length).toBeGreaterThan(0);
+  });
+
+  it('zaehlt sieben gesetzte Angaben und jede zusaetzliche Eingabe', () => {
+    const filters = createDefaultFilters();
+    expect(countSetFilters(filters)).toBe(7);
+
+    filters.topic = 'Klimawandel';
+    expect(countSetFilters(filters)).toBe(8);
+    filters.selectedCompetencyIds = [competencyId('de', 'sek1', 0)];
+    expect(countSetFilters(filters)).toBe(9);
+    filters.selectedK4 = ['k'];
+    expect(countSetFilters(filters)).toBe(10);
+    filters.agileMethods = ['kan'];
+    expect(countSetFilters(filters)).toBe(11);
+    filters.sliders = [3, ...filters.sliders.slice(1)];
+    expect(countSetFilters(filters)).toBe(12);
+    filters.categoryFilter = 'tx';
+    expect(countSetFilters(filters)).toBe(13);
+    filters.studentAddress = 'sie';
+    expect(countSetFilters(filters)).toBe(14);
+  });
+
+  it('beschreibt die vier immer gesetzten Bedingungen', () => {
+    const conditions = describeActiveConditions(createDefaultFilters(), deCatalog);
+    expect(conditions).toEqual([
+      'Zeitrahmen: bis 2 Wochen',
+      'Sozialform: Offen',
+      'Technik: Tablets / Smartphones',
+      'KI-Rolle: KI als Tutor',
+    ]);
   });
 
   it('laedt alte Projektdateien mit bestehenden Schulformen weiter (#18-Kompatibilitaet)', () => {

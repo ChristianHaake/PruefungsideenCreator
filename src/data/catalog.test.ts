@@ -247,7 +247,7 @@ describe('Katalog-Lokalisierung: Domänen-Texte (#37-Texte)', () => {
       }
     }
     // Keine deutschen Satzreste in auffaelligen Kurzbegriffen
-    expect(catalog.texts.score.fitHigh).not.toContain('Sehr bewährt');
+    expect(catalog.texts.score.fitHigh).not.toBe(DE_TEXTS.score.fitHigh);
   });
 
   it.each(LOCALES)('Kopplungstexte %s sind uebersetzt und Platzhalter-treu', async (locale) => {

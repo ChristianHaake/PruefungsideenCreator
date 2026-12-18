@@ -55,7 +55,7 @@ export const textsOverlay: TextsOverlay = {
     labelBookmarkText: 'Favorieten-tekst',
   },
   score: {
-    fitHigh: 'Zeer bewezen in het vak {subject}',
+    fitHigh: 'Past volgens de catalogus zeer goed bij {subject}',
     fitMedium: 'Goed overdraagbaar op {subject}',
     fitLow: 'Voor {subject} eerder ongebruikelijk (vakoverstijgend toetsen)',
     fitNone: 'Nauwelijks directe relatie met {subject}',
