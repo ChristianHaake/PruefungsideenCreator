@@ -1,5 +1,19 @@
 # Entwicklung und Prüfstatus
 
+## Stand 2026-12-18 (Epik #40: Audit-Folgearbeit #41 bis #48 gemerged und in Produktion)
+
+| Bereich | Stand |
+| --- | --- |
+| Umsetzung | Die acht Stories `#41` bis `#48` liegen als je ein Commit auf `fix/audit-folgearbeit`. `npm run verify` lief nach jedem Commit mit Exit `0`: Lint `0` Warnungen, Typecheck inklusive `tests/**` Exit `0`, Unit-Tests `224/224`, Build Exit `0`, Kontrast `50` Prüfungen / `0` Abweichungen, Chromium-E2E `48/48`. |
+| Tooling | `tsconfig.tests.json` bindet `tests/**` an `tsc -b` an. Ein ESLint-Block prüft `*.js` und `*.mjs`; `scripts/sync-creator.mjs` bleibt als gesperrte Datei ausgenommen (`preserve-caught-error`). `scripts/check-creator-lock.mjs` läuft in `verify` nach `lint`. `smoke-production.mjs` verlangt den erwarteten Commit (`PIC_EXPECTED_COMMIT` oder drittes Argument). Playwright-`retries` stehen auf `0`. |
+| A11y und i18n | Radiogruppen und 5×4-Matrix nutzen einen wandernden Tabstopp. Es bleibt höchstens ein modaler Dialog offen. Inhaltsseiten fokussieren ihre `h1` beim Mount. Statusmeldungen sind `StatusDescriptor`; Importfehler verfallen beim Sprachwechsel; das Remix-Ergebnis bleibt aus dem aktiven Katalog abgeleitet. |
+| Zustand und Validierung | Das `storage`-Ereignis übernimmt Fremdstände mit geleertem Verlauf ohne Rückschreiben. Der Jahrgang wird gegen `gradeRange` geprüft. `resetProject` hinterlässt keinen Speichereintrag. |
+| Pull Request und CI | Pull Request `#49` (`fix/audit-folgearbeit` → `main`): CI `verify` grün in `1m43s` (Node `22`, Lauf `50342472402`); Workers-Builds-Preview erfolgreich. |
+| Merge nach `main` | `gh pr merge 49 --merge` Exit `0`; Merge-Commit `09e4a91` (`09e4a9138649561178fadd8d9ded2e98967a3564`). Der Merge trägt auch den zuvor nur lokalen Commit `850beac`. Die lokale `main` ist per Fast-Forward synchron und sauber. |
+| Produktions-Deploy | Auto-Deploy der Cloudflare-Workers-Builds-Integration nach dem Merge. Version `1915be24-82a8-4524-bd92-1bc9ca9184a4` mit 100 % Traffic (`2026-12-18T17:09:18Z`, `wrangler deployments list`). Der Live-Stempel `09e4a9138649561178fadd8d9ded2e98967a3564` erschien etwa zwei Minuten nach dem Merge; der vorherige Stempel war `482b7fa`. |
+| Live-Verifikation Produktion | `npm run smoke:production -- https://pic.haak3.de 09e4a9138649561178fadd8d9ded2e98967a3564` Exit `0`: alle Routen HTTP `200`, Stempel geprüft, Header inklusive HSTS, CORP und `connect-src 'none'` bestanden. `PLAYWRIGHT_BASE_URL=https://pic.haak3.de npx playwright test --project=chromium` Exit `0`, `48/48` Tests in `56,5 s`. Der Produktions-Host zeigt weiter nur `de` (Betreiber-Gate `#39`). |
+| Offen | Betreiber-Gates `#16`, `#24` und `#39`. Die Version bleibt `0.1.0`. Die Issues `#41` bis `#48` sind nicht geschlossen. Der Zweig `fix/audit-folgearbeit` bleibt auf GitHub erhalten. |
+
 ## Stand 2026-12-19 (UI/UX-Überarbeitung: vier Schritte, Karten, Defektkorrekturen)
 
 | Bereich | Stand |

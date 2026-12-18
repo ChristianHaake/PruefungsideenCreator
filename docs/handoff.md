@@ -1,6 +1,6 @@
 # Agent Handoff: `PruefungsideenCreator`
 
-Stand: `2026-12-18` (UI/UX-Überarbeitung als Commit `689d2f8` auf `main` gepusht und in Produktion veröffentlicht: `https://pic.haak3.de`, Version `c29a9fec-e719-49fc-b8ff-07a4696028b0`, Build-Stempel `689d2f87c04a585e12f7483bf4a78024616ac510`, live verifiziert mit Smoke Exit `0` und Chromium-E2E `41/41`; Betreiber-Endabnahme offen)
+Stand: `2026-12-18` (Epik `#40` als Pull Request `#49` nach `main` gemergt: Merge-Commit `09e4a91` / `09e4a9138649561178fadd8d9ded2e98967a3564`. Produktion `https://pic.haak3.de`, Version `1915be24-82a8-4524-bd92-1bc9ca9184a4`, live verifiziert mit Stempel `09e4a91`, Smoke Exit `0` und Chromium-E2E `48/48`; Betreiber-Gates `#16`, `#24`, `#39` offen)
 
 ## 0. Stand nach den Umsetzungswellen (2026-12-17)
 
@@ -28,15 +28,15 @@ Abweichung zu `#24`: keine. Befund Cloudflare-Integration: Der Check „Workers 
 | --- | --- |
 | Arbeitsverzeichnis | `/Users/christianhaake/Git-Repos/PruefungsideenCreator` |
 | GitHub-Repository | `https://github.com/ChristianHaake/PruefungsideenCreator` (`PUBLIC`) |
-| Live-URL | `https://pic.haak3.de` (automatischer Deploy aus `main`, Stand `81606b9` am `2026-12-18`) |
+| Live-URL | `https://pic.haak3.de` (automatischer Deploy aus `main`, Stand `09e4a91` am `2026-12-18`) |
 | Stage-URL | `https://stage.pic.haak3.de` (Commit `58b0b3e`, Version `a2c81f6a-686a-45d0-bc15-62ce68191bf3`, deployt `2026-12-18`) |
 | Cloudflare Worker | `pruefungsideencreator` |
-| Aktive Produktionsversion | `5021bb27-a62e-41af-9e90-2d8a73a1ed1e` (Auto-Deploy aus `81606b9`, 100 % Traffic, 2026-12-18) |
+| Aktive Produktionsversion | `1915be24-82a8-4524-bd92-1bc9ca9184a4` (Auto-Deploy aus `09e4a91`, 100 % Traffic, `2026-12-18T17:09:18Z`) |
 | Build-Commit | `meta name="build-commit"` im Live-HTML; Auflösung über `BUILD_COMMIT`, `CF_GIT_COMMIT_SHA`, `GITHUB_SHA` oder `git rev-parse HEAD` (`vite.config.ts`) |
 | Rollback-Version für `1.0.0` | `affa49f8-a33b-4beb-a84a-3e1b15e7bdd9`, Tag `798d6f2` |
 | Standard-Referenz | `/Users/christianhaake/Gitea/Agent-Memory/25_Development/standards/haak3-webapps` (`1.2.0-draft`) |
 | Creator-Lock-Commit | `599dc4d59dfb52785d986decc53235a838a15af5` (`creator-source.lock.json`) |
-| Git-Arbeitszustand | `main` auf `689d2f8` (gepusht nach `origin/main`), sauber; `stage` ist in `main` enthalten; `1.0.0`-Bump braucht ausdrückliche Freigabe |
+| Git-Arbeitszustand | `origin/main` auf `09e4a91` (Merge `#49`); `fix/audit-folgearbeit` ist gepusht und bleibt erhalten; `1.0.0`-Bump braucht ausdrückliche Freigabe |
 
 ## 2. Verbindliche Leitplanken
 
@@ -101,6 +101,12 @@ Lokale Umgebung des damaligen Prüflaufs: Node `v26.8.1`, npm `11.19.0`. Das akt
 | Live-Prüfung `https://pic.haak3.de` | Cloudflare-Edge (`2026-12-18`) | Build-Stempel live `689d2f87c04a585e12f7483bf4a78024616ac510`; alle öffentlichen Routen HTTP `200`; auf dem Produktions-Host nur `de` (`html lang="de"`, kein `.lang-switch`) |
 | `npm run smoke:production -- https://pic.haak3.de 81606b9be9a4575af637d89feff0c5f8143ef75e` | Lokale Sitzung (`2026-12-18`) | Exit `0`: Startseite und sieben Routen HTTP `200`, alle geprüften Header inklusive HSTS, CORP und `connect-src 'none'` bestanden |
 | `PLAYWRIGHT_BASE_URL=https://pic.haak3.de npx playwright test --project=chromium` | Produktion live (`2026-12-18`) | Exit `0`, `41/41` Tests bestanden. Der erste Lauf meldete `5` Fehlschläge (vier Sprachspezifikationen plus Größenprüfung des Sprachumschalters), weil diese ein Sprachmenü voraussetzen, das der Produktions-Host wegen der Sprachfreigabe (#39) nicht rendert. Nach der hostabhängigen Anpassung (`689d2f8`) besteht der Lauf vollständig. |
+| `gh pr merge 49 --merge` | Lokale Sitzung (`2026-12-18`) | Exit `0`; Pull Request `#49` Status `MERGED`, Merge-Commit `09e4a9138649561178fadd8d9ded2e98967a3564`. Der Merge trägt auch den zuvor nur lokalen Commit `850beac`. |
+| Stempel-Abfrage `https://pic.haak3.de` | Cloudflare-Edge, zyklisches `curl` (`2026-12-18`) | Stempel `09e4a9138649561178fadd8d9ded2e98967a3564` etwa zwei Minuten nach dem Merge; vorheriger Stempel `482b7fa`. `npx wrangler deployments list` meldet Version `1915be24-82a8-4524-bd92-1bc9ca9184a4` mit 100 % Traffic (`2026-12-18T17:09:18Z`) |
+| `npm run smoke:production -- https://pic.haak3.de 09e4a9138649561178fadd8d9ded2e98967a3564` | Lokale Sitzung (`2026-12-18`) | Exit `0`: Startseite und sieben Routen HTTP `200`, Stempel geprüft, Header inklusive HSTS, CORP und `connect-src 'none'` bestanden |
+| `PLAYWRIGHT_BASE_URL=https://pic.haak3.de npx playwright test --project=chromium` | Produktion live (`2026-12-18`, Stand `09e4a91`) | Exit `0`, `48/48` Tests bestanden (`56,5 s`). Der Produktions-Host zeigt weiter nur `de`; die hostabhängigen Sprach-Spezifikationen greifen dort nicht |
+| GitHub Actions `verify` auf Pull Request `#49` | GitHub Actions, Node `22`, Lauf `50342472402` | Exit `0`, erfolgreich in `1m43s` |
+
 
 ## 4. Bestätigte Produktentscheidungen
 
@@ -145,6 +151,7 @@ Weitere Deploys benötigen eine ausdrückliche Freigabe.
 
 ## 7. Offene Punkte nach Epic #1 und #6
 
+- Epik `#40` (`#41` bis `#48`) ist über Pull Request `#49` gemergt (Merge-Commit `09e4a91`) und in Produktion (Version `1915be24-82a8-4524-bd92-1bc9ca9184a4`) live verifiziert. Die Issues `#41` bis `#48` wurden nicht geschlossen.
 - Screenreader und 200-%-Zoom sind automatisiert geprüft. Das Protokoll liegt in `docs/accessibility-pruefung.md`. Die Geräteprüfungen `B-1` bis `B-7` sind am `2026-12-18` gegen Stage dokumentiert; die Prüfung auf echten Smartphones ist laut Betreiberentscheidung verschoben. Sprachausgabe, NVDA, VoiceOver auf iOS und Edge bleiben offen.
 - Der Produktions-Host zeigt nur Deutsch. Die Freigabe der Katalog-Übersetzungen für `en`, `fr`, `es` und `nl` (#39) ist weiterhin offen; erst danach liefert `APPROVED_LOCALES` mehrere Sprachen.
 - Der Dark Mode ist gemessen, aber visuell am echten Gerät noch nicht abgenommen (OLED-Kontrast).
