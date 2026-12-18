@@ -743,6 +743,8 @@ function Workspace() {
   const handleSelectGlossaryTerm = useCallback(
     (entry: GlossaryEntry, trigger: HTMLElement) => {
       dialogReturnRef.current = trigger;
+      // Genau ein modaler Dialog: ein offenes Glossar-Panel weicht.
+      setGlossaryOpen(false);
       setPendingDialog({ kind: 'glossary', entry });
     },
     [],
@@ -766,6 +768,8 @@ function Workspace() {
     if (document.activeElement instanceof HTMLElement) {
       dialogReturnRef.current = document.activeElement;
     }
+    // Genau ein modaler Dialog: ein offener Definitionsdialog weicht.
+    setPendingDialog(null);
     setGlossaryTargetId(null);
     setGlossaryOpen(true);
   }, [glossaryOpen]);

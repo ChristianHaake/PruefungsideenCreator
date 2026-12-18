@@ -87,6 +87,34 @@ test.describe('Arbeitsflaeche: Schrittnavigation, Detaildialog und Kontextleiste
     await expect(zeit.locator('button[aria-checked="true"]')).toBeFocused();
   });
 
+
+  test('Glossarbegriff im Detaildialog haelt genau einen Dialog offen', async ({
+    page,
+  }) => {
+    await openWorkSurface(page, 'formate');
+
+    const firstCard = page.locator('.format-card').first();
+    const detailsButton = firstCard.getByRole('button', { name: 'Details' });
+    await detailsButton.click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toBeVisible();
+
+    // Der Glossarbegriff im Detaildialog schliesst den Detaildialog;
+    // genau ein modaler Dialog bleibt offen.
+    await dialog.locator('button.glossary-term').first().click();
+    await expect(page.locator('dialog[open]')).toHaveCount(1);
+    const glossaryDialog = page.getByRole('dialog');
+    await expect(glossaryDialog).toBeVisible();
+    await expect(
+      glossaryDialog.getByRole('button', { name: 'Schließen' }),
+    ).toBeFocused();
+
+    // Nach dem Schliessen liegt der Fokus auf dem Details-Knopf der Karte.
+    await page.keyboard.press('Escape');
+    await expect(page.locator('dialog[open]')).toHaveCount(0);
+    await expect(detailsButton).toBeFocused();
+  });
+
   test('Direktlink und Browser-Zurueck stellen den Schritt wieder her', async ({
     page,
   }) => {

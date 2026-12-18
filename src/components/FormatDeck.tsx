@@ -81,6 +81,18 @@ function FormatCard({
   const [detailsOpen, setDetailsOpen] = useState(false);
   const detailsTriggerRef = useRef<HTMLButtonElement>(null);
 
+  // Genau ein modaler Dialog: Ein Glossarbegriff im Detaildialog schliesst
+  // den Dialog. Die Fokusrueckgabe traegt der Details-Knopf der Karte,
+  // weil er auch nach dem Schliessen montiert bleibt.
+  const handleCardGlossaryTerm = (entry: GlossaryEntry, trigger: HTMLElement) => {
+    if (detailsOpen) {
+      setDetailsOpen(false);
+      onSelectGlossaryTerm(entry, detailsTriggerRef.current ?? trigger);
+      return;
+    }
+    onSelectGlossaryTerm(entry, trigger);
+  };
+
   const eigenleistungTerm = useGlossaryTerm('eigen', 'Eigenleistung');
   const auspraegungTerm = useGlossaryTerm('auspr', 'Ausprägung');
   const bbkTerm = useGlossaryTerm('bbk', 'Bewertungsbaukasten');
@@ -165,7 +177,7 @@ function FormatCard({
         <p className="format-card__desc">
           <GlossaryText
             text={format.shortDescription}
-            onSelectTerm={onSelectGlossaryTerm}
+            onSelectTerm={handleCardGlossaryTerm}
             linkable={descLinkable}
           />
         </p>
@@ -183,7 +195,7 @@ function FormatCard({
                 <span>
                   <GlossaryText
                     text={warning}
-                    onSelectTerm={onSelectGlossaryTerm}
+                    onSelectTerm={handleCardGlossaryTerm}
                     linkable={warningLinkable}
                   />
                 </span>
@@ -195,7 +207,7 @@ function FormatCard({
                 <span>
                   <GlossaryText
                     text={reason}
-                    onSelectTerm={onSelectGlossaryTerm}
+                    onSelectTerm={handleCardGlossaryTerm}
                     linkable={reasonLinkable}
                   />
                 </span>
@@ -212,14 +224,14 @@ function FormatCard({
             <strong>
               <GlossaryText
                 text={eigenleistungTerm}
-                onSelectTerm={onSelectGlossaryTerm}
+                onSelectTerm={handleCardGlossaryTerm}
                 linkable={eigenLinkable}
               />{' '}
               {t('formatCouplingEvidenceSuffix')}
             </strong>{' '}
             <GlossaryText
               text={item.coupling.message}
-              onSelectTerm={onSelectGlossaryTerm}
+              onSelectTerm={handleCardGlossaryTerm}
               linkable={couplingLinkable}
             />
           </span>
@@ -233,7 +245,7 @@ function FormatCard({
             <span>
               <GlossaryText
                 text={mediaText}
-                onSelectTerm={onSelectGlossaryTerm}
+                onSelectTerm={handleCardGlossaryTerm}
                 linkable={mediaLinkable}
               />
             </span>
@@ -320,14 +332,14 @@ function FormatCard({
         <div className="detail-k">
           <GlossaryText
             text={auspraegungTerm}
-            onSelectTerm={onSelectGlossaryTerm}
+            onSelectTerm={handleCardGlossaryTerm}
           />{' '}
           {t('formatVariantsSuffix')}
         </div>
         <p>
           <GlossaryText
             text={format.variants}
-            onSelectTerm={onSelectGlossaryTerm}
+            onSelectTerm={handleCardGlossaryTerm}
           />
         </p>
         {activeAgileDescriptions.length > 0 && format.timeNeeded >= 2 && (
@@ -336,7 +348,7 @@ function FormatCard({
               <li key={note}>
                 <GlossaryText
                   text={note}
-                  onSelectTerm={onSelectGlossaryTerm}
+                  onSelectTerm={handleCardGlossaryTerm}
                 />
               </li>
             ))}
@@ -347,14 +359,14 @@ function FormatCard({
         <ol>
           {format.steps.map((step) => (
             <li key={step}>
-              <GlossaryText text={step} onSelectTerm={onSelectGlossaryTerm} />
+              <GlossaryText text={step} onSelectTerm={handleCardGlossaryTerm} />
             </li>
           ))}
         </ol>
 
         <div className="detail-k">{t('formatExampleLabel')}</div>
         <p>
-          <GlossaryText text={format.example} onSelectTerm={onSelectGlossaryTerm} />
+          <GlossaryText text={format.example} onSelectTerm={handleCardGlossaryTerm} />
         </p>
 
         {item.subjectHint && (
@@ -365,7 +377,7 @@ function FormatCard({
             <p>
               <GlossaryText
                 text={item.subjectHint}
-                onSelectTerm={onSelectGlossaryTerm}
+                onSelectTerm={handleCardGlossaryTerm}
               />
             </p>
           </>
@@ -391,7 +403,7 @@ function FormatCard({
         )}
 
         <div className="detail-k">
-          <GlossaryText text={bbkTerm} onSelectTerm={onSelectGlossaryTerm} />
+          <GlossaryText text={bbkTerm} onSelectTerm={handleCardGlossaryTerm} />
         </div>
         {toolkit.map((sec) => (
           <p key={sec.heading} className="bb-row">
@@ -404,7 +416,7 @@ function FormatCard({
         <p>
           <GlossaryText
             text={catalog.legalCategoryDescriptions[format.legalCategory]}
-            onSelectTerm={onSelectGlossaryTerm}
+            onSelectTerm={handleCardGlossaryTerm}
           />
         </p>
       </AppDialog>
