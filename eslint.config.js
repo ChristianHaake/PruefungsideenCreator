@@ -20,6 +20,16 @@ export default defineConfig([
     },
   },
   {
+    files: ['**/*.{js,mjs}'],
+    // sync-creator.mjs steht in creator-source.lock.json und wird nicht
+    // lokal geaendert; Lint-Anpassungen laufen dort ueber die Quelle.
+    ignores: ['scripts/sync-creator.mjs'],
+    extends: [js.configs.recommended],
+    languageOptions: {
+      globals: globals.node,
+    },
+  },
+  {
     files: ['src/creator/**/*.{ts,tsx}'],
     rules: {
       'react-refresh/only-export-components': 'off',

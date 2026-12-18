@@ -6,6 +6,7 @@ Alle wesentlichen Änderungen an `PruefungsideenCreator`.
 
 ### Behobene Fehler
 
+- **Prüflücken im Tooling:** Der Typecheck übersprang `tests/**`; `tsconfig.tests.json` bindet den Testbaum an `tsc -b` an. ESLint prüfte kein JavaScript; ein eigener Block prüft `*.js` und `*.mjs`, die gesperrte `scripts/sync-creator.mjs` bleibt ausgenommen. `check-creator-lock` gleicht `creator-source.lock.json` Prüfsumme für Prüfsumme ab und weist ungelockte Dateien in `src/creator/`, `tests/creator/` und `docs/creator/abnahme.md` zurück; `verify` ruft es nach `lint` auf. `smoke-production` bricht ohne erwarteten Commit ab, statt den Stempel still zu überspringen.
 - **Datenverlust im State-Layer:** Der Persistenz-Effekt überschrieb einen nicht gesicherten Korruptions-Rohwert mit dem Leerprojekt, wenn das Backup an der Quota scheiterte; Quarantäne sichert jetzt zuerst (mit Rotation nach `pic.project.corrupt-backup.prev.v1`) und fasst `pic.project.v1` erst nach erfolgreichem Backup an. Gescheiterte Schreibvorgänge werden als `storageWriteFailed` dauerhaft gemeldet statt still verworfen.
 - **Noten-Auswahl:** Der Jahrgangs-Select bot nur die Vereinigung aller Fach-Mindestnoten (`[1,3,6,7,8]`); jetzt die volle `gradeRange` der gewählten Schulform.
 - **DOCX/ODT:** Steuerzeichen aus importierten Projekten machten Exporte für Word/LibreOffice unlesbar; gemeinsames `xmlEscape.ts` entfernt XML-1.0-unzulässige Zeichen.

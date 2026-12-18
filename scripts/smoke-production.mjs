@@ -4,7 +4,15 @@ import { request as httpsRequest } from 'node:https';
 const baseUrl = new URL(
   process.argv[2] ?? process.env.PIC_BASE_URL ?? 'https://pic.haak3.de',
 );
-const expectedCommit = process.argv[3] ?? '';
+const expectedCommit = process.argv[3] ?? process.env.PIC_EXPECTED_COMMIT ?? '';
+// Ohne erwarteten Commit bleibt der Stempel unpruefbar. Bricht ab, statt
+// den Smoke als bestanden zu melden.
+if (!expectedCommit) {
+  console.error(
+    'Fehlender erwarteter Commit. Uebergib ihn als drittes Argument oder setze PIC_EXPECTED_COMMIT.',
+  );
+  process.exit(1);
+}
 
 const failures = [];
 
@@ -67,12 +75,10 @@ check(
   root.body.includes('PruefungsideenCreator'),
   'Startseitentitel enthaelt PruefungsideenCreator',
 );
-if (expectedCommit) {
-  check(
-    root.body.includes(`name="build-commit" content="${expectedCommit}"`),
-    `Build-Commit ${expectedCommit} ist im HTML gestempelt`,
-  );
-}
+check(
+  root.body.includes(`name="build-commit" content="${expectedCommit}"`),
+  `Build-Commit ${expectedCommit} ist im HTML gestempelt`,
+);
 
 const expectedHeaders = {
   'content-security-policy': "default-src 'self'",
