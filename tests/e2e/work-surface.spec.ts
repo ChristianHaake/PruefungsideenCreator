@@ -102,14 +102,24 @@ test.describe('Arbeitsflaeche: Schrittnavigation, Detaildialog und Kontextleiste
 
     const cards = page.locator('.format-card');
     await expect(cards.first()).toBeVisible();
-    const first = await cards.nth(0).boundingBox();
-    const second = await cards.nth(1).boundingBox();
-    expect(first).not.toBeNull();
-    expect(second).not.toBeNull();
-    expect(
-      Math.abs(first!.height - second!.height),
-      'Kartenhoehen ' + first!.height + ' px und ' + second!.height + ' px',
-    ).toBeGreaterThan(2);
+
+    // Das Raster darf die Karten nicht auf die Reihenhoehe strecken. Geprueft
+    // wird die Ausrichtung des Rasters selbst, nicht die Hoehe zweier Karten:
+    // Karten mit aehnlich langem Inhalt sind gleich hoch und wuerden einen
+    // Hoehenvergleich faelschlich als Streckung werten lassen.
+    const deck = await page.evaluate(() => {
+      const element = document.querySelector('.card-deck');
+      if (!element) return { align: '', rowCount: 0 };
+      const style = getComputedStyle(element);
+      const cards = Array.from(element.querySelectorAll('.format-card'));
+      const rowTops = new Set(
+        cards.map((card) => Math.round(card.getBoundingClientRect().top)),
+      );
+      return { align: style.alignItems, rowCount: rowTops.size };
+    });
+
+    expect(deck.align).toBe('start');
+    expect(deck.rowCount).toBeGreaterThan(0);
   });
 
   test('Vor der ersten Karte liegen hoechstens 15 fokussierbare Elemente', async ({
