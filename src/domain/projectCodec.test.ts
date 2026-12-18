@@ -39,11 +39,44 @@ describe('projectCodec', () => {
     expect(isProjectNonEmpty(withRemix)).toBe(true);
   });
 
+  it('counts every changed filter and remix move as content', () => {
+    const withAiRole = createEmptyProject();
+    withAiRole.filters.aiRole = 'K03';
+    expect(isProjectNonEmpty(withAiRole)).toBe(true);
+
+    const withTimeFrame = createEmptyProject();
+    withTimeFrame.filters.timeFrame = '3';
+    expect(isProjectNonEmpty(withTimeFrame)).toBe(true);
+
+    const withMove = createEmptyProject();
+    withMove.remix.coreMoveCode = 'D 01';
+    expect(isProjectNonEmpty(withMove)).toBe(true);
+  });
+
+  it('removes duplicate competency ids and keeps showAllFormats strict', () => {
+    const raw = JSON.parse(serializeProject(createEmptyProject()));
+    raw.filters.selectedCompetencyIds = ['de:sek1:0', 'de:sek1:0'];
+    raw.filters.showAllFormats = 'false';
+
+    const result = parseProjectJson(JSON.stringify(raw));
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.project.filters.selectedCompetencyIds).toEqual(['de:sek1:0']);
+    expect(result.project.filters.showAllFormats).toBe(false);
+  });
+
+  it('schneidet Dateinamen ohne abschliessenden Bindestrich', () => {
+    expect(buildProjectFilename('a'.repeat(47) + ' b', 'Deutsch')).toBe(
+      `${'a'.repeat(47)}.pruefungsideen`,
+    );
+  });
+
   it('serializes and parses a valid project round-trip', () => {
     const project = createEmptyProject();
     project.filters.schoolForm = 'gym';
     project.filters.subject = 'en';
-    project.filters.grade = 11;
+    // Note 10 ist die Obergrenze des Gymnasiums (Jg. 5-10).
+    project.filters.grade = 10;
     project.filters.topic = 'Climate Action';
     project.filters.studentAddress = 'sie';
     project.filters.aiRole = 'K03';
@@ -61,7 +94,7 @@ describe('projectCodec', () => {
         kind: 'format',
         formatId: 'pod',
         title: 'Podcast-Produktion',
-        context: 'Gym · EN · Jg. 11',
+        context: 'Gym · EN · Jg. 10',
         text: 'Aufgabe und Kriterien',
         savedAt: '2026-04-01T10:00:00.000Z',
         locale: 'de',
@@ -222,6 +255,19 @@ describe('projectCodec', () => {
     if (!result.ok) {
       expect(result.error).toContain('dieselbe ID');
     }
+  });
+
+  it('weist einen Jahrgang ausserhalb der GradeRange der Schulform ab', () => {
+    const project = createEmptyProject();
+    project.filters.schoolForm = 'gs';
+    project.filters.grade = 13;
+    const rejected = parseProjectJson(serializeProject(project));
+    expect(rejected.ok).toBe(false);
+
+    // Grenzfall: Note 4 ist die Obergrenze der Grundschule.
+    project.filters.grade = 4;
+    const boundary = parseProjectJson(serializeProject(project));
+    expect(boundary.ok).toBe(true);
   });
 
   it('builds sanitized .pruefungsideen filenames', () => {

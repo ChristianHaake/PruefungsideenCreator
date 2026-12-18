@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import type { CreatorLocale } from '../creator/creator-copy';
 import { deCatalog, loadCatalog } from './catalog';
 import {
@@ -55,10 +55,8 @@ export function CatalogProvider({
     };
   }, [locale]);
 
-  const stableValue = useMemo(() => value, [value]);
-
   return (
-    <CatalogContext.Provider value={stableValue}>
+    <CatalogContext.Provider value={value}>
       {children}
     </CatalogContext.Provider>
   );

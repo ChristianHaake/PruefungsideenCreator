@@ -59,6 +59,31 @@ describe('markdownExport', () => {
     expect(md).not.toContain('### ');
   });
 
+  it('haelt Zeilenumbrueche aus Thema und Merkliste einzeilig', () => {
+    const project = projectWithBookmarks('du');
+    project.filters.topic = 'Thema\n# Fremdueberschrift';
+    project.bookmarks[1]!.title = 'Titel\n## Fremd';
+
+    const md = renderMarkdown(
+      buildExportDocument(project, deCatalog, { datum: '2026-12-17T10:00:00.000Z' }),
+    );
+
+    expect(md).not.toContain('\n# Fremdueberschrift');
+    expect(md).toContain('### Titel ## Fremd');
+  });
+
+  it('formatiert das Datum in der Sprache des Katalogs', async () => {
+    const { loadCatalog } = await import('../data/catalog');
+    const en = await loadCatalog('en');
+    const md = renderMarkdown(
+      buildExportDocument(createEmptyProject('2026-12-17T12:00:00.000Z'), en, {
+        datum: '2026-12-17T12:00:00.000Z',
+      }),
+    );
+
+    expect(md).toContain('12/17/2026');
+  });
+
   it('renders bookmarks with summary, task impulses per address and evaluation', () => {
     const doc = buildExportDocument(projectWithBookmarks('du'), deCatalog, {
       datum: '2026-12-17T10:00:00.000Z',

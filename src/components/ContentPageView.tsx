@@ -1,9 +1,10 @@
-import type { RefObject } from 'react';
+import { useEffect, type RefObject } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { ArrowLeft } from 'lucide-react';
 import type { ContentPageMeta } from '../content/pages';
 import { useT } from '../i18n/context';
+import type { StatusDescriptor } from '../i18n/ui';
 import { SkillLibrary } from './SkillLibrary';
 
 interface ContentPageViewProps {
@@ -11,7 +12,7 @@ interface ContentPageViewProps {
   markdown: string;
   headingRef: RefObject<HTMLHeadingElement | null>;
   onNavigateHome: () => void;
-  onCopyText: (text: string, message: string) => void;
+  onCopyText: (text: string, message: StatusDescriptor) => void;
   onDownloadFile: (filename: string, content: string) => void;
 }
 
@@ -24,6 +25,13 @@ export function ContentPageView({
   onDownloadFile,
 }: ContentPageViewProps) {
   const t = useT();
+
+  useEffect(() => {
+    // Die Seite traegt den Fokus auf ihrer Ueberschrift, sobald sie
+    // montiert ist; das deckt auch den nachgeladenen Lazy-Chunk ab.
+    headingRef.current?.focus();
+  }, [headingRef, page.slug]);
+
   return (
     <div className="content-shell">
       <a

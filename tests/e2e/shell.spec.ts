@@ -52,3 +52,18 @@ test('Creator shell, menu Escape return, responsive footer and direct legal rout
     await expect(page.locator('main h1')).toBeVisible();
   }
 });
+
+test('Inhaltsseite traegt den Fokus auf ihrer Ueberschrift', async ({ page }) => {
+  await page.goto('/');
+
+  await page.getByRole('button', { name: 'Menü' }).click();
+  await page.getByRole('link', { name: 'Hilfe' }).click();
+  await expect(page).toHaveURL(/\/hilfe$/);
+
+  const heading = page.locator('main h1');
+  await expect(heading).toBeVisible();
+  // Der Fokus liegt auf der Ueberschrift, auch wenn der Lazy-Chunk der
+  // Inhaltsseite nachlaedt; `ContentPageView` fokussiert beim Mount.
+  await expect(heading).toBeFocused();
+});
+

@@ -3,13 +3,14 @@ import { ClipboardCopy, RefreshCw, Trash2 } from 'lucide-react';
 import { useLocaleContext, useT } from '../i18n/context';
 import { LOCALES } from '../i18n/locales';
 import type { BookmarkEntry } from '../domain/projectCodec';
+import type { StatusDescriptor } from '../i18n/ui';
 
 interface BookmarkSectionProps {
   bookmarks: readonly BookmarkEntry[];
   currentContext: string;
   onRemoveBookmark: (id: string) => void;
   onUpdateBookmark: (id: string) => void;
-  onCopyText: (text: string, message: string) => void;
+  onCopyText: (text: string, message: StatusDescriptor) => void;
 }
 
 /**
@@ -70,7 +71,7 @@ export function BookmarkSection({
           onClick={() =>
             onCopyText(
               bookmarks.map((b) => b.text).join('\n\n———\n\n'),
-              t('bookmarkCopyAllStatus'),
+              { key: 'bookmarkCopyAllStatus' },
             )
           }
         >
@@ -86,8 +87,12 @@ export function BookmarkSection({
           </li>
         ) : (
           bookmarks.map((item, idx) => {
+            // Kontext nur in derselben Sprache vergleichen: nach einem
+            // Sprachwechsel unterscheiden sich die Texte, nicht die Auswahl.
             const contextStale =
-              currentContext.length > 0 && item.context !== currentContext;
+              item.contextLocale === locale &&
+              currentContext.length > 0 &&
+              item.context !== currentContext;
             const localeLabel = (code: string) =>
               LOCALES.find((meta) => meta.code === code)?.label ?? code;
             const showsLocale = item.locale !== locale;
@@ -141,10 +146,10 @@ export function BookmarkSection({
                       className="secondary-btn"
                       aria-label={t('bookmarkCopyAria', { title: item.title })}
                       onClick={() =>
-                        onCopyText(
-                          item.text,
-                          t('bookmarkCopyStatus', { title: item.title }),
-                        )
+                        onCopyText(item.text, {
+                          key: 'bookmarkCopyStatus',
+                          vars: { title: item.title },
+                        })
                       }
                     >
                       <ClipboardCopy size={16} aria-hidden="true" />

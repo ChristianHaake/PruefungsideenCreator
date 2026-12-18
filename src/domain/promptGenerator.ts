@@ -43,7 +43,7 @@ function buildSharedContextBlock(
       : prompt.addressRuleInformal;
   const region =
     filters.schoolForm === 'allgemein' ? prompt.regionOpen : prompt.regionNational;
-  const conditions = `Zeitrahmen ${timeLabel}; Sozialform ${socialLabel}; Technik ${techLabel}`;
+  const conditions = `${texts.codec.labelTime} ${timeLabel}; ${texts.codec.labelSocial} ${socialLabel}; ${texts.codec.labelTech} ${techLabel}`;
 
   return fill(prompt.contextBlock, {
     region,

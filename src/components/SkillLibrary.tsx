@@ -1,9 +1,10 @@
 import { ClipboardCopy, Download } from 'lucide-react';
 import { useCatalog } from '../data/catalogHooks';
 import { useT } from '../i18n/context';
+import type { StatusDescriptor } from '../i18n/ui';
 
 interface SkillLibraryProps {
-  onCopyText: (text: string, message: string) => void;
+  onCopyText: (text: string, message: StatusDescriptor) => void;
   onDownloadFile: (filename: string, content: string) => void;
 }
 
@@ -46,10 +47,10 @@ export function SkillLibrary({
                 type="button"
                 className="primary-btn"
                 onClick={() =>
-                  onCopyText(
-                    skill.content,
-                    t('skillCopyStatus', { title: skill.title }),
-                  )
+                  onCopyText(skill.content, {
+                    key: 'skillCopyStatus',
+                    vars: { title: skill.title },
+                  })
                 }
               >
                 <ClipboardCopy size={17} aria-hidden="true" />

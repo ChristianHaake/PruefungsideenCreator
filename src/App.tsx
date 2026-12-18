@@ -72,6 +72,8 @@ import { LanguageSwitch } from './i18n/LanguageSwitch';
 import { LocaleProvider } from './i18n/LocaleContext';
 import { LOCALES } from './i18n/locales';
 import { useLocaleContext } from './i18n/context';
+import type { CreatorLocale } from './creator/creator-copy';
+import type { StatusDescriptor, UiKey } from './i18n/ui';
 import { useLocale } from './i18n/useLocale';
 import { AppDialog } from './components/AppDialog';
 import { BookmarkSection } from './components/BookmarkSection';
@@ -126,6 +128,18 @@ function downloadFile(filename: string, data: string | Uint8Array, mimeType: str
   } finally {
     URL.revokeObjectURL(objectUrl);
   }
+}
+
+/** Uebersetzt einen Statusdeskriptor in der aktiven Sprache. */
+function renderStatusDescriptor(
+  descriptor: StatusDescriptor,
+  locale: CreatorLocale,
+  t: (key: UiKey, vars?: Record<string, string | number>) => string,
+): string {
+  if ('key' in descriptor) return t(descriptor.key, descriptor.vars);
+  // Der Text einer fremden Quelle ist an seine Sprache gebunden; nach
+  // einem Sprachwechsel bleibt die Meldung leer.
+  return descriptor.textLocale === locale ? descriptor.text : '';
 }
 
 const textMimeType = (filename: string) =>
@@ -183,11 +197,11 @@ function Workspace() {
   const [introOpen, setIntroOpen] = useState(readInitialIntroOpen);
   const [glossaryOpen, setGlossaryOpen] = useState(false);
   const [glossaryTargetId, setGlossaryTargetId] = useState<string | null>(null);
-  const [statusMessage, setStatusMessage] = useState('');
+  const [statusDescriptor, setStatusDescriptor] = useState<StatusDescriptor | null>(null);
 
   // Dauerhafte Initial-Meldungen (Korruption, Migration) werden bei jedem
   // Render in der aktiven Sprache abgeleitet; der Sprachwechsel uebersetzt
-  // sie sofort. Transiente Aktionsmeldungen setzen statusMessage und
+  // sie sofort. Transiente Aktionsmeldungen setzen einen Statusdeskriptor und
   // gewinnen damit gegen die Initial-Meldung.
   const initialStatusKey:
     | 'statusCorruptStorage'
@@ -299,23 +313,34 @@ function Workspace() {
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
-  const navigate = useCallback((nextPath: string) => {
-    if (window.location.pathname !== nextPath) {
-      window.history.pushState(null, '', nextPath);
-    }
-    setPathname(nextPath);
-    // Der erste Fokusversuch kann ins Leere greifen, weil der Lazy-Chunk der
-    // Inhaltsseite noch laedt (Suspense-Fallback); ein zweiter Versuch nach
-    // kurzer Wartezeit deckt lokale Ladezeiten ab.
-    const focusHeading = () =>
-      nextPath === '/' ? workspaceHeadingRef.current : contentHeadingRef.current;
-    requestAnimationFrame(() => {
-      if (window.location.pathname === nextPath) focusHeading()?.focus();
-    });
-    window.setTimeout(() => {
-      if (window.location.pathname === nextPath) focusHeading()?.focus();
-    }, 300);
-  }, []);
+  const navigate = useCallback(
+    (nextPath: string) => {
+      if (window.location.pathname !== nextPath) {
+        window.history.pushState(null, '', nextPath);
+      }
+      setPathname(nextPath);
+      // `/` und die unbekannte Route rendern synchron; ein Fokusversuch im
+      // naechsten Frame genuegt. Inhaltsseiten fokussiert `ContentPageView`
+      // selbst nach dem Mount ihres Lazy-Chunks; ein Timer waere ein
+      // Wettlauf gegen das Nachladen.
+      const isContentRoute =
+        nextPath !== '/' && Boolean(resolveRoute(nextPath, locale));
+      if (isContentRoute) return;
+      requestAnimationFrame(() => {
+        if (window.location.pathname !== nextPath) return;
+        // Ohne Intro fehlt die h1; dann traegt die Ueberschrift des
+        // sichtbaren Schritts den Fokus.
+        (nextPath === '/'
+          ? (workspaceHeadingRef.current ??
+            document.querySelector<HTMLElement>(
+              '.step-panel:not([hidden]) .step-heading',
+            ))
+          : contentHeadingRef.current
+        )?.focus();
+      });
+    },
+    [locale],
+  );
 
   const handleInternalLink = useCallback(
     (event: MouseEvent<HTMLAnchorElement>, targetPath: string) => {
@@ -347,6 +372,8 @@ function Workspace() {
       ) {
         return;
       }
+      // Hinter einem offenen Dialog darf kein Undo/Redo das Projekt aendern.
+      if (document.querySelector('dialog[open]')) return;
       const mod = event.metaKey || event.ctrlKey;
       if (!mod || event.altKey) return;
       if (event.key.toLowerCase() === 'z' && !event.shiftKey) {
@@ -354,7 +381,7 @@ function Workspace() {
           event.preventDefault();
           undo();
           setStatusUrgent(false);
-          setStatusMessage(t('statusUndo'));
+          setStatusDescriptor({ key: 'statusUndo' });
         }
       } else if (
         (event.key.toLowerCase() === 'z' && event.shiftKey) ||
@@ -364,13 +391,13 @@ function Workspace() {
           event.preventDefault();
           redo();
           setStatusUrgent(false);
-          setStatusMessage(t('statusRedo'));
+          setStatusDescriptor({ key: 'statusRedo' });
         }
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [activeContentPage, isUnknownRoute, canUndo, canRedo, undo, redo, t]);
+  }, [activeContentPage, isUnknownRoute, canUndo, canRedo, undo, redo]);
 
   const dismissIntro = useCallback((open: boolean) => {
     setIntroOpen(open);
@@ -388,13 +415,14 @@ function Workspace() {
       replaceProject(example.project);
       setPendingDialog(null);
       setStatusUrgent(false);
-      setStatusMessage(t('statusExampleLoaded', { label: example.label }));
+      setStatusDescriptor({ key: 'statusExampleLoaded', vars: { label: example.label } });
+      // Der aktive Schritt ist sichtbar und fokussierbar; die Deck-Ueberschrift
+      // liegt im Schritt "formate" und waere in anderen Schritten verborgen.
       requestAnimationFrame(() => {
-        const heading = document.getElementById('deck-heading');
-        heading?.focus({ preventScroll: true });
+        stepHeadingRefs.current.get(step)?.focus({ preventScroll: true });
       });
     },
-    [replaceProject, t],
+    [replaceProject, step],
   );
 
   // Der Menuepunkt "Beispiel laden ..." verschwindet beim Oeffnen des Dialogs.
@@ -459,27 +487,30 @@ function Workspace() {
       );
       downloadFile(filename, serialized, textMimeType(filename));
       setStatusUrgent(false);
-      setStatusMessage(t('statusProjectSaved', { name: filename }));
+      setStatusDescriptor({ key: 'statusProjectSaved', vars: { name: filename } });
     } finally {
       setIsSaving(false);
     }
-  }, [catalog, project, t]);
+  }, [catalog, project]);
 
   const handleDownloadFile = useCallback(
     (filename: string, content: string) => {
       downloadFile(filename, content, textMimeType(filename));
       setStatusUrgent(false);
-      setStatusMessage(t('statusFileDownloaded', { name: filename }));
+      setStatusDescriptor({ key: 'statusFileDownloaded', vars: { name: filename } });
     },
-    [t],
+    [],
   );
 
   const handleTriggerFileLoad = useCallback(() => {
-    if (document.activeElement instanceof HTMLElement) {
-      dialogReturnRef.current = document.activeElement;
-    }
+    // Der Menuepunkt verschwindet beim Oeffnen; Fokusrueckgabe braucht den
+    // stabilen Ausloeser des Projektmenues.
+    const trigger = findProjectTrigger();
+    dialogReturnRef.current =
+      trigger ??
+      (document.activeElement instanceof HTMLElement ? document.activeElement : null);
     fileInputRef.current?.click();
-  }, []);
+  }, [findProjectTrigger]);
 
   const handleFileSelected = useCallback(
     async (event: ChangeEvent<HTMLInputElement>) => {
@@ -489,7 +520,7 @@ function Workspace() {
 
       if (file.size > 2 * 1024 * 1024) {
         setStatusUrgent(true);
-        setStatusMessage(t('statusImportTooLarge'));
+        setStatusDescriptor({ key: 'statusImportTooLarge' });
         return;
       }
 
@@ -498,13 +529,13 @@ function Workspace() {
         rawText = await file.text();
       } catch {
         setStatusUrgent(true);
-        setStatusMessage(t('statusFileReadFailed'));
+        setStatusDescriptor({ key: 'statusFileReadFailed' });
         return;
       }
       const validation = parseProjectJson(rawText, file.size, catalog.texts.codec);
       if (!validation.ok) {
         setStatusUrgent(true);
-        setStatusMessage(validation.error);
+        setStatusDescriptor({ text: validation.error, textLocale: locale });
         return;
       }
 
@@ -520,27 +551,28 @@ function Workspace() {
 
       replaceProject(validation.project);
       setStatusUrgent(false);
-      setStatusMessage(
+      setStatusDescriptor(
         dropped.length > 0
-          ? t('statusMigrationDropped', { n: dropped.length })
-          : t('statusProjectLoaded', { name: file.name }),
+          ? { key: 'statusMigrationDropped', vars: { n: dropped.length } }
+          : { key: 'statusProjectLoaded', vars: { name: file.name } },
       );
     },
-    [project, replaceProject, catalog, t],
+    [locale, project, replaceProject, catalog],
   );
 
   const handleRequestReset = useCallback(() => {
-    if (document.activeElement instanceof HTMLElement) {
-      dialogReturnRef.current = document.activeElement;
-    }
+    const trigger = findProjectTrigger();
+    dialogReturnRef.current =
+      trigger ??
+      (document.activeElement instanceof HTMLElement ? document.activeElement : null);
     if (!isProjectNonEmpty(project)) {
       resetProject();
       setStatusUrgent(false);
-      setStatusMessage(t('statusAlreadyReset'));
+      setStatusDescriptor({ key: 'statusAlreadyReset' });
       return;
     }
     setPendingDialog({ kind: 'reset' });
-  }, [project, resetProject, t]);
+  }, [findProjectTrigger, project, resetProject]);
 
   // window.print() erst nach dem naechsten Render aufrufen, damit
   // data-print-mode und die Druck-Kopfzeile im Druckbild stehen.
@@ -565,19 +597,22 @@ function Workspace() {
     setPrintRequested(true);
     setPrintTick((tick) => tick + 1);
     setStatusUrgent(false);
-    setStatusMessage(t('statusPrintStarted'));
-  }, [t]);
+    setStatusDescriptor({ key: 'statusPrintStarted' });
+  }, []);
 
-  const handleCopyText = useCallback(async (text: string, message: string) => {
-    try {
-      await navigator.clipboard.writeText(text);
-      setStatusUrgent(false);
-      setStatusMessage(message);
-    } catch {
-      setStatusUrgent(true);
-      setStatusMessage(t('statusCopyFail'));
-    }
-  }, [t]);
+  const handleCopyText = useCallback(
+    async (text: string, message: StatusDescriptor) => {
+      try {
+        await navigator.clipboard.writeText(text);
+        setStatusUrgent(false);
+        setStatusDescriptor(message);
+      } catch {
+        setStatusUrgent(true);
+        setStatusDescriptor({ key: 'statusCopyFail' });
+      }
+    },
+    [],
+  );
 
   const handleToggleFormatBookmark = useCallback(
     (scored: ScoredFormat) => {
@@ -596,13 +631,13 @@ function Workspace() {
         text: buildFormatSummaryText(scored, project.filters, catalog),
       });
       setStatusUrgent(false);
-      setStatusMessage(
+      setStatusDescriptor(
         alreadySaved
-          ? t('bookmarkRemoved', { title: format.title })
-          : t('bookmarkAdded', { title: format.title }),
+          ? { key: 'bookmarkRemoved', vars: { title: format.title } }
+          : { key: 'bookmarkAdded', vars: { title: format.title } },
       );
     },
-    [locale, project.bookmarks, project.filters, toggleFormatBookmark, catalog, t],
+    [locale, project.bookmarks, project.filters, toggleFormatBookmark, catalog],
   );
 
   const handleSaveRemixBookmark = useCallback(
@@ -617,9 +652,9 @@ function Workspace() {
         text: remixResult.summaryText,
       });
       setStatusUrgent(false);
-      setStatusMessage(t('statusRemixBookmarked'));
+      setStatusDescriptor({ key: 'statusRemixBookmarked' });
     },
-    [addBookmark, locale, nextBookmarkId, project.filters, catalog, t],
+    [addBookmark, locale, nextBookmarkId, project.filters, catalog],
   );
 
   const handleSaveAiImportBookmark = useCallback(
@@ -634,9 +669,9 @@ function Workspace() {
         text,
       });
       setStatusUrgent(false);
-      setStatusMessage(t('statusAiBookmarked', { title }));
+      setStatusDescriptor({ key: 'statusAiBookmarked', vars: { title } });
     },
-    [addBookmark, locale, nextBookmarkId, project.filters, catalog, t],
+    [addBookmark, locale, nextBookmarkId, project.filters, catalog],
   );
 
   const handleExportMarkdown = useCallback(async () => {
@@ -651,12 +686,12 @@ function Workspace() {
       );
       downloadFile(filename, renderMarkdown(doc), textMimeType(filename));
       setStatusUrgent(false);
-      setStatusMessage(t('statusMdDownloaded', { name: filename }));
+      setStatusDescriptor({ key: 'statusMdDownloaded', vars: { name: filename } });
     } catch {
       setStatusUrgent(true);
-      setStatusMessage(t('statusExportFailed'));
+      setStatusDescriptor({ key: 'statusExportFailed' });
     }
-  }, [catalog, exportDoc, project.filters, t]);
+  }, [catalog, exportDoc, project.filters]);
 
   const handleExportOffice = useCallback(
     async (format: 'docx' | 'odt') => {
@@ -669,21 +704,21 @@ function Workspace() {
           const filename = buildDocxFilename(project.filters.topic, subjectName);
           downloadFile(filename, await renderDocx(doc), DOCX_CONTENT_TYPE);
           setStatusUrgent(false);
-          setStatusMessage(t('statusDocxDownloaded', { name: filename }));
+          setStatusDescriptor({ key: 'statusDocxDownloaded', vars: { name: filename } });
         } else {
           const { renderOdt, buildOdtFilename, ODT_CONTENT_TYPE } =
             await import('./domain/odtExport');
           const filename = buildOdtFilename(project.filters.topic, subjectName);
           downloadFile(filename, await renderOdt(doc), ODT_CONTENT_TYPE);
           setStatusUrgent(false);
-          setStatusMessage(t('statusOdtDownloaded', { name: filename }));
+          setStatusDescriptor({ key: 'statusOdtDownloaded', vars: { name: filename } });
         }
       } catch {
         setStatusUrgent(true);
-        setStatusMessage(t('statusExportFailed'));
+        setStatusDescriptor({ key: 'statusExportFailed' });
       }
     },
-    [catalog, exportDoc, project.filters, t],
+    [catalog, exportDoc, project.filters],
   );
 
   const handleUpdateBookmarkContext = useCallback(
@@ -695,13 +730,13 @@ function Workspace() {
         updatedAt: new Date().toISOString(),
       });
       setStatusUrgent(false);
-      setStatusMessage(
+      setStatusDescriptor(
         entry
-          ? t('statusContextUpdated', { title: entry.title })
-          : t('statusContextUpdatedGeneric'),
+          ? { key: 'statusContextUpdated', vars: { title: entry.title } }
+          : { key: 'statusContextUpdatedGeneric' },
       );
     },
-    [currentContext, locale, project.bookmarks, t, updateBookmark],
+    [currentContext, locale, project.bookmarks, updateBookmark],
   );
 
   const handleDownloadFbgConfig = useCallback(
@@ -714,9 +749,9 @@ function Workspace() {
         textMimeType(filename),
       );
       setStatusUrgent(false);
-      setStatusMessage(t('statusFbgDownload', { name: filename }));
+      setStatusDescriptor({ key: 'statusFbgDownload', vars: { name: filename } });
     },
-    [catalog, project.filters, t],
+    [catalog, project.filters],
   );
 
   const handleSetAiRole = useCallback(
@@ -729,6 +764,8 @@ function Workspace() {
   const handleSelectGlossaryTerm = useCallback(
     (entry: GlossaryEntry, trigger: HTMLElement) => {
       dialogReturnRef.current = trigger;
+      // Genau ein modaler Dialog: ein offenes Glossar-Panel weicht.
+      setGlossaryOpen(false);
       setPendingDialog({ kind: 'glossary', entry });
     },
     [],
@@ -752,6 +789,8 @@ function Workspace() {
     if (document.activeElement instanceof HTMLElement) {
       dialogReturnRef.current = document.activeElement;
     }
+    // Genau ein modaler Dialog: ein offener Definitionsdialog weicht.
+    setPendingDialog(null);
     setGlossaryTargetId(null);
     setGlossaryOpen(true);
   }, [glossaryOpen]);
@@ -978,6 +1017,11 @@ function Workspace() {
                 onClick={() => {
                   dismissIntro(false);
                   handleStepSelect('rahmen', 'pointer');
+                  // Der Button verschwindet; ohne Fokusuebergabe landet der
+                  // Fokus auf dem Body.
+                  requestAnimationFrame(() => {
+                    stepHeadingRefs.current.get('rahmen')?.focus();
+                  });
                 }}
               >
                 {t('startDirect')}
@@ -994,7 +1038,11 @@ function Workspace() {
         >
           {catalogFallbackActive
             ? catalogFallbackMessage
-            : storageWarningMessage || statusMessage || initialStatusMessage}
+            : storageWarningMessage ||
+              (statusDescriptor !== null
+                ? renderStatusDescriptor(statusDescriptor, locale, t)
+                : '') ||
+              initialStatusMessage}
         </CreatorStatus>
       </div>
 
@@ -1063,7 +1111,7 @@ function Workspace() {
                 onClick={() => {
                   undo();
                   setStatusUrgent(false);
-                  setStatusMessage(t('statusUndo'));
+                  setStatusDescriptor({ key: 'statusUndo' });
                 }}
               >
                 <Undo2 size={18} aria-hidden="true" />
@@ -1078,7 +1126,7 @@ function Workspace() {
                 onClick={() => {
                   redo();
                   setStatusUrgent(false);
-                  setStatusMessage(t('statusRedo'));
+                  setStatusDescriptor({ key: 'statusRedo' });
                 }}
               >
                 <Redo2 size={18} aria-hidden="true" />
@@ -1187,7 +1235,7 @@ function Workspace() {
                 onSelectGlossaryTerm={handleSelectGlossaryTerm}
                 onStatus={(message) => {
                   setStatusUrgent(false);
-                  setStatusMessage(message);
+                  setStatusDescriptor(message);
                 }}
               />
               <StepFooter
@@ -1249,7 +1297,7 @@ function Workspace() {
                 onSelectGlossaryTerm={handleSelectGlossaryTerm}
                 onStatus={(message) => {
                   setStatusUrgent(false);
-                  setStatusMessage(message);
+                  setStatusDescriptor(message);
                 }}
               />
               <StepFooter
@@ -1302,7 +1350,10 @@ function Workspace() {
         returnFocus={glossaryTriggerRef}
       />
 
+      {/* key: ein Wechsel der Dialogart (Beispiele -> Ueberschreiben) muss den
+          Dialog neu aufbauen, sonst verliert der Fokus sein Ziel. */}
       <AppDialog
+        key={pendingDialog?.kind ?? 'closed'}
         open={pendingDialog !== null}
         title={
           pendingDialog?.kind === 'glossary'
@@ -1340,7 +1391,7 @@ function Workspace() {
                 setPendingDialog(null);
                 replaceProject(nextProject);
                 setStatusUrgent(false);
-                setStatusMessage(t('statusProjectLoaded', { name: filename }));
+                setStatusDescriptor({ key: 'statusProjectLoaded', vars: { name: filename } });
               }}
             >
               {t('replace')}
@@ -1361,7 +1412,7 @@ function Workspace() {
                 setPendingDialog(null);
                 resetProject();
                 setStatusUrgent(false);
-                setStatusMessage(t('statusResetDone'));
+                setStatusDescriptor({ key: 'statusResetDone' });
               }}
             >
               {t('confirmReset')}

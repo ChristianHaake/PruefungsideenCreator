@@ -1,4 +1,9 @@
-import { useMemo, useState } from 'react';
+import {
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+} from 'react';
 import {
   BookmarkPlus,
   CheckCircle2,
@@ -15,6 +20,7 @@ import {
 } from '../domain/remixEngine';
 import { buildRemixPrompt } from '../domain/promptGenerator';
 import { useT } from '../i18n/context';
+import type { StatusDescriptor, UiKey } from '../i18n/ui';
 import { GlossaryText } from './GlossaryText';
 
 interface RemixWorkshopProps {
@@ -24,10 +30,10 @@ interface RemixWorkshopProps {
   onSetAiRole: (aiRole: AiRoleId) => void;
   onSaveRemixBookmark: (result: LocalRemixOutput) => void;
   onSaveAiImportBookmark: (title: string, text: string) => void;
-  onCopyText: (text: string, label: string) => void;
+  onCopyText: (text: string, label: StatusDescriptor) => void;
   onSelectGlossaryTerm: (entry: GlossaryEntry, trigger: HTMLElement) => void;
   /** Statusmeldung fuer stille Pfade (z. B. leere KI-Eingabe). */
-  onStatus?: (message: string) => void;
+  onStatus?: (message: StatusDescriptor) => void;
 }
 
 const AI_CODE_TO_ROLE: Record<string, AiRoleId> = {
@@ -54,10 +60,63 @@ export function RemixWorkshop({
 }: RemixWorkshopProps) {
   const t = useT();
   const catalog = useCatalog();
-  const [result, setResult] = useState<LocalRemixOutput | null>(null);
-  const [taskError, setTaskError] = useState('');
+  const [resultRequested, setResultRequested] = useState(false);
+  const [taskError, setTaskError] = useState<UiKey | null>(null);
   const [aiPasteOpen, setAiPasteOpen] = useState(false);
   const [aiPasteText, setAiPasteText] = useState('');
+  const aiToggleRef = useRef<HTMLButtonElement>(null);
+
+  const matrixRefs = useRef(new Map<string, HTMLButtonElement>());
+
+  // Wandernder Tabstopp je Zeile (Muster aus `FormatDeck`). Pfeiltasten
+  // bewegen den Fokus zwischen Zellen; Enter und Leertaste waehlen.
+  const handleMatrixKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    const dims = catalog.remixDimensions;
+    const button = (event.target as HTMLElement).closest<HTMLButtonElement>(
+      'button[data-matrix-dim]',
+    );
+    if (!button) return;
+    const dimKey = button.dataset.matrixDim;
+    const colText = button.dataset.matrixCol;
+    if (!dimKey || colText === undefined) return;
+    const rowIndex = dims.findIndex((dim) => dim.key === dimKey);
+    if (rowIndex < 0) return;
+    const cols = dims[rowIndex]!.moves.length;
+    let col = Number(colText);
+    let nextRow = rowIndex;
+    switch (event.key) {
+      case 'ArrowRight':
+        col = (col + 1) % cols;
+        break;
+      case 'ArrowLeft':
+        col = (col - 1 + cols) % cols;
+        break;
+      case 'ArrowDown':
+        nextRow = Math.min(rowIndex + 1, dims.length - 1);
+        break;
+      case 'ArrowUp':
+        nextRow = Math.max(rowIndex - 1, 0);
+        break;
+      case 'Home':
+        col = 0;
+        break;
+      case 'End':
+        col = cols - 1;
+        break;
+      default:
+        return;
+    }
+    event.preventDefault();
+    const targetRow = dims[nextRow]!;
+    if (nextRow !== rowIndex) {
+      col = Math.min(col, targetRow.moves.length - 1);
+    }
+    const nextCode = targetRow.moves[col]!.code;
+    const cellKey = `${targetRow.key}:${nextCode}`;
+    requestAnimationFrame(() => {
+      matrixRefs.current.get(cellKey)?.focus();
+    });
+  };
 
   const coreGroups = catalog.remixDimensions.filter((d) =>
     ['Z', 'D', 'S'].includes(d.key),
@@ -70,6 +129,13 @@ export function RemixWorkshop({
     if (!remix.originalTask.trim()) return null;
     return buildLocalRemix(remix, filters, catalog);
   }, [remix, filters, catalog]);
+
+  // Das Ergebnis bleibt abgeleitet: Ein Sprachwechsel oder eine
+  // Filteraenderung berechnet es aus dem aktiven Katalog neu.
+  const result = useMemo(() => {
+    if (!resultRequested || !remix.originalTask.trim()) return null;
+    return buildLocalRemix(remix, filters, catalog);
+  }, [resultRequested, remix, filters, catalog]);
 
   const aiMoveCode = `K ${filters.aiRole.slice(1)}`;
   const isMoveSelected = (dimensionKey: string, moveCode: string): boolean => {
@@ -101,26 +167,23 @@ export function RemixWorkshop({
 
   const handleGenerateLocal = () => {
     if (!remix.originalTask.trim()) {
-      setTaskError(t('remixTaskRequiredError'));
+      setTaskError('remixTaskRequiredError');
       document.getElementById('rm-task')?.focus();
       return;
     }
-    setTaskError('');
-    setResult(buildLocalRemix(remix, filters, catalog));
+    setTaskError(null);
+    setResultRequested(true);
   };
 
   const handleCopyPrompt = () => {
     const prompt = buildRemixPrompt(remix, filters, catalog);
-    onCopyText(
-      prompt,
-      t('remixCopyPromptStatus'),
-    );
+    onCopyText(prompt, { key: 'remixCopyPromptStatus' });
   };
 
   const handleSaveExternalAi = () => {
     const trimmed = aiPasteText.trim();
     if (!trimmed) {
-      onStatus?.(t('statusAiPasteEmpty'));
+      onStatus?.({ key: 'statusAiPasteEmpty' });
       return;
     }
     const base = remix.originalTask.trim();
@@ -130,6 +193,9 @@ export function RemixWorkshop({
     onSaveAiImportBookmark(title, trimmed);
     setAiPasteText('');
     setAiPasteOpen(false);
+    // Der Speicher-Knopf verschwindet mit dem Panel; der Fokus geht zurueck
+    // auf den Umschalter, statt auf dem Body zu landen.
+    requestAnimationFrame(() => aiToggleRef.current?.focus());
   };
 
   return (
@@ -156,13 +222,13 @@ export function RemixWorkshop({
             placeholder={t('remixTaskPlaceholder')}
             value={remix.originalTask}
             onChange={(event) => {
-              if (taskError) setTaskError('');
+              if (taskError) setTaskError(null);
               onUpdateRemix({ originalTask: event.target.value });
             }}
           />
           {taskError && (
             <p id="rm-task-err" className="field-error" role="alert">
-              {taskError}
+              {t(taskError)}
             </p>
           )}
         </div>
@@ -252,39 +318,57 @@ export function RemixWorkshop({
             role="grid"
             aria-label={t('remixMatrixAria')}
             className="remix-matrix"
+            onKeyDown={handleMatrixKeyDown}
           >
-            {catalog.remixDimensions.map((dim) => (
-              <div role="row" key={dim.key} className="remix-matrix__row">
-                <div role="rowheader" className="remix-matrix__dim">
-                  {dim.title}
-                </div>
-                {dim.moves.map((move) => {
-                  const selected = isMoveSelected(dim.key, move.code);
-                  return (
-                    <div role="gridcell" key={move.code} className="remix-matrix__cell">
-                      <button
-                        type="button"
-                        data-testid={`matrix-move-${move.code.replace(/\s+/g, '-')}`}
-                        className={`remix-matrix__move${selected ? ' remix-matrix__move--on' : ''}`}
-                        aria-pressed={selected}
-                        aria-label={`${move.code} ${move.name}`}
-                        aria-describedby={`matrix-${dim.key}-${move.code.split(' ')[1]}-desc`}
-                        onClick={() => handleMatrixPick(dim.key, move.code)}
-                      >
-                        <span className="remix-matrix__code" aria-hidden="true">{move.code}</span>
-                        <span className="remix-matrix__name" aria-hidden="true">{move.name}</span>
-                        <span
-                          id={`matrix-${dim.key}-${move.code.split(' ')[1]}-desc`}
-                          className="remix-matrix__desc"
+            {catalog.remixDimensions.map((dim) => {
+              const selectedIdx = dim.moves.findIndex((move) =>
+                isMoveSelected(dim.key, move.code),
+              );
+              return (
+                <div role="row" key={dim.key} className="remix-matrix__row">
+                  <div role="rowheader" className="remix-matrix__dim">
+                    {dim.title}
+                  </div>
+                  {dim.moves.map((move, moveIdx) => {
+                    const selected = isMoveSelected(dim.key, move.code);
+                    // Wandernder Tabstopp je Zeile: die gewaehlte Zelle,
+                    // sonst die erste Zelle der Zeile.
+                    const isTabStop =
+                      selectedIdx >= 0 ? moveIdx === selectedIdx : moveIdx === 0;
+                    return (
+                      <div role="gridcell" key={move.code} className="remix-matrix__cell">
+                        <button
+                          type="button"
+                          data-testid={`matrix-move-${move.code.replace(/\s+/g, '-')}`}
+                          data-matrix-dim={dim.key}
+                          data-matrix-col={moveIdx}
+                          tabIndex={isTabStop ? 0 : -1}
+                          ref={(node) => {
+                            const cellKey = `${dim.key}:${move.code}`;
+                            if (node) matrixRefs.current.set(cellKey, node);
+                            else matrixRefs.current.delete(cellKey);
+                          }}
+                          className={`remix-matrix__move${selected ? ' remix-matrix__move--on' : ''}`}
+                          aria-pressed={selected}
+                          aria-label={`${move.code} ${move.name}`}
+                          aria-describedby={`matrix-${dim.key}-${move.code.split(' ')[1]}-desc`}
+                          onClick={() => handleMatrixPick(dim.key, move.code)}
                         >
-                          {move.description}
-                        </span>
-                      </button>
-                    </div>
-                  );
-                })}
-              </div>
-            ))}
+                          <span className="remix-matrix__code" aria-hidden="true">{move.code}</span>
+                          <span className="remix-matrix__name" aria-hidden="true">{move.name}</span>
+                          <span
+                            id={`matrix-${dim.key}-${move.code.split(' ')[1]}-desc`}
+                            className="remix-matrix__desc"
+                          >
+                            {move.description}
+                          </span>
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              );
+            })}
           </div>
           <p className="field-hint">
             {t('remixMatrixHint')}
@@ -311,6 +395,7 @@ export function RemixWorkshop({
           <button
             type="button"
             className="secondary-btn"
+            ref={aiToggleRef}
             aria-expanded={aiPasteOpen}
             onClick={() => setAiPasteOpen((o) => !o)}
           >
@@ -346,7 +431,11 @@ export function RemixWorkshop({
         )}
 
         {result && (
-          <div className="remix-result" aria-label={t('remixResultAria')}>
+          <div
+            className="remix-result"
+            role="region"
+            aria-label={t('remixResultAria')}
+          >
             <h3>{t('remixResultStep1')}</h3>
             <p>
               <strong>
@@ -412,9 +501,7 @@ export function RemixWorkshop({
               <button
                 type="button"
                 className="secondary-btn"
-                onClick={() =>
-                  onCopyText(result.summaryText, t('remixCopyStatus'))
-                }
+                onClick={() => onCopyText(result.summaryText, { key: 'remixCopyStatus' })}
               >
                 <ClipboardCopy size={17} aria-hidden="true" />
                 <span>{t('remixCopyTextButton')}</span>
