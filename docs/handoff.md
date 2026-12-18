@@ -1,6 +1,6 @@
 # Agent Handoff: `PruefungsideenCreator`
 
-Stand: `2026-12-17` (W0–W4 in Produktion; W5–W6 + M3 + M5 + Rechtstexte/Prüfgenerator als Commit `5816735` auf `main`, CI `50055604400` grün und auf Stage `stage.pic.haak3.de` Version `7e822841-081e-4c5f-9b38-56aa70d04800` live verifiziert; Betreiber-Endabnahme offen)
+Stand: `2026-12-18` (UI/UX-Überarbeitung als Commit `689d2f8` auf `main` gepusht und in Produktion veröffentlicht: `https://pic.haak3.de`, Version `c29a9fec-e719-49fc-b8ff-07a4696028b0`, Build-Stempel `689d2f87c04a585e12f7483bf4a78024616ac510`, live verifiziert mit Smoke Exit `0` und Chromium-E2E `41/41`; Betreiber-Endabnahme offen)
 
 ## 0. Stand nach den Umsetzungswellen (2026-12-17)
 
@@ -28,14 +28,15 @@ Abweichung zu `#24`: keine. Befund Cloudflare-Integration: Der Check „Workers 
 | --- | --- |
 | Arbeitsverzeichnis | `/Users/christianhaake/Git-Repos/PruefungsideenCreator` |
 | GitHub-Repository | `https://github.com/ChristianHaake/PruefungsideenCreator` (`PUBLIC`) |
-| Live-URL | `https://pic.haak3.de` (veröffentlicht am `2026-12-16`) |
-| Stage-URL | `https://stage.pic.haak3.de` (Commit `5816735`, Version `7e822841-081e-4c5f-9b38-56aa70d04800`, deployt `2026-12-17`) |
+| Live-URL | `https://pic.haak3.de` (Stand `689d2f8`, veröffentlicht am `2026-12-18`) |
+| Stage-URL | `https://stage.pic.haak3.de` (Commit `58b0b3e`, Version `a2c81f6a-686a-45d0-bc15-62ce68191bf3`, deployt `2026-12-18`) |
 | Cloudflare Worker | `pruefungsideencreator` |
-| Aktive Produktionsversion | `affa49f8-a33b-4beb-a84a-3e1b15e7bdd9`, Tag `798d6f2` (Deploy 2026-12-17) |
-| Build-Commit | `798d6f20a2ccd0f2cafdc02c95365802cf1a51cd` |
+| Aktive Produktionsversion | `c29a9fec-e719-49fc-b8ff-07a4696028b0`, Tag `689d2f8` (Deploy 2026-12-18) |
+| Build-Commit | `689d2f87c04a585e12f7483bf4a78024616ac510` |
+| Rollback-Version für `1.0.0` | `affa49f8-a33b-4beb-a84a-3e1b15e7bdd9`, Tag `798d6f2` |
 | Standard-Referenz | `/Users/christianhaake/Gitea/Agent-Memory/25_Development/standards/haak3-webapps` (`1.2.0-draft`) |
 | Creator-Lock-Commit | `599dc4d59dfb52785d986decc53235a838a15af5` (`creator-source.lock.json`) |
-| Git-Arbeitszustand | `main` auf `5816735` (gepusht nach `origin/main`), sauber; alle 15 Rechtstexte ausgefüllt + `npm run review:tables` bereit; Produktions-Deploy & `1.0.0`-Bump brauchen ausdrückliche Freigabe |
+| Git-Arbeitszustand | `main` auf `689d2f8` (gepusht nach `origin/main`), sauber; `stage` ist in `main` enthalten; `1.0.0`-Bump braucht ausdrückliche Freigabe |
 
 ## 2. Verbindliche Leitplanken
 
@@ -70,11 +71,11 @@ Das MVP der Anwendung läuft vollständig lokal im Browser und umfasst folgende 
 | `skill/pruefungsideen-config/SKILL.md` | KI-Skill zum Erzeugen und Prüfen gültiger `.pruefungsideen`-Dateien |
 | `skill/pruefungsideen-ausarbeitung/SKILL.md` | Zweiter KI-Skill für Aufgaben-Remix 5×4, neue Aufgaben, Bewertungsraster und optionalen `.pruefungsideen`-Entwurf |
 
-Die Anwendung ist seit `2026-12-16` unter `https://pic.haak3.de` veröffentlicht.
-Der Worker `pruefungsideencreator` liefert Version `6a16ac72-cf9c-4bb3-b22a-054fb06da3e2` mit Tag `426d31f` zu `100 %` Traffic aus.
+Die Anwendung ist unter `https://pic.haak3.de` veröffentlicht.
+Der Worker `pruefungsideencreator` liefert Version `c29a9fec-e719-49fc-b8ff-07a4696028b0` mit Tag `689d2f8` zu `100 %` Traffic aus.
 Die Custom Domain `pic.haak3.de` wurde beim Deploy angehängt.
 
-### Zuletzt ausgeführte Prüfungen (Stand `2026-12-17`)
+### Zuletzt ausgeführte Prüfungen (Stand `2026-12-18`)
 
 Lokale Umgebung des damaligen Prüflaufs: Node `v26.8.1`, npm `11.19.0`. Das aktuelle CI-Ziel steht in `.node-version`.
 
@@ -94,6 +95,12 @@ Lokale Umgebung des damaligen Prüflaufs: Node `v26.8.1`, npm `11.19.0`. Das akt
 | `npx wrangler deploy --env stage --domains stage.pic.haak3.de` | Lokale Sitzung (`2026-12-17`, Commit `3db229d`) | Exit `0`, Worker `pruefungsideencreator-stage`, Version `c6eabb40-b254-4c4c-a757-1431aa0a691b`, `100 %` Traffic laut `deployments list` |
 | `npm run smoke:production -- https://stage.pic.haak3.de 3db229dafeb48d5dc95f95e111e0f4b85609152e` | Stage (`2026-12-17`) | Exit `0`: Startseite und sieben Routen HTTP `200`, `build-commit` `3db229dafeb48d5dc95f95e111e0f4b85609152e` gestempelt, Header inklusive HSTS, CORP und `connect-src 'none'` bestanden |
 | `PLAYWRIGHT_BASE_URL=https://stage.pic.haak3.de npx playwright test tests/e2e/locale.spec.ts` | Stage (`2026-12-17`) | Exit `0`, `3/3` Tests bestanden (Sprachumschalter, Rechtshinweis mit DE-Link, Inhaltsseite/Rücklink) |
+| `git merge --no-ff stage` auf `main` | Lokale Sitzung (`2026-12-18`) | Exit `0`, Merge-Commit `d07499e`, `12` Commits, `75` Dateien, `+4898`/`-1275` |
+| `npm run verify` auf `main` | Lokale Sitzung, macOS, Node `22.23.3` (`2026-12-18`) | Exit `0`: Lint `0` Warnungen, Typecheck Exit `0`, Unit-Tests `17` Dateien / `179` Tests, Build Exit `0` (größter Chunk `index` `326.87 kB`), Kontrast `50` Prüfungen / `0` Abweichungen, Chromium-E2E `41/41` |
+| `npx wrangler deploy --env="" --domains pic.haak3.de --tag 689d2f8 --message "Deploy main 689d2f87c04a585e12f7483bf4a78024616ac510 UI/UX-Arbeitsflaeche"` | Lokale Sitzung (`2026-12-18`) | Exit `0`, Version `c29a9fec-e719-49fc-b8ff-07a4696028b0`, `100 %` Traffic laut `wrangler deployments list` |
+| Live-Prüfung `https://pic.haak3.de` | Cloudflare-Edge (`2026-12-18`) | Build-Stempel live `689d2f87c04a585e12f7483bf4a78024616ac510`; alle öffentlichen Routen HTTP `200`; auf dem Produktions-Host nur `de` (`html lang="de"`, kein `.lang-switch`) |
+| `npm run smoke:production -- https://pic.haak3.de` | Lokale Sitzung (`2026-12-18`) | Exit `0`: Startseite und sieben Routen HTTP `200`, alle geprüften Header inklusive HSTS, CORP und `connect-src 'none'` bestanden |
+| `PLAYWRIGHT_BASE_URL=https://pic.haak3.de npx playwright test --project=chromium` | Produktion live (`2026-12-18`) | Exit `0`, `41/41` Tests bestanden. Der erste Lauf meldete `5` Fehlschläge (vier Sprachspezifikationen plus Größenprüfung des Sprachumschalters), weil diese ein Sprachmenü voraussetzen, das der Produktions-Host wegen der Sprachfreigabe (#39) nicht rendert. Nach der hostabhängigen Anpassung (`689d2f8`) besteht der Lauf vollständig. |
 
 ## 4. Bestätigte Produktentscheidungen
 
@@ -124,11 +131,11 @@ Die Issues `#6`, `#7` und `#8` sind geschlossen.
 ## 6. Empfohlener Start für den übernehmenden Agenten
 
 Epic `#1` und Epic `#6` sind abgeschlossen, gemergt und auf `main` geprüft.
-Der Produktionsstand `426d31f` ist unter `https://pic.haak3.de` veröffentlicht.
-Deploy und weitere Commits benötigen eine ausdrückliche Freigabe.
+Der Produktionsstand `689d2f8` ist unter `https://pic.haak3.de` veröffentlicht und live verifiziert.
+Weitere Deploys benötigen eine ausdrückliche Freigabe.
 
 1. Prüfe den offenen Git-Stand mit `git status` und die offenen Betreiber-Gates aus Abschnitt 7.
-2. W5/W6 sind als Commit `3db229d` umgesetzt und auf Stage deployt und live verifiziert; Push, Merge und Produktions-Deploy brauchen ausdrückliche Betreiber-Freigabe.
+2. Die UI/UX-Überarbeitung ist als Merge-Commit `d07499e` von `stage` nach `main` übernommen, mit `689d2f8` nachgezogen und in Produktion veröffentlicht. Weitere Pushes, Merges und Deploys brauchen ausdrückliche Betreiber-Freigabe.
 3. Führe nach jeder Änderung `npm run verify` (lint, typecheck, test, build, test:contrast, test:e2e) aus.
 4. Setze für Produktions-Deploys `BUILD_COMMIT=$(git rev-parse HEAD)` beim Build und übergib `--domains pic.haak3.de` an `wrangler deploy`.
 5. Prüfe nach jedem Deploy den Stempel `meta name="build-commit"` und alle öffentlichen Routen.
@@ -138,12 +145,13 @@ Deploy und weitere Commits benötigen eine ausdrückliche Freigabe.
 
 ## 7. Offene Punkte nach Epic #1 und #6
 
-- Screenreader und 200-%-Zoom sind automatisiert geprüft. Das Protokoll liegt in `docs/accessibility-pruefung.md`. Die Geräteprüfung mit VoiceOver, NVDA, Safari und Smartphone bleibt offen (`B-1` bis `B-7`).
+- Screenreader und 200-%-Zoom sind automatisiert geprüft. Das Protokoll liegt in `docs/accessibility-pruefung.md`. Die Geräteprüfungen `B-1` bis `B-7` sind am `2026-12-18` gegen Stage dokumentiert; die Prüfung auf echten Smartphones ist laut Betreiberentscheidung verschoben. Sprachausgabe, NVDA, VoiceOver auf iOS und Edge bleiben offen.
+- Der Produktions-Host zeigt nur Deutsch. Die Freigabe der Katalog-Übersetzungen für `en`, `fr`, `es` und `nl` (#39) ist weiterhin offen; erst danach liefert `APPROVED_LOCALES` mehrere Sprachen.
 - Der Dark Mode ist gemessen, aber visuell am echten Gerät noch nicht abgenommen (OLED-Kontrast).
 - Die Beispieldaten sind fachliche Inhalte. Der Betreiber prüft die Curricula-Zuordnung der fünf Beispiele vor der Veröffentlichung.
 - Der Bundle-Baustein ist mit W5/W6 unter `500 kB` je Chunk (`index` `281.97 kB`, `vendor` `229.81 kB`, `formats` `110.58 kB`, `ContentPageView` lazy `179.45 kB`).
 - Die Produktionsroute `pic.haak3.de` ist seit `235a21f` in `wrangler.jsonc` eingetragen und wurde zusätzlich per CLI-Option `--domains` gesetzt. Die frühere gegenteilige Aussage ist überholt.
-- Stage unter `https://stage.pic.haak3.de` ist mit Commit `3db229d` deployt und live verifiziert (Version `c6eabb40-b254-4c4c-a757-1431aa0a691b`, Build-Stempel `3db229dafeb48d5dc95f95e111e0f4b85609152e`, Smoke Exit `0`, Locale-E2E `3/3`). Ein Produktions-Deploy der W5/W6-Änderungen bleibt Betreiber-Gate.
+- Stage unter `https://stage.pic.haak3.de` ist mit Commit `58b0b3e` deployt und live verifiziert (Version `a2c81f6a-686a-45d0-bc15-62ce68191bf3`, Build-Stempel `58b0b3e45ba1081b71f675eb4812d7a2f1562e80`, Smoke Exit `0`, Chromium-E2E `41/41`). Der Stand ist in `main` enthalten und in Produktion veröffentlicht.
 - Der Smoke-Lauf gegen Produktion besteht lokal (Exit `0`); die frühere DNS-Failure-Angabe ist nicht reproduzierbar.
 - Ob eine konkrete Schul-KI (telli, Fobizz, ChatGPT, Claude, lokales Modell) die beiden Skills ohne Nacharbeit einbindet, prüft der Betreiber. Die Oberfläche ist in allen fünf Zielsprachen verfügbar; Formatkatalog, Curricula, Glossar und Skill-Texte bleiben deutsch (dokumentierte Ausnahme in `docs/standard-conformance.md`).
 - Die KI-übersetzten Rechtstexte (`en`, `fr`, `es`, `nl`) tragen den exakten Verbindlichkeitshinweis und bleiben bis zur Prüfung von Original und Übersetzungen durch den Betreiber Entwürfe.
