@@ -78,6 +78,49 @@
 | Live-Verifikation Produktion | Erfolgreich: Alle oeffentlichen Routen auf `https://pic.haak3.de` liefern HTTP `200`; `build-commit` ist `426d31f6d5041f79fcc05615a8e34998a4e06ece`. Pruefung per `curl --resolve` gegen den Cloudflare-Edge (`104.21.16.228`) |
 | Merge und CI (`main`) | Pull Request `#25` gemergt (Merge-Commit `5a9e842`); CI-Lauf `49904253524` auf `main` erfolgreich (Verify-Gate mit `5` Playwright-Tests) |
 
+## Release-Runbook 1.0.0
+
+Dieses Runbook beschreibt den Weg von den offenen Betreiber-Gates zum Release `1.0.0`. Bis zur Freigabe bleibt `package.json` auf `0.1.0`, und die laufende Arbeit sammelt sich in `CHANGELOG.md` unter `[Unreleased]`.
+
+### Voraussetzungen
+
+- `#16` (fachliche Durchsicht der 33 Formate) ist durch den Betreiber freigegeben und in `docs/review-checklist.md` abgehakt; Arbeitsgrundlage ist `docs/review-synopsis-2026-12.md`.
+- `#39` ist je Sprache in `docs/review-checklist.md` abgehakt und mit Prüfer, Datum und Freigabevermerk dokumentiert (Arbeitsgrundlage `docs/review-synopsis-2026-12.md`, Terminologie `docs/terminology-<lang>.md`).
+- `#24` (Rechtstexte-Sign-off) ist in `docs/review-checklist.md` abgehakt und rechtlich freigegeben.
+
+### Schritt 1: Freigegebene Sprachen freischalten (je Sprache)
+
+Nur auf ausdrückliche Anweisung nach erfolgter Freigabe ausführen. Jede freigegebene Sprache einzeln:
+
+1. `APPROVED_LOCALES` in `src/i18n/locales.ts` um den Sprachcode erweitern (Ausgangsstand: `['de']`).
+2. Die Ausnahme „Catalogue and skill translations are AI drafts pending operator subject-matter review (#39)" in `docs/standard-conformance.md` auf die noch offenen Sprachen einkürzen; bei vollständiger Freigabe entfällt sie.
+3. Die zugehörigen Checklisten-Punkte in `docs/review-checklist.md` abhaken (`#39` je Sprache sowie ggf. die Sammelzeile).
+4. `npm run verify` ausführen (Node `22.23.3`, npm `10.9.9`): Lint, Creator-Lock, Typecheck, Unit-Tests, Build, Kontrast und Chromium-E2E müssen mit Exit `0` durchlaufen. Commit auf einem Arbeitszweig, kein Push ohne Anweisung.
+
+### Schritt 2: Release-Zweig und Versions-Bump
+
+1. Zweig `release/1.0.0-prep` anlegen.
+2. `package.json`: `"version": "0.1.0"` → `"1.0.0"`.
+3. `CHANGELOG.md`: `## [Unreleased]` → `## [1.0.0]` mit Release-Datum. Weitere Fixes nach diesem Zeitpunkt gehören nicht mehr in den Zweig.
+4. Release-Metadaten in `docs/review-checklist.md` setzen: Version `1.0.0`, Prüfdatum, offene Punkte aktualisieren.
+5. `npm run verify` ausführen; erforderlich ist Exit `0`. Der Build muss die Version `1.0.0` ausweisen.
+6. Diff gegen `main` prüfen und den Betreiber um Freigabe bitten.
+
+### Schritt 3: Merge, Push, Deploy und Live-Verifikation (nur auf Anweisung)
+
+1. Freigabe des Betreibers abwarten.
+2. `release/1.0.0-prep` nach `main` mergen und pushen. Ein Push auf `main` löst automatisch die Cloudflare-Workers-Builds-Integration aus (Workers Builds: `pruefungsideencreator`).
+3. Warten, bis der Workers-Build abgeschlossen ist. Der Live-Stempel `meta name="build-commit"` muss dem Kopf von `origin/main` entsprechen (`git rev-parse origin/main`). Der Stempel erscheint typischerweise etwa zwei Minuten nach dem Merge.
+4. Smoke-Test mit Commit-Argument:
+   `npm run smoke:production -- https://pic.haak3.de "$(git rev-parse origin/main)"` — erforderlich Exit `0`, alle Routen HTTP `200`, Header inklusive `connect-src 'none'` bestanden.
+5. Chromium-E2E gegen die Produktion:
+   `PLAYWRIGHT_BASE_URL=https://pic.haak3.de npx playwright test --project=chromium` — erforderlich Exit `0`, alle Tests bestanden. Der Produktions-Host zeigt nur die freigegebenen Sprachen.
+6. Ergebnis mit Commit, Cloudflare-Version und Datum in `docs/development.md` und `docs/review-checklist.md` festhalten.
+
+### Schritt 4: Issues schließen (nur auf Anweisung)
+
+Nach bestandener Live-Verifikation jeweils mit Nachweis-Kommentar (Commit, Smoke-Exit, E2E-Ergebnis, Sprachfreigaben): zuerst die Stories/Einzel-Gates `#16`, `#24`, `#39`, danach die Epics `#14`, `#30`, `#21`.
+
 ## Vorgehen bei Pruefungen
 
 1. Pruefe die aktive Node- und npm-Version (`node -v`, `npm -v`) und dokumentiere Abweichungen zur Ziel-Runtime `22.x`.
