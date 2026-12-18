@@ -1,10 +1,30 @@
 import { expect, test } from '@playwright/test';
+import { hostOffersAllLocales } from './helpers/locale-host';
 
 test.describe('Sprachwahl und lokalisierte Inhalte (#19, #20)', () => {
   test('Sprachumschalter ist standardkonform und erhaelt Projektinhalt', async ({
     page,
+    baseURL,
   }) => {
     await page.goto('/');
+
+    // Der Produktions-Host gibt nur Deutsch frei (#39). Dort wird kein
+    // Sprachumschalter gerendert; die Projektinhalte muessen trotzdem
+    // erhalten bleiben.
+    if (!hostOffersAllLocales(baseURL)) {
+      await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+      await expect(page.locator('.lang-switch')).toHaveCount(0);
+
+      const topic = page.locator('#pic-topic');
+      await expect(topic).toBeVisible();
+      await topic.fill('Klimawandel');
+      await page.goto('/?schritt=formate');
+      await page.getByRole('button', { name: 'Merken', exact: true }).first().click();
+      await expect
+        .poll(() => page.evaluate(() => window.localStorage.getItem('pic.project.v1')))
+        .toContain('Klimawandel');
+      return;
+    }
 
     const select = page.getByRole('combobox', { name: 'Sprache' });
     await expect(select).toHaveValue('de');
@@ -96,8 +116,20 @@ test.describe('Sprachwahl und lokalisierte Inhalte (#19, #20)', () => {
 
   test('Rechtsseite zeigt Hinweis und fuehrt zur deutschen Fassung', async ({
     page,
+    baseURL,
   }) => {
     await page.goto('/agb?lang=fr');
+
+    // Ohne Sprachfreigabe faellt die Seite auf Deutsch zurueck und zeigt
+    // keinen Hinweis auf die franzoesische Uebersetzung (#39).
+    if (!hostOffersAllLocales(baseURL)) {
+      await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+      await expect(page.locator('main h1')).toContainText(
+        'Allgemeine Geschäftsbedingungen',
+      );
+      await expect(page).toHaveURL(/\/agb$/);
+      return;
+    }
 
     await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
     await expect(page.locator('main h1')).toHaveText(
@@ -123,8 +155,21 @@ test.describe('Sprachwahl und lokalisierte Inhalte (#19, #20)', () => {
 
   test('Inhaltsseite und Ruecklink folgen der gewaehlten Sprache', async ({
     page,
+    baseURL,
   }) => {
     await page.goto('/');
+
+    // Auf dem Produktions-Host gibt es keinen Sprachumschalter; die Seite
+    // bleibt deutsch (#39).
+    if (!hostOffersAllLocales(baseURL)) {
+      await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+      await expect(page.locator('.lang-switch')).toHaveCount(0);
+      await page.goto('/hilfe');
+      await expect(page.locator('main h1')).toHaveText('Hilfe');
+      await expect(page).toHaveTitle('Hilfe | PruefungsideenCreator');
+      return;
+    }
+
     await page.getByRole('combobox', { name: 'Sprache' }).selectOption('es');
 
     await page.goto('/hilfe');
@@ -143,11 +188,23 @@ test.describe('Sprachwahl und lokalisierte Inhalte (#19, #20)', () => {
 test.describe('Katalog-Lokalisierung (M5, #31-#36)', () => {
   test('Fachinhalte wechseln mit der Sprache und Merkliste bleibt erhalten', async ({
     page,
+    baseURL,
   }) => {
     await page.addInitScript(() => {
       window.localStorage.setItem('pic.intro-seen.v1', '1');
     });
     await page.goto('/');
+
+    // Der Katalogwechsel ueber die Sprachwahl setzt einen freigegebenen
+    // Sprachsatz voraus. Auf dem Produktions-Host bleibt der deutsche
+    // Katalog aktiv (#39).
+    if (!hostOffersAllLocales(baseURL)) {
+      await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+      await expect(page.locator('.lang-switch')).toHaveCount(0);
+      const germanTitle = (await page.locator('.format-card h3').first().textContent()) ?? '';
+      await expect(page.locator('.format-card h3').first()).toHaveText(germanTitle);
+      return;
+    }
 
     // Das Thema steht in Schritt 1 (Rahmen).
     const topic = page.locator('#pic-topic');

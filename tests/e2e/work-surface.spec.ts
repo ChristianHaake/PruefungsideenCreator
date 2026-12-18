@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { hostOffersAllLocales } from './helpers/locale-host';
 
 /** Intro-Banner ausblenden, damit die Arbeitsflaeche direkt im Fokus steht. */
 async function openWorkSurface(
@@ -179,6 +180,7 @@ test.describe('Arbeitsflaeche: Schrittnavigation, Detaildialog und Kontextleiste
 
   test('Regler, Sprachwahl und Glossarbegriffe sind ausreichend gross', async ({
     page,
+    baseURL,
   }) => {
     await openWorkSurface(page, 'rahmen');
 
@@ -194,10 +196,14 @@ test.describe('Arbeitsflaeche: Schrittnavigation, Detaildialog und Kontextleiste
       expect(box!.height, 'Hoehe des Reglers ' + index).toBeGreaterThanOrEqual(44);
     }
 
-    const languageSelect = page.getByRole('combobox', { name: 'Sprache' });
-    const selectBox = await languageSelect.boundingBox();
-    expect(selectBox).not.toBeNull();
-    expect(selectBox!.height).toBeGreaterThanOrEqual(44);
+    // Auf dem Produktions-Host wird kein Sprachumschalter gerendert (#39).
+    // Dann entfaellt die Groessenpruefung des Auswahlfelds.
+    if (hostOffersAllLocales(baseURL)) {
+      const languageSelect = page.getByRole('combobox', { name: 'Sprache' });
+      const selectBox = await languageSelect.boundingBox();
+      expect(selectBox).not.toBeNull();
+      expect(selectBox!.height).toBeGreaterThanOrEqual(44);
+    }
 
     await page.goto('/?schritt=formate');
     const terms = page.locator('.format-card button.glossary-term');
