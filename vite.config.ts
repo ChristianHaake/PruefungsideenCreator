@@ -5,8 +5,12 @@ import react from '@vitejs/plugin-react';
 const { version } = JSON.parse(readFileSync('./package.json', 'utf8')) as {
   version: string;
 };
-const buildCommit = process.env.BUILD_COMMIT || process.env.GITHUB_SHA;
-if (buildCommit && !/^[a-f0-9]{40}$/.test(buildCommit)) {
+// Der Build-Stempel belegt, welcher Commit live ist. Die Cloudflare-Workers-
+// Builds-Integration setzt beim automatischen Deploy aus dem Git-Repository
+// CF_GIT_COMMIT_SHA; lokale und CI-Builds nutzen BUILD_COMMIT bzw. GITHUB_SHA.
+const shaSource = process.env.BUILD_COMMIT ?? process.env.CF_GIT_COMMIT_SHA ?? process.env.GITHUB_SHA;
+const buildCommit = shaSource && /^[a-f0-9]{40}$/.test(shaSource) ? shaSource : undefined;
+if (process.env.BUILD_COMMIT && !buildCommit) {
   throw new Error('BUILD_COMMIT must be a 40-character Git SHA');
 }
 
