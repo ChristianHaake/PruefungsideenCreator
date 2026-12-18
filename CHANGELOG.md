@@ -6,6 +6,7 @@ Alle wesentlichen Änderungen an `PruefungsideenCreator`.
 
 ### Behobene Fehler
 
+- **Mehrere Tabs:** Ein zweiter Tab überschrieb `pic.project.v1` unbemerkt; ein `storage`-Ereignis übernimmt den Fremdstand jetzt mit geleertem Undo-/Redo-Verlauf, ein Löschen im anderen Tab setzt auf das Leerprojekt zurück, und der Persist-Effekt überspringt das Rückschreiben der Übernahme. Ungültige Fremdstände und die eigene Korruptions-Quarantäne bleiben unangetastet.
 - **Sprachwechsel:** Transiente Statusmeldungen und das Remix-Ergebnis hielten den übersetzten Text des Aktionsmoments fest; `App` hält Statusmeldungen jetzt als Schlüsseldeskriptor und übersetzt sie beim Rendern, eine Importfehlermeldung trägt ihre Sprache und verfällt beim Sprachwechsel, und `RemixWorkshop` berechnet das Ergebnis aus dem aktiven Katalog neu statt als Schnappschuss.
 - **Fokusführung:** Der Wechsel auf eine Inhaltsseite setzte den Fokus über einen 300-ms-Timer, der gegen das Nachladen des Lazy-Chunks lief; `ContentPageView` trägt den Fokus jetzt selbst beim Mount auf seine Überschrift. `navigate()` behält nur den synchronen Frame-Versuch für `/` und die unbekannte Route.
 - **Modale Dialoge:** Ein Glossarbegriff im Detaildialog legte den Definitionsdialog über den offenen Dialog; jetzt schließt er den Detaildialog mit Fokusrückgabe auf den Details-Knopf der Karte, und das Glossar-Panel schließt einen offenen Definitionsdialog. Es bleibt höchstens ein modaler Dialog offen.

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { getSubjectsForSchoolForm } from '../data/curriculaNds';
 import { deCatalog, type Catalog } from '../data/catalog';
 import type { PlannerFilters, RemixDraftInput } from '../domain/plannerEngine';
@@ -150,7 +150,16 @@ export function useProjectState(catalog: Catalog = deCatalog) {
     readInitialState(catalog),
   );
 
+  // Ein frisch uebernommener storage-Fremdstand darf nicht zurueckgeschrieben
+  // werden: der Persist-Effekt ueberspringt genau den naechsten Schreibvorgang
+  // und setzt das Flag zurueck.
+  const skipPersistRef = useRef(false);
+
   useEffect(() => {
+    if (skipPersistRef.current) {
+      skipPersistRef.current = false;
+      return;
+    }
     // Solange ein beschaedigter Rohwert nicht gesichert ist, darf STORAGE_KEY
     // nicht beschrieben werden: der Rohwert waere sonst unwiederbringlich weg.
     if (state.quarantineRaw !== null) {
@@ -192,6 +201,49 @@ export function useProjectState(catalog: Catalog = deCatalog) {
       }
     }
   }, [state.present, state.quarantineRaw, state.storageAvailable, state.storageWriteFailed]);
+  // Projektzustand ueber offene Tabs synchronisieren: Ein zweiter Tab kann
+  // denselben lokalen Speicher schreiben oder leeren. Der uebernommene Stand
+  // beginnt mit leerem Verlauf, damit kein Undo dieses Tabs einen veralteten
+  // eigenen Stand ueber den fremderen Stand zurueckschreibt.
+  useEffect(() => {
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== STORAGE_KEY) return;
+      setState((current) => {
+        // Die Quarantaene des schreibenden Tabs bleibt zustaendig.
+        if (current.quarantineRaw !== null) return current;
+        if (event.newValue === null) {
+          // Ein anderer Tab hat zurueckgesetzt.
+          skipPersistRef.current = true;
+          return {
+            ...current,
+            past: [],
+            present: createEmptyProject(),
+            future: [],
+            recoveredFromCorruptStorage: false,
+            migratedDroppedLabels: [],
+          };
+        }
+        const parsed = parseProjectJson(event.newValue);
+        // Ein ungueltiger fremder Stand wird ignoriert.
+        if (!parsed.ok) return current;
+        skipPersistRef.current = true;
+        return {
+          ...current,
+          past: [],
+          present: {
+            ...parsed.project,
+            filters: normalizeFilters(parsed.project.filters, catalog),
+          },
+          future: [],
+          recoveredFromCorruptStorage: false,
+          migratedDroppedLabels: parsed.migration?.droppedCompetencyLabels ?? [],
+        };
+      });
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, [catalog]);
+
 
   const commitChange = useCallback(
     (updater: (current: ExamIdeaProject) => ExamIdeaProject) => {

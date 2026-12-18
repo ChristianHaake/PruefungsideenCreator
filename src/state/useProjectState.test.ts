@@ -268,3 +268,99 @@ describe('useProjectState Verlauf und Normalisierung', () => {
     expect(result.current.canRedo).toBe(false);
   });
 });
+
+describe('useProjectState Tab-Synchronisierung', () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+  });
+
+  it('uebernimmt einen gueltigen Fremdstand aus einem storage-Ereignis', () => {
+    const { result } = renderHook(() => useProjectState());
+
+    const foreign = createEmptyProject();
+    foreign.filters.grade = 9;
+    foreign.filters.topic = 'Aus dem anderen Tab';
+    const raw = serializeProject(foreign);
+
+    act(() => {
+      window.dispatchEvent(
+        new StorageEvent('storage', { key: STORAGE_KEY, newValue: raw }),
+      );
+    });
+
+    expect(result.current.project.filters.topic).toBe('Aus dem anderen Tab');
+    // Der Verlauf beginnt neu: ein Undo dieses Tabs darf keinen veralteten
+    // eigenen Stand ueber den neueren Fremdstand schreiben.
+    expect(result.current.canUndo).toBe(false);
+    expect(result.current.canRedo).toBe(false);
+  });
+
+  it('uebernimmt den Fremdstand, ohne ihn zurueckzuschreiben', () => {
+    const { result } = renderHook(() => useProjectState());
+    act(() => {
+      result.current.updateFilters({ grade: 9 });
+    });
+    // Der eigene letzte Schreibstand bleibt im Speicher; das synthetische
+    // Ereignis schreibt selbst nichts.
+    const ownRaw = window.localStorage.getItem(STORAGE_KEY);
+
+    const foreign = createEmptyProject();
+    foreign.filters.topic = 'Fremdstand';
+    act(() => {
+      window.dispatchEvent(
+        new StorageEvent('storage', {
+          key: STORAGE_KEY,
+          newValue: serializeProject(foreign),
+        }),
+      );
+    });
+
+    expect(result.current.project.filters.topic).toBe('Fremdstand');
+    // Der Persist-Effekt ueberspringt den Schreibvorgang: der Speicher
+    // behaelt den Stand vor der Uebernahme.
+    expect(window.localStorage.getItem(STORAGE_KEY)).toBe(ownRaw);
+    expect(window.localStorage.getItem(STORAGE_KEY)).not.toBe(
+      serializeProject(result.current.project),
+    );
+  });
+
+  it('setzt auf das Leerprojekt, wenn ein anderer Tab den Schluessel loescht', () => {
+    const { result } = renderHook(() => useProjectState());
+    act(() => {
+      result.current.updateFilters({ grade: 9 });
+    });
+    const ownRaw = window.localStorage.getItem(STORAGE_KEY);
+
+    act(() => {
+      window.dispatchEvent(
+        new StorageEvent('storage', { key: STORAGE_KEY, newValue: null }),
+      );
+    });
+
+    expect(result.current.project.bookmarks).toEqual([]);
+    expect(result.current.canUndo).toBe(false);
+    // Der Effekt ueberspringt den Schreibvorgang: der Speicher behaelt den
+    // Stand vor der Uebernahme, statt das Leerprojekt sofort neu zu schreiben.
+    expect(window.localStorage.getItem(STORAGE_KEY)).toBe(ownRaw);
+  });
+
+  it('ignoriert ein ungueltiges Fremd-Ereignis und behaelt den eigenen Stand', () => {
+    const { result } = renderHook(() => useProjectState());
+    act(() => {
+      result.current.updateFilters({ grade: 9 });
+    });
+
+    act(() => {
+      window.dispatchEvent(
+        new StorageEvent('storage', {
+          key: STORAGE_KEY,
+          newValue: '{ kein Projekt-JSON',
+        }),
+      );
+    });
+
+    expect(result.current.project.filters.grade).toBe(9);
+    expect(result.current.canUndo).toBe(true);
+  });
+});
+
