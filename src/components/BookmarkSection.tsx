@@ -33,7 +33,12 @@ export function BookmarkSection({
       const buttons = listRef.current?.querySelectorAll<HTMLButtonElement>(
         'button[data-remove-bookmark]',
       );
-      if (!buttons || buttons.length === 0) return;
+      if (!buttons || buttons.length === 0) {
+        // Letzter Eintrag geloescht: ohne Fallback faellt der Fokus nach
+        // body; die Ueberschrift ist mit tabIndex=-1 fokussierbar.
+        document.getElementById('merkliste-heading')?.focus();
+        return;
+      }
       const target = buttons[Math.min(index, buttons.length - 1)];
       target?.focus();
     });
@@ -52,7 +57,7 @@ export function BookmarkSection({
   return (
     <section className="lower-section" aria-labelledby="merkliste-heading">
       <div className="deck-header-bar">
-        <h2 id="merkliste-heading">
+        <h2 id="merkliste-heading" tabIndex={-1}>
           {t('bookmarkListTitle')}{' '}
           {bookmarks.length > 0 && (
             <span className="deck-count">({bookmarks.length})</span>

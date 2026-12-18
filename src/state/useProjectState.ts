@@ -9,17 +9,47 @@ import {
   type BookmarkEntry,
   type ExamIdeaProject,
 } from '../domain/projectCodec';
+import {
+  commitProject,
+  redoProject,
+  undoProject,
+  type ProjectHistory,
+} from './projectHistory';
 
 export const STORAGE_KEY = 'pic.project.v1';
 export const CORRUPT_BACKUP_KEY = 'pic.project.corrupt-backup.v1';
-const MAX_HISTORY_STEPS = 40;
+export const CORRUPT_BACKUP_PREV_KEY = 'pic.project.corrupt-backup.prev.v1';
 
-interface HistoryState {
-  past: ExamIdeaProject[];
-  present: ExamIdeaProject;
-  future: ExamIdeaProject[];
+/**
+ * Sichert einen beschaedigten Rohwert, bevor STORAGE_KEY wieder beschrieben
+ * werden darf. Rotiert ein vorhandenes Backup zuerst in den Prev-Slot, damit
+ * zwei aufeinanderfolgende Quarantaenen beide erhalten bleiben. Liefert true
+ * nur, wenn das Backup vollstaendig gelungen ist.
+ */
+function tryQuarantineCorruptRaw(raw: string): boolean {
+  try {
+    const previous = window.localStorage.getItem(CORRUPT_BACKUP_KEY);
+    // Rotiere nur echte Vorgaenger: haelt das Backup den Rohwert selbst
+    // (Retry nach doppeltem Speicherfehler), darf PREV nicht ueberschrieben
+    // werden.
+    if (previous !== null && previous !== raw) {
+      window.localStorage.setItem(CORRUPT_BACKUP_PREV_KEY, previous);
+    }
+    window.localStorage.setItem(CORRUPT_BACKUP_KEY, raw);
+    window.localStorage.removeItem(STORAGE_KEY);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+interface HistoryState extends ProjectHistory {
   recoveredFromCorruptStorage: boolean;
   storageAvailable: boolean;
+  /** Beschaedigter Rohwert, der erst ins Backup muss, bevor STORAGE_KEY neu geschrieben werden darf. */
+  quarantineRaw: string | null;
+  /** Letzter Persistenz-Versuch scheiterte (z. B. Quota); die UI muss dauerhaft warnen. */
+  storageWriteFailed: boolean;
   /** Deutsche Labels aus der Migrierung des gespeicherten v1-Stands (#31). */
   migratedDroppedLabels: string[];
 }
@@ -55,7 +85,6 @@ function normalizeFilters(
 }
 
 function readInitialState(catalog: Catalog): HistoryState {
-  let storageAvailable = true;
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) {
@@ -65,6 +94,8 @@ function readInitialState(catalog: Catalog): HistoryState {
         future: [],
         recoveredFromCorruptStorage: false,
         storageAvailable: true,
+        quarantineRaw: null,
+        storageWriteFailed: false,
         migratedDroppedLabels: [],
       };
     }
@@ -80,23 +111,24 @@ function readInitialState(catalog: Catalog): HistoryState {
         future: [],
         recoveredFromCorruptStorage: false,
         storageAvailable: true,
+        quarantineRaw: null,
+        storageWriteFailed: false,
         migratedDroppedLabels: parsed.migration?.droppedCompetencyLabels ?? [],
       };
     }
 
-    try {
-      window.localStorage.setItem(CORRUPT_BACKUP_KEY, raw);
-      window.localStorage.removeItem(STORAGE_KEY);
-    } catch {
-      storageAvailable = false;
-    }
+    // Beschaedigt: erst sichern, sonst bleibt der Rohwert die einzige Kopie
+    // und darf von STORAGE_KEY nicht ueberschrieben werden.
+    const quarantined = tryQuarantineCorruptRaw(raw);
 
     return {
       past: [],
       present: createEmptyProject(),
       future: [],
       recoveredFromCorruptStorage: true,
-      storageAvailable,
+      storageAvailable: quarantined,
+      quarantineRaw: quarantined ? null : raw,
+      storageWriteFailed: false,
       migratedDroppedLabels: [],
     };
   } catch {
@@ -106,6 +138,8 @@ function readInitialState(catalog: Catalog): HistoryState {
       future: [],
       recoveredFromCorruptStorage: false,
       storageAvailable: false,
+      quarantineRaw: null,
+      storageWriteFailed: false,
       migratedDroppedLabels: [],
     };
   }
@@ -117,27 +151,50 @@ export function useProjectState(catalog: Catalog = deCatalog) {
   );
 
   useEffect(() => {
+    // Solange ein beschaedigter Rohwert nicht gesichert ist, darf STORAGE_KEY
+    // nicht beschrieben werden: der Rohwert waere sonst unwiederbringlich weg.
+    if (state.quarantineRaw !== null) {
+      if (tryQuarantineCorruptRaw(state.quarantineRaw)) {
+        // Guard verhindert Schleifen: gesetzt wird nur beim Wechsel null -> Wert.
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setState((current) =>
+          current.quarantineRaw === null
+            ? current
+            : { ...current, quarantineRaw: null },
+        );
+      }
+      return;
+    }
     try {
       window.localStorage.setItem(STORAGE_KEY, serializeProject(state.present));
+      if (state.storageWriteFailed) {
+        // Guard verhindert Schleifen: Flag-Wechsel nur bei tatsaechlichem
+        // Unterschied. eslint-disable-next-line react-hooks/set-state-in-effect
+        setState((current) =>
+          current.storageWriteFailed
+            ? { ...current, storageWriteFailed: false }
+            : current,
+        );
+      }
     } catch {
-      // Blocked storage must not break in-memory editing.
+      // Blocked storage must not break in-memory editing; die UI warnt
+      // dauerhaft ueber storageWriteFailed.
+      if (!state.storageWriteFailed) {
+        setState((current) =>
+          current.storageWriteFailed
+            ? current
+            : { ...current, storageWriteFailed: true },
+        );
+      }
     }
-  }, [state.present]);
+  }, [state.present, state.quarantineRaw, state.storageWriteFailed]);
 
   const commitChange = useCallback(
     (updater: (current: ExamIdeaProject) => ExamIdeaProject) => {
       setState((current) => {
         const nextProject = updater(current.present);
         if (nextProject === current.present) return current;
-        return {
-          ...current,
-          past: [...current.past, current.present].slice(-MAX_HISTORY_STEPS),
-          present: {
-            ...nextProject,
-            updatedAt: new Date().toISOString(),
-          },
-          future: [],
-        };
+        return { ...current, ...commitProject(current, nextProject) };
       });
     },
     [],
@@ -233,13 +290,10 @@ export function useProjectState(catalog: Catalog = deCatalog) {
     (project: ExamIdeaProject) => {
       setState((current) => ({
         ...current,
-        past: [...current.past, current.present].slice(-MAX_HISTORY_STEPS),
-        present: {
+        ...commitProject(current, {
           ...project,
           filters: normalizeFilters(project.filters, catalog),
-          updatedAt: new Date().toISOString(),
-        },
-        future: [],
+        }),
         recoveredFromCorruptStorage: false,
         migratedDroppedLabels: [],
       }));
@@ -264,29 +318,11 @@ export function useProjectState(catalog: Catalog = deCatalog) {
   }, []);
 
   const undo = useCallback(() => {
-    setState((current) => {
-      const previous = current.past[current.past.length - 1];
-      if (!previous) return current;
-      return {
-        ...current,
-        past: current.past.slice(0, -1),
-        present: previous,
-        future: [current.present, ...current.future],
-      };
-    });
+    setState((current) => ({ ...current, ...undoProject(current) }));
   }, []);
 
   const redo = useCallback(() => {
-    setState((current) => {
-      const [next, ...remainingFuture] = current.future;
-      if (!next) return current;
-      return {
-        ...current,
-        past: [...current.past, current.present].slice(-MAX_HISTORY_STEPS),
-        present: next,
-        future: remainingFuture,
-      };
-    });
+    setState((current) => ({ ...current, ...redoProject(current) }));
   }, []);
 
   return {
@@ -295,6 +331,7 @@ export function useProjectState(catalog: Catalog = deCatalog) {
     canRedo: state.future.length > 0,
     recoveredFromCorruptStorage: state.recoveredFromCorruptStorage,
     storageAvailable: state.storageAvailable,
+    storageWriteFailed: state.storageWriteFailed,
     migratedDroppedLabels: state.migratedDroppedLabels,
     updateFilters,
     updateRemix,

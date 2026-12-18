@@ -71,6 +71,18 @@ describe('fbgExport (FBG Schema v5)', () => {
     expect(prozessItems).toContain('ki_reflexion');
   });
 
+  it('vergibt eindeutige IDs bei Sanitize-Kollisionen der Kompetenz-IDs', () => {
+    const filters = createDefaultFilters();
+    filters.selectedCompetencyIds = ['a b', 'a_b', 'a-b'];
+    const format = EXAM_FORMATS[0]!;
+    const config = buildFeedbackbogenConfigV5(format, filters);
+    const kcIds = (config.customItems ?? [])
+      .filter((item) => item.id.startsWith('kc_'))
+      .map((item) => item.id);
+    expect(kcIds).toHaveLength(3);
+    expect(new Set(kcIds).size).toBe(3);
+  });
+
   it('builds slugged feedbackbogen filenames', () => {
     const format = EXAM_FORMATS.find((f) => f.id === 'pod')!;
     expect(buildFbgFilename(format, 'Podcast & Klima')).toMatch(

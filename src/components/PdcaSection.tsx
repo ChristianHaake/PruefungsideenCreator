@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { useCatalog } from '../data/catalogHooks';
 import { useT } from '../i18n/context';
 
@@ -9,9 +10,16 @@ import { useT } from '../i18n/context';
 export function PdcaSection({ forceOpen = false }: { forceOpen?: boolean }) {
   const t = useT();
   const catalog = useCatalog();
+  const detailsRef = useRef<HTMLDetailsElement>(null);
+
+  // Druckbild: aufklappen, aber den manuellen Zustand nach dem Druck
+  // nicht zuruecksetzen.
+  useEffect(() => {
+    if (forceOpen && detailsRef.current) detailsRef.current.open = true;
+  }, [forceOpen]);
 
   return (
-    <details className="pdca-disclosure" open={forceOpen ? true : undefined}>
+    <details ref={detailsRef} className="pdca-disclosure">
       <summary>{t('pdcaHeading')}</summary>
       <div className="pdca-disclosure__body">
         <p className="field-hint">{t('pdcaIntro')}</p>

@@ -19,7 +19,10 @@ function check(condition, message) {
 
 function request(pathname) {
   const url = new URL(pathname, baseUrl);
-  return new Promise((resolve, reject) => {
+  // Nie reject: Netzwerkfehler werden als Ergebnis mit status 0 gemeldet,
+  // damit check() sie als fehlgeschlagene Pruefung bucht statt mit einem
+  // rohen Stack abzubrechen.
+  return new Promise((resolve) => {
     const client = url.protocol === 'https:' ? httpsRequest : httpRequest;
     const req = client(
       url,
@@ -40,10 +43,18 @@ function request(pathname) {
             body: Buffer.concat(chunks).toString('utf8'),
           }),
         );
-        res.on('error', reject);
+        res.on('error', (error) =>
+          resolve({ status: 0, headers: new Headers(), body: '', error }),
+        );
       },
     );
-    req.on('error', reject);
+    // Ohne Timeout haengt der Smoke bei einem unkooperativen Host endlos.
+    req.setTimeout(15000, () =>
+      req.destroy(new Error('Keine Antwort nach 15 s')),
+    );
+    req.on('error', (error) =>
+      resolve({ status: 0, headers: new Headers(), body: '', error }),
+    );
     req.end();
   });
 }

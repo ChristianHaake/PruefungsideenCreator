@@ -2,7 +2,7 @@ import { creatorCopy, type CreatorLocale } from '../creator/creator-copy';
 
 export const LOCALE_STORAGE_KEY = 'pic.locale.v1';
 
-export interface LocaleMeta {
+interface LocaleMeta {
   code: CreatorLocale;
   label: string;
   flag: string;

@@ -33,9 +33,23 @@ const outPath = readArg('--out', '');
 const fbgRepo = path.resolve(repoRoot, '../Feedbackbogen-Generator');
 const fbgPath = readArg('--fbg', '');
 const fbgReference = fbgPath || 'Feedbackbogen-Generator@2.2.0:content/de/product-formats.json';
-const fbgRaw = JSON.parse(fbgPath
-  ? fs.readFileSync(fbgPath, 'utf8')
-  : execFileSync('git', ['-C', fbgRepo, 'show', '2.2.0:content/de/product-formats.json'], { encoding: 'utf8' }));
+function loadFbgReference() {
+  try {
+    return JSON.parse(fbgPath
+      ? fs.readFileSync(fbgPath, 'utf8')
+      : execFileSync('git', ['-C', fbgRepo, 'show', '2.2.0:content/de/product-formats.json'], { encoding: 'utf8' }));
+  } catch (error) {
+    console.error(
+      `FBG-Referenz nicht ladbar (${fbgPath || fbgRepo}@2.2.0): ${error.message}`,
+    );
+    console.error(
+      'Datei mit --fbg <pfad> uebergeben oder den Feedbackbogen-Generator-Checkout als Geschwister-Repo ablegen.',
+    );
+    process.exit(1);
+  }
+}
+
+const fbgRaw = loadFbgReference();
 
 const { EXAM_FORMATS } = await import('../src/data/formatsCatalog.ts');
 const { EXAMPLE_PROJECTS } = await import('../src/data/exampleProjects.ts');

@@ -34,6 +34,7 @@ export const textsOverlay: TextsOverlay = {
     bookmarksTooMany:
       'Projectbestand ongeldig: de favorietenlijst overschrijdt {limit} items.',
     bookmarkNotObject: 'Projectbestand ongeldig: favorietenitem is geen object.',
+    bookmarkDuplicateId: 'Projectbestand ongeldig: meerdere favorietenitems hebben dezelfde ID.',
     labelSchoolForm: 'Schooltype',
     labelSubject: 'Vak',
     labelGrade: 'Jaargang',

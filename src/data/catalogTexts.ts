@@ -12,7 +12,7 @@
  * Exportrahmen, Prompt-Rahmen). Die langen Fachinhalte liegen in den
  * Datenmodulen bzw. deren Overlays, nicht hier.
  */
-export interface ScoreTexts {
+interface ScoreTexts {
   /** {subject} */
   fitHigh: string;
   /** {subject} */
@@ -62,7 +62,7 @@ export interface ScoreTexts {
   ];
 }
 
-export interface CouplingTexts {
+interface CouplingTexts {
   warnAiMandatory: string;
   okSupervised: string;
   hintNoPresence: string;
@@ -77,7 +77,7 @@ export interface CouplingTexts {
   evidenceOnlyProduct: string;
 }
 
-export interface ToolkitTexts {
+interface ToolkitTexts {
   constantsHeading: string;
   generalHeading: string;
   generalItems: readonly string[];
@@ -98,7 +98,7 @@ export interface ToolkitTexts {
   peerItems: readonly string[];
 }
 
-export interface SummaryTexts {
+interface SummaryTexts {
   frame: string;
   settings: string;
   socialFormLabel: string;
@@ -139,7 +139,7 @@ export interface ContextTexts {
   taskTopicFormal: string;
 }
 
-export interface RemixTexts {
+interface RemixTexts {
   susceptibilityHigh: string;
   susceptibilityMedium: string;
   susceptibilityLow: string;
@@ -186,7 +186,7 @@ export interface RemixTexts {
   summaryFormats: string;
 }
 
-export interface ExportTexts {
+interface ExportTexts {
   sectionFrame: string;
   sectionDecree: string;
   sectionFormats: string;
@@ -222,7 +222,7 @@ export interface ExportTexts {
   titleFallback: string;
 }
 
-export interface PromptTexts {
+interface PromptTexts {
   /** Standard-Thema, wenn kein Thema gesetzt ist. */
   topicOpen: string;
   /**
@@ -259,7 +259,7 @@ export interface PromptTexts {
   evidenceAuto: string;
 }
 
-export interface FbgTexts {
+interface FbgTexts {
   headerName: string;
   headerCourse: string;
   /** {subject} {schoolForm} {grade} */
@@ -274,7 +274,7 @@ export interface FbgTexts {
   customCategoryKc: string;
 }
 
-export interface LegalGuidanceTexts {
+interface LegalGuidanceTexts {
   generalNote: string;
   allgemein: {
     /** {subject} */
@@ -352,6 +352,7 @@ export interface CodecTexts {
   /** {limit} */
   bookmarksTooMany: string;
   bookmarkNotObject: string;
+  bookmarkDuplicateId: string;
   labelSchoolForm: string;
   labelSubject: string;
   labelGrade: string;

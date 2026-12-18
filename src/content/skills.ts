@@ -116,7 +116,7 @@ const LOCALIZED_CONTENT: Record<
   },
 };
 
-export const SKILL_IDS: readonly SkillId[] = [
+const SKILL_IDS: readonly SkillId[] = [
   'pruefungsideen-ausarbeitung',
   'pruefungsideen-config',
 ];

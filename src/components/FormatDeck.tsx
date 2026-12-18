@@ -294,6 +294,7 @@ function FormatCard({
               href="https://fbg.haak3.de/"
               target="_blank"
               rel="noopener noreferrer"
+              role="menuitem"
               aria-label={t('formatFbgOpenAria', { title: format.title })}
             >
               <ExternalLink size={17} aria-hidden="true" />

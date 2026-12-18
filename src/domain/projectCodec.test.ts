@@ -190,6 +190,40 @@ describe('projectCodec', () => {
     expect(result.ok).toBe(false);
   });
 
+  it('rejects bookmark files with duplicate ids instead of deduplicating', () => {
+    const project = createEmptyProject();
+    project.bookmarks = [
+      {
+        id: 'bm-dup',
+        kind: 'format',
+        formatId: 'pod',
+        title: 'Erster Eintrag',
+        context: '',
+        text: 'A',
+        savedAt: '2026-04-01T10:00:00.000Z',
+        locale: 'de',
+        contextLocale: 'de',
+      },
+      {
+        id: 'bm-dup',
+        kind: 'format',
+        formatId: 'pod',
+        title: 'Zweiter Eintrag',
+        context: '',
+        text: 'B',
+        savedAt: '2026-04-01T10:00:00.000Z',
+        locale: 'de',
+        contextLocale: 'de',
+      },
+    ];
+    const raw = JSON.parse(serializeProject(project)) as Record<string, unknown>;
+    const result = parseProjectJson(JSON.stringify(raw));
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.error).toContain('dieselbe ID');
+    }
+  });
+
   it('builds sanitized .pruefungsideen filenames', () => {
     expect(buildProjectFilename('Fake News & Medien!', 'Deutsch')).toBe(
       'fake-news-medien.pruefungsideen',

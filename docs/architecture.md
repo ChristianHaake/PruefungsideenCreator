@@ -23,9 +23,9 @@
 | --- | --- |
 | `src/creator/` | Synchronisierte gemeinsame Creator-Komponenten (`CreatorShell`, `CreatorFooter`, `creator-copy`, `creator.css`). Nicht lokal editieren. |
 | `src/data/` | Kanonische deutsche Fachbasis (`curriculaNds.ts`, `formatsCatalog.ts`, `remixAndGlossary.ts`, `exampleProjects.ts`, `catalogTexts.de.ts`), Katalog-Loader (`catalog.ts`) und nachladbare Sprach-Overlays (`src/data/locales/{en,fr,es,nl}/`). |
-| `src/domain/` | Projektmodell & Schema-2-Migration (`projectCodec.ts`), Scoring & 5×4-Remix (`plannerEngine.ts`), Exportmodell & Writer (`exportDocument.ts`, `markdownExport.ts`, `docxExport.ts`, `odtExport.ts`, `fbgExport.ts`) sowie KI-Prompt-Generatoren (`promptGenerator.ts`). |
+| `src/domain/` | Projektmodell, Schema-2-Migration & Validierung (`projectCodec.ts`, `projectValidate.ts`), Scoring (`plannerEngine.ts`), 5×4-Remix (`remixEngine.ts`), Exportmodell & Writer (`exportDocument.ts`, `markdownExport.ts`, `docxExport.ts`, `odtExport.ts`, `fbgExport.ts`, gemeinsames `xmlEscape.ts`) sowie KI-Prompt-Generatoren (`promptGenerator.ts`). |
 | `skill/` | Zwei KI-Skills (`pruefungsideen-config`, `pruefungsideen-ausarbeitung`) in `de` (`SKILL.md`) sowie `locales/{en,fr,es,nl}/SKILL.md`, statisch gebündelt über `src/content/skills.ts`. |
-| `src/state/` | Lokale Persistenz, Korruptionssicherung und Undo/Redo-Zustandsverwaltung (`useProjectState.ts`). |
+| `src/state/` | Lokale Persistenz, Korruptionssicherung (Quarantäne mit Backup-Rotation) und Undo/Redo-Zustandsverwaltung (`useProjectState.ts`, reiner Verlauf in `projectHistory.ts`). |
 | `src/i18n/` | Zentrale UI-Strings für `de|en|fr|es|nl` (`ui.ts`), Locale-Metadaten und Auflösung (`locales.ts`), Sprachzustand (`useLocale.ts`), React-Context (`context.ts`, `LocaleContext.tsx`) und Header-Sprachumschalter (`LanguageSwitch.tsx`). |
 | `src/content/` | Statisch gebündelte Markdown-Seiten und Routenzuordnung (`pages.ts`) mit Locale-Auflösung und deutschem Fallback. |
 | `src/components/` | App-spezifische Oberflächenadapter (Markdown-Ansicht, Arbeitsbereich mit Schritt-Navigation `StepNav.tsx` und Kontextleiste `ContextBar.tsx`, Planner, Formatkarten, Remix, Merkliste, Glossar-Panel `GlossaryPanel.tsx`, PDCA-Block `PdcaSection.tsx`, Karten-Ueberlaufmenue `CardOverflowMenu.tsx`, Skill-Bibliothek); sichtbare Texte über `useT()`. |
@@ -61,7 +61,8 @@ Die Arbeitsflaeche ist in vier Schritte gegliedert, die als `role="tablist"` mit
   - `pic.project.corrupt-backup.v1`: Rohwert eines beim Start als ungültig erkannten `pic.project.v1`-Eintrags, bevor ein sauberes Ausgangsprojekt geladen wird.
   - `pic.intro-seen.v1`: Merkt sich lokal, ob das Einführungsbanner geschlossen wurde.
   - `pic.locale.v1`: Persistiert die gewählte Sprache (`de`, `en`, `fr`, `es`, `nl`); ein Link-Parameter `?lang=<code>` wird beim Start angewendet und danach aus der URL entfernt.
-- **Blockierter Speicher:** Wirft `localStorage` einen Fehler (z. B. strikter Privatmodus), bleibt die App im Arbeitsspeicher voll bedienbar.
+- **Blockierter Speicher:** Wirft `localStorage` einen Fehler (z. B. strikter Privatmodus), bleibt die App im Arbeitsspeicher voll bedienbar. Scheitert ein Schreibvorgang während der Sitzung (z. B. Quota erschöpft), warnt `CreatorStatus` dauerhaft über `storageWriteFailed` (`statusStorageWriteFailed`), bis ein Schreiben wieder gelingt.
+- **Korruptions-Quarantäne:** Ein beim Start als ungültig erkannter Stand wird zuerst in `pic.project.corrupt-backup.v1` gesichert (vorheriger Backup-Inhalt rotiert nach `pic.project.corrupt-backup.prev.v1`), bevor `pic.project.v1` entfernt wird. Scheitert das Backup (z. B. Quota), bleibt der Rohwert unangetastet im Speicher und wird nicht durch das Leerprojekt überschrieben.
 - **Zurücksetzen (`Reset`):** Öffnet bei vorhandenen Inhalten einen Bestätigungsdialog (`CreatorDialog`), leert nach Bestätigung den Projektzustand und entfernt `pic.project.v1`.
 
 ## Projektdateien

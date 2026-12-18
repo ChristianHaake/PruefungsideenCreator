@@ -4,17 +4,9 @@ import {
   type ExportAbschnitt,
   type ExportDocument,
 } from './exportDocument';
+import { escapeXml } from './xmlEscape';
 
 const ODT_MIME = 'application/vnd.oasis.opendocument.text';
-
-function escapeXml(value: string): string {
-  return value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&apos;');
-}
 
 function heading(text: string, level: 1 | 2): string {
   return `<text:h text:outline-level="${level}">${escapeXml(text)}</text:h>`;

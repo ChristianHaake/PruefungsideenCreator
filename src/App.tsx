@@ -58,9 +58,9 @@ import {
   countSetFilters,
   describeActiveConditions,
   scoreFormats,
-  type LocalRemixOutput,
   type ScoredFormat,
 } from './domain/plannerEngine';
+import type { LocalRemixOutput } from './domain/remixEngine';
 import {
   buildProjectFilename,
   isProjectNonEmpty,
@@ -111,11 +111,10 @@ type PendingDialog =
   | { kind: 'overwrite-example'; example: ExampleProject }
   | null;
 
-function downloadTextFile(filename: string, content: string) {
-  const type = filename.toLowerCase().endsWith('.md')
-    ? 'text/markdown;charset=utf-8'
-    : 'application/json';
-  const blob = new Blob([content], { type });
+function downloadFile(filename: string, data: string | Uint8Array, mimeType: string) {
+  // fflate-Bytes sind zur Laufzeit ArrayBuffer-gestuetzt; der Cast brueckt
+  // nur die BlobPart-Typ-Schere (Uint8Array<ArrayBufferLike>).
+  const blob = new Blob([data as BlobPart], { type: mimeType });
   const objectUrl = URL.createObjectURL(blob);
   try {
     const anchor = document.createElement('a');
@@ -129,24 +128,10 @@ function downloadTextFile(filename: string, content: string) {
   }
 }
 
-function downloadBinaryFile(
-  filename: string,
-  bytes: Uint8Array,
-  mimeType: string,
-) {
-  const blob = new Blob([new Uint8Array(bytes)], { type: mimeType });
-  const objectUrl = URL.createObjectURL(blob);
-  try {
-    const anchor = document.createElement('a');
-    anchor.href = objectUrl;
-    anchor.download = filename;
-    document.body.appendChild(anchor);
-    anchor.click();
-    anchor.remove();
-  } finally {
-    URL.revokeObjectURL(objectUrl);
-  }
-}
+const textMimeType = (filename: string) =>
+  filename.toLowerCase().endsWith('.md')
+    ? 'text/markdown;charset=utf-8'
+    : 'application/json';
 
 type PrintMode = 'merkliste' | 'gesamt';
 
@@ -179,6 +164,7 @@ function Workspace() {
     canRedo,
     recoveredFromCorruptStorage,
     storageAvailable,
+    storageWriteFailed,
     migratedDroppedLabels,
     updateFilters,
     updateRemix,
@@ -197,18 +183,36 @@ function Workspace() {
   const [introOpen, setIntroOpen] = useState(readInitialIntroOpen);
   const [glossaryOpen, setGlossaryOpen] = useState(false);
   const [glossaryTargetId, setGlossaryTargetId] = useState<string | null>(null);
-  const [statusMessage, setStatusMessage] = useState(() => {
-    if (recoveredFromCorruptStorage) {
-      return t('statusCorruptStorage');
-    }
-    if (!storageAvailable) {
-      return t('statusNoStorage');
-    }
-    if (migratedDroppedLabels.length > 0) {
-      return t('statusMigrationDropped', { n: migratedDroppedLabels.length });
-    }
-    return '';
-  });
+  const [statusMessage, setStatusMessage] = useState('');
+
+  // Dauerhafte Initial-Meldungen (Korruption, Migration) werden bei jedem
+  // Render in der aktiven Sprache abgeleitet; der Sprachwechsel uebersetzt
+  // sie sofort. Transiente Aktionsmeldungen setzen statusMessage und
+  // gewinnen damit gegen die Initial-Meldung.
+  const initialStatusKey:
+    | 'statusCorruptStorage'
+    | 'statusMigrationDropped'
+    | null = recoveredFromCorruptStorage
+    ? 'statusCorruptStorage'
+    : migratedDroppedLabels.length > 0
+      ? 'statusMigrationDropped'
+      : null;
+  const initialStatusMessage =
+    initialStatusKey === null
+      ? ''
+      : initialStatusKey === 'statusMigrationDropped'
+        ? t('statusMigrationDropped', { n: migratedDroppedLabels.length })
+        : t(initialStatusKey);
+
+  // Kollisionsfreie Merklisten-IDs: Zeitstempel plus Monotonic-Zaehler,
+  // damit Doppelklick im selben Millisekunden-Tick nicht still ersetzt.
+  const bookmarkIdSeqRef = useRef(0);
+  const nextBookmarkId = useCallback((prefix: string) => {
+    bookmarkIdSeqRef.current += 1;
+    return `${prefix}-${Date.now().toString(36)}-${bookmarkIdSeqRef.current
+      .toString(36)
+      .padStart(2, '0')}`;
+  }, []);
   const [statusUrgent, setStatusUrgent] = useState(recoveredFromCorruptStorage);
   const [isSaving, setIsSaving] = useState(false);
   const [pendingDialog, setPendingDialog] = useState<PendingDialog>(null);
@@ -246,6 +250,13 @@ function Workspace() {
     () => describeActiveConditions(project.filters, catalog),
     [project.filters, catalog],
   );
+
+  // Dauerhafte Speicher-Warnung: gewinnt gegen transiente Aktionsmeldungen,
+  // damit ein Quota-/Speicherfehler nicht unbemerkt Daten verlieren laesst.
+  const storageWarningMessage =
+    storageWriteFailed || !storageAvailable
+      ? t(storageWriteFailed ? 'statusStorageWriteFailed' : 'statusNoStorage')
+      : '';
 
   const currentContext = useMemo(
     () => buildContextLabel(project.filters, catalog),
@@ -293,13 +304,17 @@ function Workspace() {
       window.history.pushState(null, '', nextPath);
     }
     setPathname(nextPath);
+    // Der erste Fokusversuch kann ins Leere greifen, weil der Lazy-Chunk der
+    // Inhaltsseite noch laedt (Suspense-Fallback); ein zweiter Versuch nach
+    // kurzer Wartezeit deckt lokale Ladezeiten ab.
+    const focusHeading = () =>
+      nextPath === '/' ? workspaceHeadingRef.current : contentHeadingRef.current;
     requestAnimationFrame(() => {
-      if (nextPath === '/') {
-        workspaceHeadingRef.current?.focus();
-      } else {
-        contentHeadingRef.current?.focus();
-      }
+      if (window.location.pathname === nextPath) focusHeading()?.focus();
     });
+    window.setTimeout(() => {
+      if (window.location.pathname === nextPath) focusHeading()?.focus();
+    }, 300);
   }, []);
 
   const handleInternalLink = useCallback(
@@ -442,7 +457,7 @@ function Workspace() {
         project.filters.topic,
         catalog.subjects[project.filters.subject].name,
       );
-      downloadTextFile(filename, serialized);
+      downloadFile(filename, serialized, textMimeType(filename));
       setStatusUrgent(false);
       setStatusMessage(t('statusProjectSaved', { name: filename }));
     } finally {
@@ -452,7 +467,7 @@ function Workspace() {
 
   const handleDownloadFile = useCallback(
     (filename: string, content: string) => {
-      downloadTextFile(filename, content);
+      downloadFile(filename, content, textMimeType(filename));
       setStatusUrgent(false);
       setStatusMessage(t('statusFileDownloaded', { name: filename }));
     },
@@ -593,7 +608,7 @@ function Workspace() {
   const handleSaveRemixBookmark = useCallback(
     (remixResult: LocalRemixOutput) => {
       addBookmark({
-        id: `remix-${Date.now()}`,
+        id: nextBookmarkId('remix'),
         kind: 'remix',
         title: remixResult.title,
         locale,
@@ -604,13 +619,13 @@ function Workspace() {
       setStatusUrgent(false);
       setStatusMessage(t('statusRemixBookmarked'));
     },
-    [addBookmark, locale, project.filters, catalog, t],
+    [addBookmark, locale, nextBookmarkId, project.filters, catalog, t],
   );
 
   const handleSaveAiImportBookmark = useCallback(
     (title: string, text: string) => {
       addBookmark({
-        id: `ai-${Date.now()}`,
+        id: nextBookmarkId('ai'),
         kind: 'ai-import',
         title,
         locale,
@@ -621,7 +636,7 @@ function Workspace() {
       setStatusUrgent(false);
       setStatusMessage(t('statusAiBookmarked', { title }));
     },
-    [addBookmark, locale, project.filters, catalog, t],
+    [addBookmark, locale, nextBookmarkId, project.filters, catalog, t],
   );
 
   const handleExportMarkdown = useCallback(async () => {
@@ -634,7 +649,7 @@ function Workspace() {
         project.filters.topic,
         catalog.subjects[project.filters.subject].name,
       );
-      downloadTextFile(filename, renderMarkdown(doc));
+      downloadFile(filename, renderMarkdown(doc), textMimeType(filename));
       setStatusUrgent(false);
       setStatusMessage(t('statusMdDownloaded', { name: filename }));
     } catch {
@@ -652,14 +667,14 @@ function Workspace() {
           const { renderDocx, buildDocxFilename, DOCX_CONTENT_TYPE } =
             await import('./domain/docxExport');
           const filename = buildDocxFilename(project.filters.topic, subjectName);
-          downloadBinaryFile(filename, await renderDocx(doc), DOCX_CONTENT_TYPE);
+          downloadFile(filename, await renderDocx(doc), DOCX_CONTENT_TYPE);
           setStatusUrgent(false);
           setStatusMessage(t('statusDocxDownloaded', { name: filename }));
         } else {
           const { renderOdt, buildOdtFilename, ODT_CONTENT_TYPE } =
             await import('./domain/odtExport');
           const filename = buildOdtFilename(project.filters.topic, subjectName);
-          downloadBinaryFile(filename, await renderOdt(doc), ODT_CONTENT_TYPE);
+          downloadFile(filename, await renderOdt(doc), ODT_CONTENT_TYPE);
           setStatusUrgent(false);
           setStatusMessage(t('statusOdtDownloaded', { name: filename }));
         }
@@ -693,7 +708,11 @@ function Workspace() {
     (format: ExamFormat) => {
       const config = buildFeedbackbogenConfigV5(format, project.filters, catalog);
       const filename = buildFbgFilename(format, project.filters.topic);
-      downloadTextFile(filename, JSON.stringify(config, null, 2) + '\n');
+      downloadFile(
+        filename,
+        JSON.stringify(config, null, 2) + '\n',
+        textMimeType(filename),
+      );
       setStatusUrgent(false);
       setStatusMessage(t('statusFbgDownload', { name: filename }));
     },
@@ -843,7 +862,7 @@ function Workspace() {
                 aria-label={t('howto')}
                 title={t('howto')}
                 aria-expanded={introOpen}
-                aria-controls="pic-intro"
+                aria-controls={introOpen ? 'pic-intro' : undefined}
                 onClick={() => dismissIntro(!introOpen)}
               >
                 <HelpCircle size={17} aria-hidden="true" />
@@ -970,10 +989,12 @@ function Workspace() {
 
       <div className="status-slot">
         <CreatorStatus
-          urgent={statusUrgent || catalogFallbackActive}
-          className={`status-banner${statusUrgent || catalogFallbackActive ? ' status-banner--urgent' : ''}`}
+          urgent={statusUrgent || catalogFallbackActive || storageWarningMessage !== ''}
+          className={`status-banner${statusUrgent || catalogFallbackActive || storageWarningMessage !== '' ? ' status-banner--urgent' : ''}`}
         >
-          {catalogFallbackActive ? catalogFallbackMessage : statusMessage}
+          {catalogFallbackActive
+            ? catalogFallbackMessage
+            : storageWarningMessage || statusMessage || initialStatusMessage}
         </CreatorStatus>
       </div>
 

@@ -27,7 +27,7 @@ export function GlossaryPanel({
   const { locale } = useLocaleContext();
   const catalog = useCatalog();
   const [query, setQuery] = useState('');
-  const listRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLDListElement>(null);
 
   const normalizedQuery = query.trim().toLowerCase();
   const entries = useMemo(
@@ -49,6 +49,7 @@ export function GlossaryPanel({
   // Das Panel scrollt zum gewaehlten Begriff und markiert ihn kurz.
   useEffect(() => {
     if (!open || !targetEntryId) return;
+    let timer: number | undefined;
     const frame = requestAnimationFrame(() => {
       const target = listRef.current?.querySelector<HTMLElement>(
         `[data-entry-id="${targetEntryId}"]`,
@@ -56,9 +57,17 @@ export function GlossaryPanel({
       if (!target) return;
       target.scrollIntoView({ block: 'center' });
       target.classList.add('glossary-card--hit');
-      window.setTimeout(() => target.classList.remove('glossary-card--hit'), 2400);
+      // Timer mitraeumen: ein alter Timer duerfte die Markierung des
+      // naechsten Treffers nicht vorzeitig loeschen.
+      timer = window.setTimeout(
+        () => target.classList.remove('glossary-card--hit'),
+        2400,
+      );
     });
-    return () => cancelAnimationFrame(frame);
+    return () => {
+      cancelAnimationFrame(frame);
+      if (timer !== undefined) window.clearTimeout(timer);
+    };
   }, [open, targetEntryId]);
 
   return (
@@ -86,7 +95,8 @@ export function GlossaryPanel({
           onChange={(event) => setQuery(event.target.value)}
         />
       </div>
-      <div ref={listRef} className="glossary-grid glossary-grid--panel">
+      {/* dl als Gruppen-Wrapper: gueltiges HTML um die dt/dd-Karten. */}
+      <dl ref={listRef} className="glossary-grid glossary-grid--panel">
         {entries.length === 0 ? (
           <div className="glossary-card">
             <dt>{t('glossaryNoResultTitle')}</dt>
@@ -105,7 +115,7 @@ export function GlossaryPanel({
             </div>
           ))
         )}
-      </div>
+      </dl>
     </AppDialog>
   );
 }

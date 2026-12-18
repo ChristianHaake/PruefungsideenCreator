@@ -16,11 +16,11 @@ import {
   buildContextLabel,
   buildEvaluationToolkit,
   buildFormatSummaryText,
-  buildLocalRemix,
   createDefaultFilters,
   createDefaultRemixDraft,
   scoreFormats,
 } from './plannerEngine';
+import { buildLocalRemix } from './remixEngine';
 import { competencyId } from '../data/curriculaNds';
 import { createEmptyProject } from './projectCodec';
 

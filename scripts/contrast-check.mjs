@@ -48,9 +48,13 @@ function luminance(rgb) {
 }
 
 function contrast(foreground, background) {
-  const a = luminance(parseColor(foreground));
-  const b = luminance(parseColor(background));
-  if (a === null || b === null) return null;
+  // Null-Guard vor luminance: parseColor kann null liefern, luminance
+  // wuerde sonst mit einem TypeError statt "n/a" abstuerzen.
+  const fg = parseColor(foreground);
+  const bg = parseColor(background);
+  if (fg === null || bg === null) return null;
+  const a = luminance(fg);
+  const b = luminance(bg);
   const lighter = Math.max(a, b);
   const darker = Math.min(a, b);
   return (lighter + 0.05) / (darker + 0.05);

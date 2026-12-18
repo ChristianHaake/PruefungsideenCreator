@@ -4,18 +4,10 @@ import {
   type ExportAbschnitt,
   type ExportDocument,
 } from './exportDocument';
+import { escapeXml } from './xmlEscape';
 
 const DOCX_MIME =
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
-
-function escapeXml(value: string): string {
-  return value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&apos;');
-}
 
 function paragraph(text: string, style?: 'Title' | 'Heading1' | 'Heading2'): string {
   const pPr = style ? `<w:pPr><w:pStyle w:val="${style}"/></w:pPr>` : '';

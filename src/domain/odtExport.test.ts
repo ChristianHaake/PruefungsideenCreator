@@ -87,6 +87,17 @@ describe('odtExport', () => {
     expect(meta).toContain('2026-12-17T10:00:00.000Z');
   });
 
+  it('strips XML-illegal control characters from user text', async () => {
+    const project = sampleProject();
+    project.filters.topic = 'Klima\u0008wandel\u001FY';
+    const bytes = await renderOdt(buildExportDocument(project, deCatalog));
+    const xml = new TextDecoder().decode(unzipSync(bytes)['content.xml']);
+
+    // eslint-disable-next-line no-control-regex
+    expect(xml).not.toMatch(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/);
+    expect(xml).toContain('KlimawandelY');
+  });
+
   it('builds a slugged .odt filename', () => {
     expect(buildOdtFilename('Klimawandel & Küsten', 'Deutsch')).toBe(
       'klimawandel-kusten.odt',

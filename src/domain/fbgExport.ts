@@ -8,7 +8,7 @@ import { aiRoleLevel, type PlannerFilters } from './plannerEngine';
  * (additionalProperties: false). Sprache und Labels folgen dem Katalog (#37);
  * die Kategorie- und Item-IDs bleiben sprachunabhaengig und identisch zu de.
  */
-export interface FeedbackbogenConfigV5 {
+interface FeedbackbogenConfigV5 {
   format: 'feedbackbogen-generator';
   schemaVersion: 5;
   language: 'de' | 'en' | 'fr' | 'es' | 'nl';
@@ -142,8 +142,20 @@ export function buildFeedbackbogenConfigV5(
       id: kcCatId,
       title: fill(fbg.customCategoryKc, { subject: sub.name }),
     });
+    const kcSeen = new Set<string>();
     const kcIds = filters.selectedCompetencyIds.map((compId) => {
-      const id = `kc_${sanitizeFbgId(compId)}`.slice(0, 80);
+      const base = `kc_${sanitizeFbgId(compId)}`.slice(0, 80);
+      // Sanitize-Kollisionen ('a b' vs. 'a_b') und Dubletten in der Quelle
+      // bekommen eindeutige Suffixe; das FBG-Schema verlangt unique ids.
+      let id = base;
+      let suffix = 2;
+      while (kcSeen.has(id)) {
+        // Stem je nach Suffix-Laenge kuerzen, damit die ID immer <= 80 bleibt.
+        const tail = `-${suffix}`;
+        id = `${base.slice(0, 80 - tail.length)}${tail}`;
+        suffix += 1;
+      }
+      kcSeen.add(id);
       const label =
         catalog.competencyIndex.get(compId)?.label ?? compId;
       customItems.push({ id, label, categoryId: kcCatId, custom: true });

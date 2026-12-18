@@ -1,4 +1,11 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type ReactNode,
+} from 'react';
 
 interface CardOverflowMenuProps {
   /** Programmatischer Name der Schaltflaeche. */
@@ -21,6 +28,10 @@ export function CardOverflowMenu({ label, trigger, children }: CardOverflowMenuP
 
   useEffect(() => {
     if (!open) return;
+    // Menue-Pattern (D3): beim Oeffnen steht der Fokus auf dem ersten Eintrag.
+    const frame = requestAnimationFrame(() => {
+      rootRef.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
+    });
     const outside = (event: PointerEvent) => {
       if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
     };
@@ -33,10 +44,46 @@ export function CardOverflowMenu({ label, trigger, children }: CardOverflowMenuP
     document.addEventListener('pointerdown', outside);
     document.addEventListener('keydown', escape);
     return () => {
+      cancelAnimationFrame(frame);
       document.removeEventListener('pointerdown', outside);
       document.removeEventListener('keydown', escape);
     };
   }, [open]);
+
+  const onMenuKeyDown = (event: ReactKeyboardEvent<HTMLElement>) => {
+    if (event.key === 'Tab') {
+      // Menues schliessen bei Tab; der Fokus wandert natuerlich weiter.
+      setOpen(false);
+      return;
+    }
+    const items = Array.from(
+      rootRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [],
+    );
+    if (items.length === 0) return;
+    const currentIndex = items.indexOf(document.activeElement as HTMLElement);
+    let nextIndex: number;
+    switch (event.key) {
+      case 'ArrowDown':
+        nextIndex =
+          currentIndex < 0 || currentIndex === items.length - 1
+            ? 0
+            : currentIndex + 1;
+        break;
+      case 'ArrowUp':
+        nextIndex = currentIndex <= 0 ? items.length - 1 : currentIndex - 1;
+        break;
+      case 'Home':
+        nextIndex = 0;
+        break;
+      case 'End':
+        nextIndex = items.length - 1;
+        break;
+      default:
+        return;
+    }
+    event.preventDefault();
+    items[nextIndex]?.focus();
+  };
 
   return (
     <div ref={rootRef} className="card-overflow" data-card-overflow="">
@@ -59,6 +106,7 @@ export function CardOverflowMenu({ label, trigger, children }: CardOverflowMenuP
           role="menu"
           aria-label={label}
           className="card-overflow__panel"
+          onKeyDown={onMenuKeyDown}
           onClick={(event) => {
             if ((event.target as Element).closest('button, a')) {
               setOpen(false);

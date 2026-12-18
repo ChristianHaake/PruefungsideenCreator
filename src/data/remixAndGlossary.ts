@@ -90,14 +90,6 @@ export const EVIDENCE_LABELS: Record<'E00' | EvidenceCode, string> = {
   E04: 'Verkörperte Evidenz',
 };
 
-export interface RemixMove {
-  code: string;
-  dimension: 'Z' | 'D' | 'S' | 'K' | 'E';
-  dimensionLabel: string;
-  name: string;
-  description: string;
-}
-
 /** Eine Dimension der 5×4-Matrix mit ihren vier Zuegen. */
 export interface RemixDimension {
   key: 'Z' | 'D' | 'S' | 'K' | 'E';
@@ -273,7 +265,7 @@ export const REMIX_CONSTANTS: readonly string[] = [
   'Eigenleistung: Der überprüfbare eigene Beitrag wird mit passender Evidenz gesichert.',
 ];
 
-export interface SliderDimension {
+interface SliderDimension {
   title: string;
   leftPole: string;
   rightPole: string;

@@ -34,6 +34,7 @@ export const textsOverlay: TextsOverlay = {
     bookmarksTooMany:
       'Archivo de proyecto no válido: la lista de favoritos supera los {limit} elementos.',
     bookmarkNotObject: 'Archivo de proyecto no válido: la entrada de favoritos no es un objeto.',
+    bookmarkDuplicateId: 'Archivo de proyecto no válido: varias entradas de favoritos comparten el mismo ID.',
     labelSchoolForm: 'Tipo de centro',
     labelSubject: 'Asignatura',
     labelGrade: 'Curso',

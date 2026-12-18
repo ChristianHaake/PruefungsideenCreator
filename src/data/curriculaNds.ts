@@ -68,7 +68,7 @@ export const COMPETENCY_TAG_LABELS: Record<CompetencyTagId, string> = {
   fw: 'Fachwissen anwenden',
 };
 
-export interface CompetencyItem {
+interface CompetencyItem {
   label: string;
   tags: readonly CompetencyTagId[];
 }
@@ -123,16 +123,6 @@ export interface SubjectDef {
   };
 }
 
-export const SUBJECT_GROUP_ORDER: readonly SubjectGroupId[] = [
-  'spr',
-  'ma',
-  'nw',
-  'gw',
-  'we',
-  'ae',
-  'sp',
-  'it',
-] as const;
 
 export const SCHOOL_FORMS: Record<SchoolFormId, SchoolFormDef> = {
   gs: {

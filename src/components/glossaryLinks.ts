@@ -1,6 +1,6 @@
 import type { GlossaryEntry } from '../data/remixAndGlossary';
 
-export interface AliasIndex {
+interface AliasIndex {
   aliasToEntry: Map<string, GlossaryEntry>;
   source: string;
   flags: string;

@@ -8,12 +8,11 @@ import {
 } from 'lucide-react';
 import type { AiRoleId, GlossaryEntry } from '../data/remixAndGlossary';
 import { useCatalog } from '../data/catalogHooks';
+import type { PlannerFilters, RemixDraftInput } from '../domain/plannerEngine';
 import {
   buildLocalRemix,
   type LocalRemixOutput,
-  type PlannerFilters,
-  type RemixDraftInput,
-} from '../domain/plannerEngine';
+} from '../domain/remixEngine';
 import { buildRemixPrompt } from '../domain/promptGenerator';
 import { useT } from '../i18n/context';
 import { GlossaryText } from './GlossaryText';

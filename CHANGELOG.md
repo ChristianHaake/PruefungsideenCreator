@@ -2,6 +2,24 @@
 
 Alle wesentlichen Änderungen an `PruefungsideenCreator`.
 
+## [Unreleased]
+
+### Behobene Fehler
+
+- **Datenverlust im State-Layer:** Der Persistenz-Effekt überschrieb einen nicht gesicherten Korruptions-Rohwert mit dem Leerprojekt, wenn das Backup an der Quota scheiterte; Quarantäne sichert jetzt zuerst (mit Rotation nach `pic.project.corrupt-backup.prev.v1`) und fasst `pic.project.v1` erst nach erfolgreichem Backup an. Gescheiterte Schreibvorgänge werden als `storageWriteFailed` dauerhaft gemeldet statt still verworfen.
+- **Noten-Auswahl:** Der Jahrgangs-Select bot nur die Vereinigung aller Fach-Mindestnoten (`[1,3,6,7,8]`); jetzt die volle `gradeRange` der gewählten Schulform.
+- **DOCX/ODT:** Steuerzeichen aus importierten Projekten machten Exporte für Word/LibreOffice unlesbar; gemeinsames `xmlEscape.ts` entfernt XML-1.0-unzulässige Zeichen.
+- **Exporte:** Merklisten-Einträge mit nicht mehr auflösbarer `formatId` verschwanden lautlos aus dem Formate-Abschnitt; Freitext in `updatedAt` erschien als „Stand:"-Datum.
+- **FBG-Payload:** Sanitize-Kollisionen bei Kompetenz-IDs konnten doppelte `customItems`-IDs erzeugen (eindeutige Suffixe).
+- **Import:** Doppelte Merklisten-IDs werden abgelehnt (`bookmarkDuplicateId`, alle fünf Sprachen) statt still zu deduplizieren.
+- **UI/A11y:** Sprachwechsel übersetzt dauerhafte Statusmeldungen jetzt sofort; kollisionsfreie Merklisten-IDs; Fokus-Fallback beim Löschen des letzten Eintrags; vollständiges Menü-Pattern im Karten-Überlaufmenü (Fokus, Pfeiltasten, Tab/Escape); Glossar-Liste als gültiges `dl`-Markup mit aufgeräumtem Highlight-Timer; `aria-controls` nur bei geöffnetem Intro; Fokus-Wiederholung nach Lazy-Load in `navigate()`; Druckklappen überschreiben den manuellen Auf/Zu-Zustand nicht mehr.
+- **Skripte:** `contrast-check` meldet nicht parierbare Farben als „n/a" statt TypeError; `smoke-production` hat 15-s-Timeout und bucht Netzwerkfehler als Prüffehlschlag; `generate-review-tables` gibt eine handlungsorientierte Fehlermeldung statt eines rohen Stacks.
+
+### Refactoring
+
+- Validierung und Schema-Migration in `src/domain/projectValidate.ts` ausgegliedert (`projectCodec.ts` re-exportiert die Bestands-API); 5×4-Remix in `src/domain/remixEngine.ts`; Undo/Redo-Verlauf als reine Funktionen in `src/state/projectHistory.ts`; Download-Helper in `App.tsx` zusammengeführt.
+- 46 ungenutzte Exporte entfernt (u. a. `countActiveFilters`, `findExamFormatById`, `SUBJECT_GROUP_ORDER`, `RemixMove`) und vier Testlücken geschlossen: `useProjectState` (Korruption, Quota, Verlaufstiefe, Normalisierung), `exportDocument` (Orphan-Bookmarks, Datum-Guard), plannerEngine-Grenzfälle, strikte i18n-Schlüssel- und Placeholder-Parität (`ui-parity.test.ts`).
+
 ## [1.0.0] – 2026-12-17 (Release-Vorbereitung, Betreiber-Gates offen)
 
 > Status: Alle Meilensteine M1–M5 sowie alle 15 ausgefüllten Rechtstexte (`de|en|fr|es|nl`) und der 5-Sprachen-Prüfgenerator (`npm run review:tables`) sind als Commit `5816735` umgesetzt, in GitHub Actions (`50055604400`, Node 22) grün verifiziert und auf `https://stage.pic.haak3.de` (Version `7e822841-081e-4c5f-9b38-56aa70d04800`) live geprüft. Bis zu deiner Endfreigabe der Betreiber-Gates (`#16`, `#24`, `#39` sowie Gerätechecks `B-1`–`B-7`) bleibt `package.json` auf `0.1.0` und Produktion (`https://pic.haak3.de`) auf `798d6f2`.

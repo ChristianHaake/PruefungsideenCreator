@@ -1,0 +1,250 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, renderHook } from '@testing-library/react';
+import { deCatalog } from '../data/catalog';
+import {
+  getSubjectsForSchoolForm,
+  type SchoolFormId,
+  type SubjectId,
+} from '../data/curriculaNds';
+import {
+  CORRUPT_BACKUP_KEY,
+  CORRUPT_BACKUP_PREV_KEY,
+  STORAGE_KEY,
+  useProjectState,
+} from './useProjectState';
+
+/**
+ * TestStorage in src/test/setup.ts ersetzt window.localStorage durch eine
+ * Map-basierte Implementierung. Diese Helfer kapern gezielt einzelne
+ * Schluessel, um Quota-Fehler zu simulieren, und lassen alle anderen
+ * Schluessel unveraendert durch.
+ */
+function sabotageSetItem(failingKey: string) {
+  const original = window.localStorage.setItem.bind(window.localStorage);
+  const spy = vi
+    .spyOn(window.localStorage, 'setItem')
+    .mockImplementation((key: string, value: string) => {
+      if (key === failingKey) {
+        throw new DOMException('QuotaExceededError', 'QuotaExceededError');
+      }
+      original(key, value);
+    });
+  return spy;
+}
+
+function gradeRangeOfProject(project: { filters: { schoolForm: string; grade: number } }) {
+  const schoolForm =
+    deCatalog.schoolForms[project.filters.schoolForm as SchoolFormId];
+  return schoolForm.gradeRange as readonly [number, number];
+}
+
+describe('useProjectState Persistenz', () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('persistiert Aenderungen unter ' + STORAGE_KEY, () => {
+    const { result } = renderHook(() => useProjectState());
+
+    act(() => {
+      result.current.updateFilters({ grade: 9 });
+    });
+
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    expect(raw).not.toBeNull();
+    const parsed = JSON.parse(raw as string) as {
+      schemaVersion: number;
+      filters: { grade: number };
+    };
+    expect(parsed.schemaVersion).toBe(2);
+    expect(parsed.filters.grade).toBe(9);
+  });
+
+  it('quantaenisiert einen beschaedigten Speicherstand und startet leer', () => {
+    const corrupt = '{ kein gueltiges Projekt-JSON';
+    window.localStorage.setItem(STORAGE_KEY, corrupt);
+
+    const { result } = renderHook(() => useProjectState());
+
+    expect(window.localStorage.getItem(CORRUPT_BACKUP_KEY)).toBe(corrupt);
+    // Nach erfolgreicher Quarantaene schreibt der Persist-Effekt das
+    // Leerprojekt; entscheidend ist, dass der Rohwert nicht mehr in
+    // STORAGE_KEY liegt.
+    const persisted = window.localStorage.getItem(STORAGE_KEY);
+    expect(persisted).not.toBe(corrupt);
+    if (persisted !== null) {
+      const parsed = JSON.parse(persisted) as { bookmarks: unknown[] };
+      expect(parsed.bookmarks).toEqual([]);
+    }
+    expect(result.current.recoveredFromCorruptStorage).toBe(true);
+    expect(result.current.project.bookmarks).toEqual([]);
+  });
+
+  it('ueberschreibt den Rohwert nicht, wenn das Backup an der Quota scheitert', () => {
+    const corrupt = '{ defektes JSON mit dem einzigen Datenrest';
+    window.localStorage.setItem(STORAGE_KEY, corrupt);
+    sabotageSetItem(CORRUPT_BACKUP_KEY);
+
+    const { result } = renderHook(() => useProjectState());
+
+    // Der Rohwert bleibt unangetastet: kein Leerprojekt-Overwrite.
+    expect(window.localStorage.getItem(STORAGE_KEY)).toBe(corrupt);
+    expect(result.current.recoveredFromCorruptStorage).toBe(true);
+
+    // Auch nachfolgende Aenderungen duerfen den Rohwert nicht zerstoeren,
+    // solange das Backup nicht gelungen ist.
+    act(() => {
+      result.current.updateFilters({ grade: 7 });
+    });
+    expect(window.localStorage.getItem(STORAGE_KEY)).toBe(corrupt);
+  });
+
+  it('ueberschreibt das vorherige Backup nicht, wenn removeItem erst spaeter gelingt', () => {
+    window.localStorage.setItem(CORRUPT_BACKUP_PREV_KEY, 'snap-1');
+    const corrupt = '{ doppeltes Speicherversagen';
+    window.localStorage.setItem(STORAGE_KEY, corrupt);
+    const originalRemove = window.localStorage.removeItem.bind(window.localStorage);
+    const spy = vi
+      .spyOn(window.localStorage, 'removeItem')
+      .mockImplementationOnce(() => {
+        throw new DOMException('QuotaExceededError', 'QuotaExceededError');
+      });
+
+    const { result } = renderHook(() => useProjectState());
+
+    // Backup gelang, aber der erste Remove-Versuch scheitert; der Retry
+    // darf PREV nicht mit dem Rohwert ueberschreiben.
+    expect(window.localStorage.getItem(CORRUPT_BACKUP_KEY)).toBe(corrupt);
+    act(() => {
+      spy.mockRestore();
+      void originalRemove;
+      result.current.updateFilters({ grade: 8 });
+    });
+    expect(window.localStorage.getItem(CORRUPT_BACKUP_PREV_KEY)).toBe('snap-1');
+  });
+
+  it('rotiert das vorherige Korruptions-Backup in einen zweiten Slot', () => {
+    window.localStorage.setItem(CORRUPT_BACKUP_KEY, 'aelteres-backup');
+    const corrupt = '{ zweites defektes JSON';
+    window.localStorage.setItem(STORAGE_KEY, corrupt);
+
+    renderHook(() => useProjectState());
+
+    expect(window.localStorage.getItem(CORRUPT_BACKUP_KEY)).toBe(corrupt);
+    expect(window.localStorage.getItem(CORRUPT_BACKUP_PREV_KEY)).toBe(
+      'aelteres-backup',
+    );
+  });
+
+  it('meldet gescheiterte Persistenz-Schreibvorgaenge als storageWriteFailed', () => {
+    const { result } = renderHook(() => useProjectState());
+
+    sabotageSetItem(STORAGE_KEY);
+    act(() => {
+      result.current.updateFilters({ grade: 8 });
+    });
+
+    expect(result.current.storageWriteFailed).toBe(true);
+  });
+
+  it('gesetzt storageWriteFailed zurueck, sobald ein Schreiben wieder gelingt', () => {
+    const { result } = renderHook(() => useProjectState());
+
+    sabotageSetItem(STORAGE_KEY);
+    act(() => {
+      result.current.updateFilters({ grade: 8 });
+    });
+    expect(result.current.storageWriteFailed).toBe(true);
+
+    act(() => {
+      vi.restoreAllMocks();
+      result.current.updateFilters({ grade: 9 });
+    });
+    expect(result.current.storageWriteFailed).toBe(false);
+    const parsed = JSON.parse(
+      window.localStorage.getItem(STORAGE_KEY) as string,
+    ) as { filters: { grade: number } };
+    expect(parsed.filters.grade).toBe(9);
+  });
+});
+
+describe('useProjectState Verlauf und Normalisierung', () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+  });
+
+  it('begrenzt den Undo-Verlauf auf 40 Schritte', () => {
+    const { result } = renderHook(() => useProjectState());
+
+    act(() => {
+      for (let grade = 5; grade < 50; grade += 1) {
+        result.current.updateFilters({ grade: grade % 13 });
+      }
+    });
+    expect(result.current.canUndo).toBe(true);
+
+    act(() => {
+      for (let i = 0; i < 40; i += 1) {
+        result.current.undo();
+      }
+    });
+    expect(result.current.canUndo).toBe(false);
+  });
+
+  it('zwingt Noten in die Jahrgangsspanne der Schulform und Faecher in gueltige Auswahl', () => {
+    const { result } = renderHook(() => useProjectState());
+
+    act(() => {
+      // Bewusst invalider Fach-Id (Typpruefung absichtlich umgangen): der
+      // Normalizer muss auf ein gueltiges Fach zurueckfallen.
+      result.current.updateFilters({
+        grade: 99,
+        subject: 'existiert-nicht' as SubjectId,
+      });
+    });
+
+    const [minG, maxG] = gradeRangeOfProject(result.current.project);
+    expect(result.current.project.filters.grade).toBeGreaterThanOrEqual(minG);
+    expect(result.current.project.filters.grade).toBeLessThanOrEqual(maxG);
+    const validSubjects = getSubjectsForSchoolForm(
+      result.current.project.filters.schoolForm,
+      result.current.project.filters.grade,
+    );
+    expect(
+      validSubjects.some((s) => s.id === result.current.project.filters.subject),
+    ).toBe(true);
+  });
+
+  it('unterstuetzt Undo und Redo ueberschriebener Aenderungen', () => {
+    const { result } = renderHook(() => useProjectState());
+    const [minG, maxG] = deCatalog.schoolForms[
+      result.current.project.filters.schoolForm
+    ].gradeRange as readonly [number, number];
+    const g1 = Math.min(minG + 1, maxG);
+    const g2 = Math.min(minG + 2, maxG);
+
+    act(() => {
+      result.current.updateFilters({ grade: g1 });
+    });
+    act(() => {
+      result.current.updateFilters({ grade: g2 });
+    });
+    expect(result.current.project.filters.grade).toBe(g2);
+
+    act(() => {
+      result.current.undo();
+    });
+    expect(result.current.project.filters.grade).toBe(g1);
+    expect(result.current.canRedo).toBe(true);
+
+    act(() => {
+      result.current.redo();
+    });
+    expect(result.current.project.filters.grade).toBe(g2);
+    expect(result.current.canRedo).toBe(false);
+  });
+});

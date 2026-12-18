@@ -12,7 +12,6 @@ import { deCatalog } from '../data/catalog';
 import { EXAM_FORMATS, formatStudentTask } from '../data/formatsCatalog';
 import { buildFeedbackbogenConfigV5, buildFbgFilename } from './fbgExport';
 import {
-  buildLocalRemix,
   countSetFilters,
   createDefaultFilters,
   createDefaultRemixDraft,
@@ -20,6 +19,7 @@ import {
   evaluateCouplingCheck,
   scoreFormats,
 } from './plannerEngine';
+import { buildLocalRemix } from './remixEngine';
 import { buildFormatElaborationPrompt, buildRemixPrompt } from './promptGenerator';
 
 describe('curriculaNds & plannerEngine', () => {
@@ -195,5 +195,50 @@ describe('curriculaNds & plannerEngine', () => {
       filters.grade = SCHOOL_FORMS[id].gradeRange[0];
       expect(() => scoreFormats(filters)).not.toThrow();
     }
+  });
+});
+
+describe('plannerEngine Grenzfaelle', () => {
+  it('scoreFormats ist deterministisch (Gleichstand bricht stabil)', () => {
+    const filters = createDefaultFilters();
+    const first = scoreFormats(filters);
+    const second = scoreFormats(filters);
+    expect(second.map((s) => s.format.id)).toEqual(
+      first.map((s) => s.format.id),
+    );
+    expect(second).toEqual(first);
+  });
+
+  it('buildLocalRemix stuft leere Aufgaben als hoch anfaellig ein', () => {
+    const remix = createDefaultRemixDraft();
+    const result = buildLocalRemix(remix, createDefaultFilters());
+    expect(result.susceptibility).toBe('hoch');
+    expect(result.susceptibilityLabel).toBe(
+      deCatalog.texts.remix.susceptibilityHigh,
+    );
+  });
+
+  it('K01 mit KI-Kernzug und Eigenleistungszug verstoesst gegen die Kopplung', () => {
+    const filters = createDefaultFilters();
+    filters.aiRole = 'K01';
+    const remix = createDefaultRemixDraft();
+    remix.coreMoveCode = 'D 02';
+    remix.evidenceMoveCode = 'E 02';
+    const result = buildLocalRemix(remix, filters);
+    expect(result.couplingPassed).toBe(false);
+    expect(result.couplingNote).toBe(
+      deCatalog.texts.remix.couplingNoteForbidden,
+    );
+  });
+
+  it('unbekannte Zuege fallen auf den KI-Rollen-Default zurueck', () => {
+    const filters = createDefaultFilters();
+    filters.aiRole = 'K01';
+    const remix = createDefaultRemixDraft();
+    remix.coreMoveCode = 'existiert-nicht';
+    remix.evidenceMoveCode = 'existiert-auch-nicht';
+    const result = buildLocalRemix(remix, filters);
+    expect(result.coreMove.code).toBe('S 01');
+    expect(result.evidenceMove.code).toBe('E 01');
   });
 });

@@ -76,6 +76,20 @@ describe('docxExport', () => {
     expect(xml).not.toContain('Drogen & Co');
   });
 
+  it('strips XML-illegal control characters from user text', async () => {
+    const project = sampleProject();
+    project.filters.topic = 'Klima\u0008wandel\u000BX\u001FY';
+    const doc = buildExportDocument(project, deCatalog, {
+      datum: '2026-12-17T10:00:00.000Z',
+    });
+    const bytes = await renderDocx(doc);
+    const xml = new TextDecoder().decode(unzipSync(bytes)['word/document.xml']);
+
+    // eslint-disable-next-line no-control-regex
+    expect(xml).not.toMatch(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/);
+    expect(xml).toContain('KlimawandelXY');
+  });
+
   it('builds a slugged .docx filename', () => {
     expect(buildDocxFilename('Klimawandel', 'Deutsch')).toBe('klimawandel.docx');
   });

@@ -32,6 +32,7 @@ export const DE_TEXTS: CatalogTexts = {
     bookmarksTooMany:
       'Projektdatei ungültig: Merkliste überschreitet {limit} Einträge.',
     bookmarkNotObject: 'Projektdatei ungültig: Merklisteneintrag ist kein Objekt.',
+    bookmarkDuplicateId: 'Projektdatei ungültig: Mehrere Merklisteneinträge haben dieselbe ID.',
     labelSchoolForm: 'Schulform',
     labelSubject: 'Fach',
     labelGrade: 'Jahrgang',

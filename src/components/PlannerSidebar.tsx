@@ -51,17 +51,15 @@ export function PlannerSidebar({
     const minGrade = sub.minGradeByForm?.[sf.id];
     return minGrade === undefined || filters.grade >= minGrade;
   });
+  // Volle Jahrgangsspanne der gewaehlten Schulform statt der Vereinigung
+  // aller Fach-Mindestnoten: Noten 2, 4, 5, 9 bis 13 waren nicht waehlbar
+  // und geladene Projekte zeigten einen leeren Select (D1).
+  const [minGrade, maxGrade] =
+    catalog.schoolForms[filters.schoolForm].gradeRange;
   const grades = Array.from(
-    new Set(
-      Object.values(catalog.schoolForms)
-        .flatMap((form) =>
-          Object.values(catalog.subjects).map(
-            (sub) => sub.minGradeByForm?.[form.id],
-          ),
-        )
-        .filter((value): value is number => typeof value === 'number'),
-    ),
-  ).sort((a, b) => a - b);
+    { length: maxGrade - minGrade + 1 },
+    (_, idx) => minGrade + idx,
+  );
   const { competencies, source: kcSource } = catalog.competenciesForSelection(
     filters.schoolForm,
     filters.subject,

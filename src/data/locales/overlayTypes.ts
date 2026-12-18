@@ -34,7 +34,7 @@ import type { GlossaryEntry, RemixDimension } from '../catalog';
  */
 
 /** Textform eines Pruefungsformats, abgeleitet aus dem Kanon-Typ. */
-export type FormatOverlayEntry = Pick<
+type FormatOverlayEntry = Pick<
   ExamFormat,
   | 'title'
   | 'shortDescription'
@@ -58,7 +58,7 @@ export type FormatOverlayEntry = Pick<
 /** Schluessel ist die Format-ID (z. B. "rede"). */
 export type FormatsOverlay = Partial<Record<string, FormatOverlayEntry>>;
 
-export interface SubjectOverlay {
+interface SubjectOverlay {
   name?: string;
   /** Schluessel ist die stabile Kompetenz-ID ("de:sek1:0"). */
   competencies?: Partial<Record<string, string>>;
@@ -106,7 +106,7 @@ export interface RemixOverlay {
   >;
 }
 
-export interface ExamplesOverlayEntry {
+interface ExamplesOverlayEntry {
   label: string;
   description: string;
   topic?: string;

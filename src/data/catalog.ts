@@ -60,7 +60,7 @@ import type {
 export { fill };
 
 /** Aufgeloeste Fachsicht des Katalogs (Struktur aus dem de-Kanon, Texte lokalisiert). */
-export interface CatalogSubject {
+interface CatalogSubject {
   id: SubjectId;
   name: string;
   groups: readonly SubjectGroupId[];
@@ -72,7 +72,7 @@ export interface CatalogSubject {
   };
 }
 
-export interface StageView {
+interface StageView {
   competencies: readonly CompetencyRef[];
   source: string;
 }
@@ -374,7 +374,7 @@ function applyExamplesOverlay(overlay: ExamplesOverlay): ExampleProject[] {
 // Erlasshinweis je Schulform (Texte aus dem Katalog, Logik schulformspezifisch)
 // ---------------------------------------------------------------------------
 
-export function buildLegalGuidance(
+function buildLegalGuidance(
   texts: CatalogTexts,
   schoolFormId: SchoolFormId,
   subjectId: SubjectId,

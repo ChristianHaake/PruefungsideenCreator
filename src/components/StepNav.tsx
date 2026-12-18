@@ -2,14 +2,14 @@ import { useRef, type KeyboardEvent } from 'react';
 
 export type StepId = 'rahmen' | 'formate' | 'remix' | 'merkliste';
 
-export interface StepDefinition {
+interface StepDefinition {
   id: StepId;
   label: string;
   status: string;
 }
 
 /** Quelle des Schrittwechsels: Tastatur bleibt im Tablist, Zeiger wechselt den Fokus. */
-export type StepChangeSource = 'keyboard' | 'pointer';
+type StepChangeSource = 'keyboard' | 'pointer';
 
 interface StepNavProps {
   steps: readonly StepDefinition[];

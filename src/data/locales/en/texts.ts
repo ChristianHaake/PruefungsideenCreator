@@ -32,6 +32,7 @@ export const textsOverlay: TextsOverlay = {
     bookmarksTooMany:
       'Invalid project file: Bookmarks exceed {limit} entries.',
     bookmarkNotObject: 'Invalid project file: Bookmark entry is not an object.',
+    bookmarkDuplicateId: 'Invalid project file: Multiple bookmark entries share the same ID.',
     labelSchoolForm: 'School type',
     labelSubject: 'Subject',
     labelGrade: 'Grade',

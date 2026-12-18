@@ -10,7 +10,7 @@ import {
 import { formatStudentTask } from '../data/formatsCatalog';
 import type { BookmarkEntry, ExamIdeaProject } from './projectCodec';
 
-export type ExportAbschnittTyp =
+type ExportAbschnittTyp =
   | 'rahmen'
   | 'erlass'
   | 'formate'
@@ -19,7 +19,7 @@ export type ExportAbschnittTyp =
   | 'merkliste'
   | 'pdca';
 
-export interface ExportEintrag {
+interface ExportEintrag {
   titel: string;
   absaetze: readonly string[];
   bullets: readonly string[];
@@ -34,7 +34,7 @@ export interface ExportAbschnitt {
   eintraege?: readonly ExportEintrag[];
 }
 
-export interface ExportDocumentMeta {
+interface ExportDocumentMeta {
   titel: string;
   schulform: string;
   fach: string;
@@ -45,7 +45,7 @@ export interface ExportDocumentMeta {
 }
 
 /** Sprachtragende Rahmenlabels fuer die Renderer (Markdown/DOCX/ODT/Druck). */
-export interface ExportDocumentLabels {
+interface ExportDocumentLabels {
   context: string;
   date: string;
   address: string;
@@ -62,7 +62,7 @@ export interface ExportDocument {
   abschnitte: readonly ExportAbschnitt[];
 }
 
-export interface ExportOptions {
+interface ExportOptions {
   /** ISO-Datum fuer tests; ohne Option gilt das aktuelle Datum. */
   datum?: string;
 }
@@ -130,6 +130,12 @@ export function buildExportDocument(
   const formatBookmarks = project.bookmarks.filter(
     (b) => b.kind === 'format' && findFormatBookmarkFormat(catalog, b),
   );
+  // Format-Merkliste mit nicht mehr aufloesbarer formatId (alter Katalogstand,
+  // Handbearbeitung): bleibt mit gespeichertem Text im Formate-Abschnitt,
+  // faellt nur aus den Abschnitten weg, die das Format-Objekt brauchen.
+  const orphanFormatBookmarks = project.bookmarks.filter(
+    (b) => b.kind === 'format' && !findFormatBookmarkFormat(catalog, b),
+  );
   const textBookmarks = project.bookmarks.filter((b) => b.kind !== 'format');
 
   const empfohlen = scoreFormats(filters, catalog)
@@ -141,13 +147,18 @@ export function buildExportDocument(
     typ: 'formate',
     titel: exp.sectionFormats,
     absaetze:
-      formatBookmarks.length === 0 && empfohlen.length === 0
+      formatBookmarks.length + orphanFormatBookmarks.length === 0 &&
+      empfohlen.length === 0
         ? [exp.formatsEmpty]
         : [],
     bullets: empfohlen,
-    eintraege: formatBookmarks.map((entry) => {
+    eintraege: [...formatBookmarks, ...orphanFormatBookmarks].map((entry) => {
       const bullets =
-        entry.updatedAt && entry.updatedAt !== entry.savedAt
+        entry.updatedAt &&
+        entry.updatedAt !== entry.savedAt &&
+        // Nur echte ISO-Daten anzeigen; Freitext aus Importen wuerde als
+        // "Stand: repaired" o. a. im Export landen.
+        /^\d{4}-\d{2}-\d{2}/.test(entry.updatedAt)
           ? [fill(exp.contextUpdated, { date: entry.updatedAt.slice(0, 10) })]
           : [];
       return {

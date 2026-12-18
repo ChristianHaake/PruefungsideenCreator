@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { Scale } from 'lucide-react';
 import type { SchoolFormId, SubjectId } from '../data/curriculaNds';
 import type { GlossaryEntry } from '../data/remixAndGlossary';
@@ -29,9 +30,16 @@ export function LegalBanner({
   const catalog = useCatalog();
   const guidance = catalog.legal(schoolForm, subject);
   const sfName = catalog.schoolForms[schoolForm].name;
+  const detailsRef = useRef<HTMLDetailsElement>(null);
+
+  // Druckbild: nur aufklappen; nach dem Druck bleibt der manuelle
+  // Auf/Zu-Zustand erhalten statt von React zurueckgesetzt zu werden.
+  useEffect(() => {
+    if (forceOpen && detailsRef.current) detailsRef.current.open = true;
+  }, [forceOpen]);
 
   return (
-    <details className="legal-banner" open={forceOpen ? true : undefined}>
+    <details ref={detailsRef} className="legal-banner">
       <summary className="legal-banner__summary-row">
         <span className="legal-banner__head">
           <Scale size={18} aria-hidden="true" />

@@ -13,7 +13,7 @@ import type {
   LegalCategoryId,
 } from './remixAndGlossary';
 
-export interface SisterAppHint {
+interface SisterAppHint {
   name: string;
   url: string;
   note: string;
@@ -2199,10 +2199,6 @@ export const EXAM_FORMATS: readonly ExamFormat[] = [
     legalCategory: 'dp',
   },
 ];
-
-export function findExamFormatById(id: string): ExamFormat | undefined {
-  return EXAM_FORMATS.find((format) => format.id === id);
-}
 
 export function formatStudentTask(
   format: ExamFormat,

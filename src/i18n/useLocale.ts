@@ -8,7 +8,7 @@ import {
 } from './locales';
 import { ui, type UiKey } from './ui';
 
-export interface UseLocaleResult {
+interface UseLocaleResult {
   locale: CreatorLocale;
   setLocale: (locale: CreatorLocale) => void;
   t: (key: UiKey, vars?: Record<string, string | number>) => string;

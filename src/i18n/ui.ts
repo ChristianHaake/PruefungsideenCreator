@@ -49,6 +49,7 @@ const de = {
   resetBody: 'Alle aktuellen Filter, Aufgaben-Remix-Eingaben, die Merkliste und die lokale Zwischenspeicherung in diesem Browser werden gelöscht. Heruntergeladene Projektdateien bleiben erhalten.',
   statusCorruptStorage: 'Hinweis: Ein beschädigter lokaler Speicherstand wurde gesichert und ein leerer Entwurf gestartet.',
   statusNoStorage: 'Hinweis: Lokaler Browserspeicher ist deaktiviert. Bitte sichere deinen Entwurf vor dem Schließen als Datei.',
+  statusStorageWriteFailed: 'Hinweis: Der lokale Browser-Speicher ist voll oder blockiert. Änderungen werden nur im Arbeitsspeicher behalten. Bitte sichere deinen Entwurf als Datei.',
   statusUndo: 'Letzte Änderung rückgängig gemacht.',
   statusRedo: 'Änderung wiederhergestellt.',
   statusExampleLoaded: 'Beispiel geladen: {label}.',
@@ -324,6 +325,7 @@ const en: Record<UiKey, string> = {
   resetBody: 'All current filters, task remix inputs, bookmarks and local storage in this browser will be deleted. Downloaded project files remain.',
   statusCorruptStorage: 'Note: Corrupt local storage was backed up and an empty draft was started.',
   statusNoStorage: 'Note: Local browser storage is disabled. Save your draft as a file before closing.',
+  statusStorageWriteFailed: 'Note: Local browser storage is full or blocked. Changes are kept in memory only. Save your draft as a file.',
   statusUndo: 'Last change undone.',
   statusRedo: 'Change restored.',
   statusExampleLoaded: 'Example loaded: {label}.',
@@ -598,6 +600,7 @@ const fr: Record<UiKey, string> = {
   resetBody: 'Tous les filtres, saisies de remix, favoris et le stockage local de ce navigateur seront supprimés. Les fichiers projet téléchargés sont conservés.',
   statusCorruptStorage: 'Remarque : un stockage local endommagé a été sauvegardé et un brouillon vide a été créé.',
   statusNoStorage: 'Remarque : le stockage local est désactivé. Enregistrez votre brouillon sous forme de fichier.',
+  statusStorageWriteFailed: 'Remarque : le stockage local du navigateur est plein ou bloqué. Les modifications sont conservées uniquement en mémoire. Enregistrez votre brouillon sous forme de fichier.',
   statusUndo: 'Dernière modification annulée.',
   statusRedo: 'Modification rétablie.',
   statusExampleLoaded: 'Exemple chargé : {label}.',
@@ -872,6 +875,7 @@ const es: Record<UiKey, string> = {
   resetBody: 'Se eliminarán todos los filtros, datos de remix, favoritos y el almacenamiento local de este navegador. Los archivos descargados se conservan.',
   statusCorruptStorage: 'Aviso: el almacenamiento local dañado fue respaldado y se inició un borrador vacío.',
   statusNoStorage: 'Aviso: el almacenamiento local está desactivado. Guarda tu borrador como archivo antes de cerrar.',
+  statusStorageWriteFailed: 'Aviso: el almacenamiento local del navegador está lleno o bloqueado. Los cambios se conservan solo en memoria. Guarda tu borrador como archivo.',
   statusUndo: 'Último cambio deshecho.',
   statusRedo: 'Cambio restablecido.',
   statusExampleLoaded: 'Ejemplo cargado: {label}.',
@@ -1146,6 +1150,7 @@ const nl: Record<UiKey, string> = {
   resetBody: 'Alle huidige filters, remix-invoer, favorieten en de lokale opslag in deze browser worden verwijderd. Gedownloade projectbestanden blijven bestaan.',
   statusCorruptStorage: 'Let op: beschadigde lokale opslag is geback-upt en een leeg ontwerp is gestart.',
   statusNoStorage: 'Let op: lokale browseropslag is uitgeschakeld. Sla je ontwerp op als bestand.',
+  statusStorageWriteFailed: 'Let op: de lokale browseropslag is vol of geblokkeerd. Wijzigingen worden alleen in het geheugen bewaard. Sla je ontwerp op als bestand.',
   statusUndo: 'Laatste wijziging teruggedraaid.',
   statusRedo: 'Wijziging hersteld.',
   statusExampleLoaded: 'Voorbeeld geladen: {label}.',
@@ -1374,7 +1379,7 @@ const nl: Record<UiKey, string> = {
   statusSlidersReset: 'De schuifregelaars staan weer in het midden.',
 };
 
-const resources: Record<CreatorLocale, Record<UiKey, string>> = {
+export const UI_RESOURCES: Record<CreatorLocale, Record<UiKey, string>> = {
   de,
   en,
   fr,
@@ -1388,7 +1393,7 @@ export function ui(
   key: UiKey,
   vars?: Record<string, string | number>,
 ): string {
-  const template = resources[locale]?.[key] ?? de[key];
+  const template = UI_RESOURCES[locale]?.[key] ?? de[key];
   if (!vars) return template;
   return template.replace(/\{(\w+)\}/g, (match, name: string) =>
     name in vars ? String(vars[name]) : match,

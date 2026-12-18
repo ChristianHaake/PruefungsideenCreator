@@ -1,7 +1,7 @@
 import type { CreatorLocale } from '../creator/creator-copy';
 import type { UiKey } from '../i18n/ui';
 
-export type ContentSlug =
+type ContentSlug =
   | 'hilfe'
   | 'ueber'
   | 'kontakt'
@@ -60,7 +60,7 @@ export const CONTENT_PAGES: readonly ContentPageMeta[] = [
   { slug: 'impressum', path: '/impressum', group: 'legal' },
 ] as const;
 
-export interface ResolvedContentPage extends ContentPageMeta {
+interface ResolvedContentPage extends ContentPageMeta {
   markdown: string;
 }
 
