@@ -49,3 +49,42 @@ test('Matrix bleibt ohne horizontalen Überlauf bei 320 und 768 Pixel', async ({
     await expect(grid.getByTestId('matrix-move-E-01')).toBeVisible();
   }
 });
+
+test('Matrix bedient Zellen per Pfeiltasten, Home und End', async ({ page }) => {
+  const grid = await openMatrix(page);
+
+  // Zeile D hat keine Auswahl; ihr Tabstopp ist die erste Zelle.
+  const firstCell = grid.getByTestId('matrix-move-D-01');
+  await firstCell.focus();
+  await expect(firstCell).toBeFocused();
+
+  await page.keyboard.press('ArrowRight');
+  await expect(grid.getByTestId('matrix-move-D-02')).toBeFocused();
+
+  // ArrowDown wechselt die Zeile (Reihenfolge Z, D, S, K, E)
+  // und behaelt die Spalte.
+  await page.keyboard.press('ArrowDown');
+  await expect(grid.getByTestId('matrix-move-S-02')).toBeFocused();
+  await page.keyboard.press('ArrowDown');
+  await expect(grid.getByTestId('matrix-move-K-02')).toBeFocused();
+  await page.keyboard.press('ArrowDown');
+  await expect(grid.getByTestId('matrix-move-E-02')).toBeFocused();
+
+  await page.keyboard.press('Home');
+  await expect(grid.getByTestId('matrix-move-E-01')).toBeFocused();
+
+  await page.keyboard.press('End');
+  await expect(grid.getByTestId('matrix-move-E-04')).toBeFocused();
+
+  // ArrowUp behaelt die Spalte: K-04 statt K-01.
+  await page.keyboard.press('ArrowUp');
+  await expect(grid.getByTestId('matrix-move-K-04')).toBeFocused();
+
+  // Enter waehlt die fokussierte Zelle.
+  await page.keyboard.press('Enter');
+  await expect(grid.getByTestId('matrix-move-K-04')).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+});
+

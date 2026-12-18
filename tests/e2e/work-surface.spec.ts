@@ -38,6 +38,55 @@ test.describe('Arbeitsflaeche: Schrittnavigation, Detaildialog und Kontextleiste
     await expect(page.locator('#panel-merkliste')).toBeVisible();
   });
 
+  test('Radiogruppen in Schritt 1 folgen dem Fokus per Pfeiltasten', async ({ page }) => {
+    await openWorkSurface(page, 'rahmen');
+
+    // Jede Radiogruppe hat genau einen Tabstopp.
+    const groups = [
+      'Ansprache in Aufgabenimpulsen für Lernende',
+      'Zeitrahmen',
+      'Sozialform',
+      'Technik in der Lerngruppe',
+    ];
+    for (const name of groups) {
+      const group = page.getByRole('radiogroup', { name });
+      const total = await group.getByRole('radio').count();
+      expect(total).toBeGreaterThanOrEqual(2);
+      await expect(group.locator('button[tabindex="0"]')).toHaveCount(1);
+      await expect(group.locator('button[tabindex="-1"]')).toHaveCount(total - 1);
+    }
+    const aiGroup = page.getByRole('radiogroup', { name: /KI-Rolle/ });
+    await expect(aiGroup.locator('button[tabindex="0"]')).toHaveCount(1);
+
+    // Die Auswahl folgt dem Fokus.
+    const ansprache = page.getByRole('radiogroup', {
+      name: 'Ansprache in Aufgabenimpulsen für Lernende',
+    });
+    const du = ansprache.getByRole('radio', { name: 'du / ihr (Sek I / GS)' });
+    const sie = ansprache.getByRole('radio', { name: 'Sie (Oberstufe / formal)' });
+    await expect(du).toHaveAttribute('aria-checked', 'true');
+    await du.focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(sie).toBeFocused();
+    await expect(sie).toHaveAttribute('aria-checked', 'true');
+    await expect(du).toHaveAttribute('aria-checked', 'false');
+
+    // Zeitrahmen: Home und End springen an Anfang und Ende.
+    const zeit = page.getByRole('radiogroup', { name: 'Zeitrahmen' });
+    await zeit.getByRole('radio', { checked: true }).focus();
+    await page.keyboard.press('Home');
+    await expect(zeit.locator('button[aria-checked="true"]')).toBeFocused();
+    const firstLabel = await zeit
+      .getByRole('radio', { checked: true })
+      .textContent();
+    await page.keyboard.press('End');
+    const lastLabel = await zeit
+      .getByRole('radio', { checked: true })
+      .textContent();
+    expect(lastLabel).not.toBe(firstLabel);
+    await expect(zeit.locator('button[aria-checked="true"]')).toBeFocused();
+  });
+
   test('Direktlink und Browser-Zurueck stellen den Schritt wieder her', async ({
     page,
   }) => {

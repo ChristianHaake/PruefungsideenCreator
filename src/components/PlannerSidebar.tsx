@@ -1,3 +1,4 @@
+import { useRef, type KeyboardEvent } from 'react';
 import { RotateCcw } from 'lucide-react';
 import type { SchoolFormId, SubjectId } from '../data/curriculaNds';
 import type { AgileMethodId, GlossaryEntry, K4Id } from '../data/remixAndGlossary';
@@ -19,6 +20,85 @@ function toggleItem<T>(list: readonly T[], value: T): T[] {
   return list.includes(value)
     ? list.filter((entry) => entry !== value)
     : [...list, value];
+}
+
+interface RadioOption<T extends string> {
+  id: T;
+  label: string;
+}
+
+interface RadioGroupProps<T extends string> {
+  labelledBy: string;
+  className: string;
+  options: readonly RadioOption<T>[];
+  value: T;
+  onChange: (id: T) => void;
+}
+
+/**
+ * Radiogruppe mit wanderndem Tabstopp (Muster aus `FormatDeck`). Nur die
+ * gewaehlte Option liegt im Tabstopp. Pfeiltasten, `Home` und `End` wechseln
+ * die Auswahl, und der Fokus folgt auf die neue Schaltflaeche.
+ */
+function RadioGroup<T extends string>({
+  labelledBy,
+  className,
+  options,
+  value,
+  onChange,
+}: RadioGroupProps<T>) {
+  const refs = useRef(new Map<T, HTMLButtonElement>());
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    const index = options.findIndex((opt) => opt.id === value);
+    if (index < 0) return;
+    let nextId: T | null = null;
+    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+      nextId = options[(index + 1) % options.length]!.id;
+    } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+      nextId = options[(index - 1 + options.length) % options.length]!.id;
+    } else if (event.key === 'Home') {
+      nextId = options[0]!.id;
+    } else if (event.key === 'End') {
+      nextId = options[options.length - 1]!.id;
+    }
+    if (nextId === null) return;
+    event.preventDefault();
+    const target = nextId;
+    onChange(target);
+    requestAnimationFrame(() => {
+      refs.current.get(target)?.focus();
+    });
+  };
+
+  return (
+    <div
+      className={className}
+      role="radiogroup"
+      aria-labelledby={labelledBy}
+      onKeyDown={handleKeyDown}
+    >
+      {options.map((opt) => {
+        const checked = opt.id === value;
+        return (
+          <button
+            key={opt.id}
+            type="button"
+            role="radio"
+            aria-checked={checked}
+            tabIndex={checked ? 0 : -1}
+            ref={(node) => {
+              if (node) refs.current.set(opt.id, node);
+              else refs.current.delete(opt.id);
+            }}
+            onClick={() => onChange(opt.id)}
+          >
+            {opt.label}
+          </button>
+        );
+      })}
+    </div>
+  );
 }
 
 function describeSliderPosition(
@@ -165,28 +245,16 @@ export function PlannerSidebar({
             <span id="pic-address-label" className="group-label">
               {t('plannerAddressLabel')}
             </span>
-            <div
+            <RadioGroup
+              labelledBy="pic-address-label"
               className="seg-group seg-group--2"
-              role="radiogroup"
-              aria-labelledby="pic-address-label"
-            >
-              <button
-                type="button"
-                role="radio"
-                aria-checked={filters.studentAddress === 'du'}
-                onClick={() => onUpdateFilters({ studentAddress: 'du' })}
-              >
-                {t('plannerAddressDu')}
-              </button>
-              <button
-                type="button"
-                role="radio"
-                aria-checked={filters.studentAddress === 'sie'}
-                onClick={() => onUpdateFilters({ studentAddress: 'sie' })}
-              >
-                {t('plannerAddressSie')}
-              </button>
-            </div>
+              options={[
+                { id: 'du', label: t('plannerAddressDu') },
+                { id: 'sie', label: t('plannerAddressSie') },
+              ]}
+              value={filters.studentAddress}
+              onChange={(id) => onUpdateFilters({ studentAddress: id })}
+            />
           </div>
         </fieldset>
 
@@ -267,65 +335,44 @@ export function PlannerSidebar({
 
           <div className="field-group">
             <span id="pic-time-label" className="group-label">{t('plannerTimeLabel')}</span>
-            <div
+            <RadioGroup
+              labelledBy="pic-time-label"
               className="seg-group seg-group--3"
-              role="radiogroup"
-              aria-labelledby="pic-time-label"
-            >
-              {catalog.timeOptions.map((opt) => (
-                <button
-                  key={opt.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={filters.timeFrame === opt.id}
-                  onClick={() => onUpdateFilters({ timeFrame: opt.id })}
-                >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
+              options={catalog.timeOptions.map((opt) => ({
+                id: opt.id,
+                label: opt.label,
+              }))}
+              value={filters.timeFrame}
+              onChange={(id) => onUpdateFilters({ timeFrame: id })}
+            />
           </div>
 
           <div className="field-group">
             <span id="pic-social-label" className="group-label">{t('plannerSocialLabel')}</span>
-            <div
+            <RadioGroup
+              labelledBy="pic-social-label"
               className="seg-group seg-group--3"
-              role="radiogroup"
-              aria-labelledby="pic-social-label"
-            >
-              {catalog.socialOptions.map((opt) => (
-                <button
-                  key={opt.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={filters.socialForm === opt.id}
-                  onClick={() => onUpdateFilters({ socialForm: opt.id })}
-                >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
+              options={catalog.socialOptions.map((opt) => ({
+                id: opt.id,
+                label: opt.label,
+              }))}
+              value={filters.socialForm}
+              onChange={(id) => onUpdateFilters({ socialForm: id })}
+            />
           </div>
 
           <div className="field-group">
             <span id="pic-tech-label" className="group-label">{t('plannerTechLabel')}</span>
-            <div
+            <RadioGroup
+              labelledBy="pic-tech-label"
               className="seg-group seg-group--3"
-              role="radiogroup"
-              aria-labelledby="pic-tech-label"
-            >
-              {catalog.techOptions.map((opt) => (
-                <button
-                  key={opt.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={filters.techLevel === opt.id}
-                  onClick={() => onUpdateFilters({ techLevel: opt.id })}
-                >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
+              options={catalog.techOptions.map((opt) => ({
+                id: opt.id,
+                label: opt.label,
+              }))}
+              value={filters.techLevel}
+              onChange={(id) => onUpdateFilters({ techLevel: id })}
+            />
           </div>
 
           <div className="field-group">
@@ -333,23 +380,16 @@ export function PlannerSidebar({
               {t('plannerAiRolePrefix')}
               {t('plannerAiRoleSuffix')}
             </span>
-            <div
+            <RadioGroup
+              labelledBy="pic-ai-label"
               className="seg-group seg-group--2"
-              role="radiogroup"
-              aria-labelledby="pic-ai-label"
-            >
-              {catalog.aiRoleOptions.map((opt) => (
-                <button
-                  key={opt.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={filters.aiRole === opt.id}
-                  onClick={() => onUpdateFilters({ aiRole: opt.id })}
-                >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
+              options={catalog.aiRoleOptions.map((opt) => ({
+                id: opt.id,
+                label: opt.label,
+              }))}
+              value={filters.aiRole}
+              onChange={(id) => onUpdateFilters({ aiRole: id })}
+            />
             {activeAiOption && (
               <p className="field-hint">
                 <GlossaryText

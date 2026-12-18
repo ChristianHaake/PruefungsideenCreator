@@ -1,4 +1,9 @@
-import { useMemo, useRef, useState } from 'react';
+import {
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+} from 'react';
 import {
   BookmarkPlus,
   CheckCircle2,
@@ -59,6 +64,58 @@ export function RemixWorkshop({
   const [aiPasteOpen, setAiPasteOpen] = useState(false);
   const [aiPasteText, setAiPasteText] = useState('');
   const aiToggleRef = useRef<HTMLButtonElement>(null);
+
+  const matrixRefs = useRef(new Map<string, HTMLButtonElement>());
+
+  // Wandernder Tabstopp je Zeile (Muster aus `FormatDeck`). Pfeiltasten
+  // bewegen den Fokus zwischen Zellen; Enter und Leertaste waehlen.
+  const handleMatrixKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    const dims = catalog.remixDimensions;
+    const button = (event.target as HTMLElement).closest<HTMLButtonElement>(
+      'button[data-matrix-dim]',
+    );
+    if (!button) return;
+    const dimKey = button.dataset.matrixDim;
+    const colText = button.dataset.matrixCol;
+    if (!dimKey || colText === undefined) return;
+    const rowIndex = dims.findIndex((dim) => dim.key === dimKey);
+    if (rowIndex < 0) return;
+    const cols = dims[rowIndex]!.moves.length;
+    let col = Number(colText);
+    let nextRow = rowIndex;
+    switch (event.key) {
+      case 'ArrowRight':
+        col = (col + 1) % cols;
+        break;
+      case 'ArrowLeft':
+        col = (col - 1 + cols) % cols;
+        break;
+      case 'ArrowDown':
+        nextRow = Math.min(rowIndex + 1, dims.length - 1);
+        break;
+      case 'ArrowUp':
+        nextRow = Math.max(rowIndex - 1, 0);
+        break;
+      case 'Home':
+        col = 0;
+        break;
+      case 'End':
+        col = cols - 1;
+        break;
+      default:
+        return;
+    }
+    event.preventDefault();
+    const targetRow = dims[nextRow]!;
+    if (nextRow !== rowIndex) {
+      col = Math.min(col, targetRow.moves.length - 1);
+    }
+    const nextCode = targetRow.moves[col]!.code;
+    const cellKey = `${targetRow.key}:${nextCode}`;
+    requestAnimationFrame(() => {
+      matrixRefs.current.get(cellKey)?.focus();
+    });
+  };
 
   const coreGroups = catalog.remixDimensions.filter((d) =>
     ['Z', 'D', 'S'].includes(d.key),
@@ -256,39 +313,57 @@ export function RemixWorkshop({
             role="grid"
             aria-label={t('remixMatrixAria')}
             className="remix-matrix"
+            onKeyDown={handleMatrixKeyDown}
           >
-            {catalog.remixDimensions.map((dim) => (
-              <div role="row" key={dim.key} className="remix-matrix__row">
-                <div role="rowheader" className="remix-matrix__dim">
-                  {dim.title}
-                </div>
-                {dim.moves.map((move) => {
-                  const selected = isMoveSelected(dim.key, move.code);
-                  return (
-                    <div role="gridcell" key={move.code} className="remix-matrix__cell">
-                      <button
-                        type="button"
-                        data-testid={`matrix-move-${move.code.replace(/\s+/g, '-')}`}
-                        className={`remix-matrix__move${selected ? ' remix-matrix__move--on' : ''}`}
-                        aria-pressed={selected}
-                        aria-label={`${move.code} ${move.name}`}
-                        aria-describedby={`matrix-${dim.key}-${move.code.split(' ')[1]}-desc`}
-                        onClick={() => handleMatrixPick(dim.key, move.code)}
-                      >
-                        <span className="remix-matrix__code" aria-hidden="true">{move.code}</span>
-                        <span className="remix-matrix__name" aria-hidden="true">{move.name}</span>
-                        <span
-                          id={`matrix-${dim.key}-${move.code.split(' ')[1]}-desc`}
-                          className="remix-matrix__desc"
+            {catalog.remixDimensions.map((dim) => {
+              const selectedIdx = dim.moves.findIndex((move) =>
+                isMoveSelected(dim.key, move.code),
+              );
+              return (
+                <div role="row" key={dim.key} className="remix-matrix__row">
+                  <div role="rowheader" className="remix-matrix__dim">
+                    {dim.title}
+                  </div>
+                  {dim.moves.map((move, moveIdx) => {
+                    const selected = isMoveSelected(dim.key, move.code);
+                    // Wandernder Tabstopp je Zeile: die gewaehlte Zelle,
+                    // sonst die erste Zelle der Zeile.
+                    const isTabStop =
+                      selectedIdx >= 0 ? moveIdx === selectedIdx : moveIdx === 0;
+                    return (
+                      <div role="gridcell" key={move.code} className="remix-matrix__cell">
+                        <button
+                          type="button"
+                          data-testid={`matrix-move-${move.code.replace(/\s+/g, '-')}`}
+                          data-matrix-dim={dim.key}
+                          data-matrix-col={moveIdx}
+                          tabIndex={isTabStop ? 0 : -1}
+                          ref={(node) => {
+                            const cellKey = `${dim.key}:${move.code}`;
+                            if (node) matrixRefs.current.set(cellKey, node);
+                            else matrixRefs.current.delete(cellKey);
+                          }}
+                          className={`remix-matrix__move${selected ? ' remix-matrix__move--on' : ''}`}
+                          aria-pressed={selected}
+                          aria-label={`${move.code} ${move.name}`}
+                          aria-describedby={`matrix-${dim.key}-${move.code.split(' ')[1]}-desc`}
+                          onClick={() => handleMatrixPick(dim.key, move.code)}
                         >
-                          {move.description}
-                        </span>
-                      </button>
-                    </div>
-                  );
-                })}
-              </div>
-            ))}
+                          <span className="remix-matrix__code" aria-hidden="true">{move.code}</span>
+                          <span className="remix-matrix__name" aria-hidden="true">{move.name}</span>
+                          <span
+                            id={`matrix-${dim.key}-${move.code.split(' ')[1]}-desc`}
+                            className="remix-matrix__desc"
+                          >
+                            {move.description}
+                          </span>
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              );
+            })}
           </div>
           <p className="field-hint">
             {t('remixMatrixHint')}
