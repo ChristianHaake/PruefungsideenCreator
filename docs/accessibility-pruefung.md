@@ -11,7 +11,7 @@ Pruefung gehoert zur Abnahme vor Release `1.0.0` und zum Gate des Meilensteins M
 | Browser | Chromium 160 (Playwright-Binary `chromium-headless-shell v1259`) |
 | Playwright | `1.61.0`, Projekt `chromium` |
 | Node | `v26.8.1` (damaliges CI-Ziel `22.13.0`) |
-| Testdatei | `tests/e2e/a11y.spec.ts` (7 Screenreader-Tests, 4 Zoom-Tests) |
+| Testdatei | `tests/e2e/a11y.spec.ts` (8 Screenreader-Tests, 4 Zoom-Tests), `tests/e2e/work-surface.spec.ts` (9 Tests zur Arbeitsflaeche) |
 | Aufruf | `npm run test:e2e:chromium` |
 | Ergebnis | `16/16` Tests bestanden (davon 11 neue Barrierefreiheitstests) |
 
@@ -26,12 +26,12 @@ Die Tests lesen Rollen, programmatische Namen, Zustandsattribute und den Text de
 | Nr | Pruefung | Ergebnis |
 | --- | --- | --- |
 | A1 | Landmarken `banner`, `main`, `navigation`, `contentinfo` sind vorhanden | bestanden |
-| A2 | Genau eine Suchregion (`role="search"`) in der Glossarsuche | bestanden |
+| A2 | Genau eine Suchregion (`role="search"`) im Glossar-Panel (aus dem Header geoeffnet) | bestanden |
 | A3 | Suchfeld ist als `searchbox` mit Namen `Begriff suchen` benannt | bestanden |
 | A4 | Keine Schaltflaeche ohne programmatischen Namen (Startseite, `390 px`) | bestanden, 0 Treffer |
 | A5 | Ueberschriftenhierarchie mit einer Ebene-1-Ueberschrift ist vorhanden | bestanden |
-| A6 | Filterleiste meldet ihren Zustand ueber `aria-expanded` (false und true) | bestanden |
-| A7 | `Escape` schliesst die Filterleiste und setzt den Fokus auf den Ausloeser zurueck | bestanden |
+| A6 | Schrittnavigation meldet den aktiven Schritt ueber `aria-selected` und ist per Pfeiltasten bedienbar | bestanden |
+| A7 | `Escape` schliesst Dialoge und Menues und setzt den Fokus auf den Ausloeser zurueck | bestanden |
 | A8 | Statusmeldung steht in einer Live-Region (`role="status"`) und wird als Text ausgegeben | bestanden |
 | A9 | Die Live-Region zieht keinen Fokus an sich | bestanden |
 | A10 | Dialog `Beispielprojekt laden` traegt einen zugaenglichen Namen | bestanden |
@@ -42,11 +42,19 @@ Die Tests lesen Rollen, programmatische Namen, Zustandsattribute und den Text de
 | A15 | Bedienziele messen mindestens `44 × 44` CSS-Pixel | bestanden |
 | A16 | `prefers-reduced-motion` schaltet Animationen und Uebergaenge ab | bestanden |
 
-Gemessene Zielgroessen bei `390 px`: Filterleiste `161 × 44 px`, Projektmenue `104 × 44 px`, Infomenue `44 × 44 px`, GitHub-Link `44 × 44 px`, `Weitere Apps` `110 × 44 px`, `Unterstützen` `140 × 44 px`.
+Gemessene Zielgroessen bei `390 px`: Kontextleiste (Schaltflaechen `≥ 44 × 44 px`), Projektmenue `104 × 44 px`, Infomenue `44 × 44 px`, GitHub-Link `44 × 44 px`, `Weitere Apps` `110 × 44 px`, `Unterstützen` `140 × 44 px`.
+
+## Aenderung der Oberflaeche am 2026-12-19
+
+- Die Arbeitsflaeche ist in vier Schritte gegliedert. Der mobile Filter-Drawer und die Aktionsleiste am Seitenende entfallen; die Filter stehen im Schritt `Rahmen`, die Aktionen in der mitlaufenden Kontextleiste.
+- Die Pruefungen A2, A3, A6, A7 und die Zielgroessen beziehen sich deshalb auf das Glossar-Panel (Header), die Schrittnavigation und die Kontextleiste. Die Pruefungen A14 bis A16 bleiben unveraendert.
+- Neu geprueft: Schrittwechsel per Tastatur, Deep-Link ueber `?schritt=…`, Detaildialog mit Fokusrueckgabe, Sichtbarkeit der Kontextleiste bei jedem Scrollstand, Zielgroessen der Regler und Glossarbegriffe sowie der Druck im Dark Mode. Ergebnisse in `tests/e2e/work-surface.spec.ts`.
+- Gemessen am lokalen Preview-Build (`2026-12-19`, Chromium, `1280 x 800 px` und `390 x 844 px`): `11` fokussierbare Elemente vor der ersten Karte (Grenzwert `15`), maximal `5` Glossarbegriffe je Karte, Kontextleiste nach dem Scrollen an `0 px`, Kartenreihe ohne Streckung (Höhenabweichung `22 px` bei `1280 px`), kein horizontaler Seitenueberlauf.
+- Die Pruefung am Stage-Stand bei `1280 px` und `390 px` steht weiterhin aus; lokal geprueft wurde der Preview-Build des Branches `stage`.
 
 ## 200-Prozent-Zoom: Methode
 
-Browser-Zoom emuliert Chromium, indem der CSS-Viewport auf die Haelfte der Fenstergroesse gesetzt und die Geraete-Pixel-Ratio auf `2` gesetzt wird. Der Inhalt rechnet dann wie bei `Strg + Plus` in `200 %`.
+Der automatisierte Test halbiert Breite und Höhe des CSS-Viewports und setzt die Geräte-Pixel-Ratio auf `2`. Er prüft damit das Layout bei kleinerem Viewport. Er stellt keinen echten Browser-Zoom ein und ersetzt keine manuelle Zoomprüfung.
 
 | Fenstergroesse | Effektive CSS-Breite | Horizontaler Ueberlauf | Bedienziele |
 | --- | --- | --- | --- |
@@ -55,7 +63,7 @@ Browser-Zoom emuliert Chromium, indem der CSS-Viewport auf die Haelfte der Fenst
 | `768 × 800 px` | `384 px` | keiner | `≥ 44 px` |
 | `640 × 800 px` | `320 px` | keiner | `≥ 44 px` |
 
-Zusaetzlich ist die Filterleiste bei `200 %` bedienbar: `Filter anpassen` bleibt sichtbar, meldet `aria-expanded`, `Escape` schliesst das Panel und gibt den Fokus zurueck.
+Zusaetzlich bleibt die Oberflaeche bei `200 %` bedienbar: Der Filter-Drawer ist entfallen, die Filter stehen im Schritt `Rahmen`; die Schrittnavigation bleibt sichtbar und bedienbar. `Escape` schliesst weiterhin Dialoge und Menues und gibt den Fokus zurueck.
 
 ## Befund F-1: Fokusverlust nach dem Dialog
 
@@ -94,6 +102,22 @@ Diese Punkte bleiben vor dem Release `1.0.0` offen und sind in `docs/review-chec
 
 - Safari unter macOS: Stage-Startseite geöffnet und Accessibility-Baum des englischen Arbeitsbereichs gelesen. Der Aufgabenimpuls enthielt bei leerem Thema einen deutschen Platzhalter. Die lokale Korrektur nutzt sprachabhängige Standardtexte.
 - Die visuelle Safari-Zoomprüfung blieb unvollständig. Die Computer-Schnittstelle lieferte keinen Screenshot. Die anderen Geräte- und Screenreader-Prüfungen B-1 bis B-7 stehen weiter aus.
+
+## Teilprüfung am 2026-12-18
+
+- Firefox `162.0.1` unter macOS: Stage-Startseite mit echtem Browser-Zoom von `200 %` geprüft. Die Oberfläche zeigte die englische Sprachfassung.
+- Der sichtbare Kopfbereich und die Einführung waren lesbar. Die Prüfung deckte nur die sichtbaren Bereiche ab.
+- `Adjust filters` öffnete die Filterleiste. `Escape` schloss die Filterleiste und gab den Fokus an `Adjust filters` zurück.
+- In Firefox wurden außerdem das Thema `Klimawandel` eingegeben, ein Format vorgemerkt und das Beispiel Oberstufe/Geschichte über den Bestätigungsdialog geladen. Die Ergebniskarte übernahm das Thema; die Merkliste und die Statusmeldung zeigten die Aktionen an.
+- Safari `27.3` unter macOS: Stage im privaten Fenster mit echtem Browser-Zoom von `200 %` und englischer Sprachfassung geprüft. Kopf und Einführung waren im sichtbaren Bereich lesbar. Die Filter ließen sich öffnen; die Eingabe `Klimawandel` erschien im Aufgabenimpuls. `Escape` schloss die Filter und gab den Fokus zurück. Ein Format wurde in der Merkliste angezeigt. Das Beispiel Oberstufe/Geschichte wurde über den Bestätigungsdialog geladen; die Statusmeldung bestätigte dies.
+- In beiden Browsern wurden Speichern und Wiederherstellen eines Projekts sowie horizontaler Überlauf auf der gesamten Seite nicht geprüft. Die sichtbaren Bereiche und die genannten Aktionen ergaben keine festgestellte Zoom-Störung. Die vollständige Prüfung ist damit nicht abgeschlossen. B-4 bleibt offen; Edge und die Smartphone-Prüfung stehen ebenfalls aus.
+
+### Automatisierte Layoutprüfung am 2026-12-18
+
+- Umgebung: macOS, Node `22.23.3`, Playwright `1.61.0`, Firefox `162.0` und Playwright-WebKit `27.2`. Die App wurde lokal gebaut und über den Preview-Server geladen.
+- Aufruf: `PLAYWRIGHT_BROWSERS_PATH=/private/tmp/pic-playwright PLAYWRIGHT_BROWSERS=all npx playwright test tests/e2e/a11y.spec.ts --project=firefox --project=webkit --grep '200 Prozent Zoom'` mit Node 22 im `PATH`.
+- Ergebnis: `8/8` Tests bestanden, Exit `0`. Für vier Fenstergrößen pro Engine prüfen die Tests den horizontalen Seitenüberlauf beim Start und bei geöffneten Filtern, die Höhe des Filterknopfs und die Fokusrückgabe nach `Escape`.
+- Grenze: Dies sind Viewport- und DPR-Tests, kein echter Browser-Zoom. Playwright-WebKit ist nicht Safari. Die Tests prüfen weder alle Dialoge und Projektaktionen noch mobile Geräte. B-4 und B-5 bleiben offen.
 
 ## Wiederholbarkeit
 

@@ -10,13 +10,20 @@ interface LegalBannerProps {
   subject: SubjectId;
   grade: number;
   onSelectGlossaryTerm: (entry: GlossaryEntry, trigger: HTMLElement) => void;
+  /** Im Druckbild ist der Block aufgeklappt. */
+  forceOpen?: boolean;
 }
 
+/**
+ * Erlassrahmen als aufklappbarer Block. Er steht in Schritt 1 und gibt die
+ * Kurzfassung im Summary preis; der vollstaendige Text folgt aufklappbar.
+ */
 export function LegalBanner({
   schoolForm,
   subject,
   grade,
   onSelectGlossaryTerm,
+  forceOpen = false,
 }: LegalBannerProps) {
   const t = useT();
   const catalog = useCatalog();
@@ -24,35 +31,37 @@ export function LegalBanner({
   const sfName = catalog.schoolForms[schoolForm].name;
 
   return (
-    <section className="legal-banner" aria-labelledby="legal-banner-heading">
-      <div className="legal-banner__head">
-        <Scale size={18} aria-hidden="true" />
-        <h2 id="legal-banner-heading">
-          {t(schoolForm === 'allgemein' ? 'legalFrame' : 'legalDecreeFrame')}:{' '}
-          {sfName}, {t('gradeShort', { n: grade })}
-        </h2>
-      </div>
-      <p className="legal-banner__badge-row">
+    <details className="legal-banner" open={forceOpen ? true : undefined}>
+      <summary className="legal-banner__summary-row">
+        <span className="legal-banner__head">
+          <Scale size={18} aria-hidden="true" />
+          <span className="legal-banner__title">
+            {t(schoolForm === 'allgemein' ? 'legalFrame' : 'legalDecreeFrame')}:{' '}
+            {sfName}, {t('gradeShort', { n: grade })}
+          </span>
+        </span>
         <span className="legal-badge">{guidance.badge}</span>
-      </p>
-      <p className="legal-banner__summary">
-        <GlossaryText
-          text={guidance.summary}
-          onSelectTerm={onSelectGlossaryTerm}
-        />
-      </p>
-      <p className="legal-banner__details">
-        <GlossaryText
-          text={guidance.details}
-          onSelectTerm={onSelectGlossaryTerm}
-        />
-      </p>
-      <p className="legal-banner__note">
-        <GlossaryText
-          text={guidance.generalNote}
-          onSelectTerm={onSelectGlossaryTerm}
-        />
-      </p>
-    </section>
+      </summary>
+      <div className="legal-banner__body">
+        <p className="legal-banner__summary">
+          <GlossaryText
+            text={guidance.summary}
+            onSelectTerm={onSelectGlossaryTerm}
+          />
+        </p>
+        <p className="legal-banner__details">
+          <GlossaryText
+            text={guidance.details}
+            onSelectTerm={onSelectGlossaryTerm}
+          />
+        </p>
+        <p className="legal-banner__note">
+          <GlossaryText
+            text={guidance.generalNote}
+            onSelectTerm={onSelectGlossaryTerm}
+          />
+        </p>
+      </div>
+    </details>
   );
 }

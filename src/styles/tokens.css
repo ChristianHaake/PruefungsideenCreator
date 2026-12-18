@@ -23,6 +23,8 @@
   --danger: #b42318;
   --danger-soft: #fef3f2;
   --focus: #943900;
+  /* Innenlinie des Fokusrahmens: kontrastiert gegen gefuellte Flaechen. */
+  --focus-halo: #ffffff;
   --on-primary: #ffffff;
   --on-danger: #ffffff;
   --on-inverse: #ffffff;
@@ -60,6 +62,8 @@
     --danger: #ff8f85;
     --danger-soft: #3a1512;
     --focus: #ffb36b;
+    /* Innenlinie des Fokusrahmens: kontrastiert gegen gefuellte Flaechen. */
+    --focus-halo: #0b0908;
     --on-primary: #ffffff;
     --on-danger: #2b0f0c;
     --on-inverse: #14110f;

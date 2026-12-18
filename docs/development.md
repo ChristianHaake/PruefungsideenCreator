@@ -1,5 +1,20 @@
 # Entwicklung und Prüfstatus
 
+## Stand 2026-12-19 (UI/UX-Überarbeitung: vier Schritte, Karten, Defektkorrekturen)
+
+| Bereich | Stand |
+| --- | --- |
+| Arbeitsfläche | Vier Schritte (`Rahmen`, `Formate`, `Remix`, `Merkliste`) als `role="tablist"` mit Pfeiltasten, `Home`/`End`; aktiver Schritt in `?schritt=…` (`pushState`/`popstate`), reiner UI-Zustand ohne Undo und ohne `pic.project.v1` |
+| Kontextleiste | Sticky unter dem Header: Kontext, Trefferzahl, `Rückgängig`/`Wiederherstellen`, `Projekt`- und `Exportieren`-Menü. Ersetzt die Aktionsleiste am Seitenende |
+| Karten | Nur Entscheidungsrelevantes auf der Karte (Kurzbeschreibung, höchstens drei Gründe oder Warnungen, eine Kopplungszeile); Details im Dialog, drei Nebenaktionen im Überlaufmenü; Raster mit `align-items: start`; Glossarverweise nur beim ersten Vorkommen je Karte (maximal fünf) |
+| Entfernte Elemente | Mobiler Filter-Drawer samt Escape-Logik, `.filter-bar`, `.planner-sidebar-wrapper`, `.project-action-bar`, Glossarliste am Seitenende, PDCA im Hauptbereich |
+| Glossar | Panel mit Suche aus dem Header; Inline-Begriffe öffnen weiterhin den Definitionsdialog, „Im Glossar öffnen“ positioniert das Panel auf dem Begriff |
+| Defektkorrekturen | Zweistufiger Fokusring (`--focus` + `--focus-halo`), kein `overflow: hidden` mehr an `.seg-group`, `--accent-text` für `.deck-count`/`.pdca-card strong` im Dark Mode, Druck setzt Farbtoken auf helle Werte, `html { font-size: 100% }`, Ziele ≥ 44 px (Glossarbegriffe ≥ 24 px), ein Layout-Umbruchpunkt bei 960 px, `overflow-wrap: anywhere` für `pre`, `theme-color` und `color-scheme` in `index.html` |
+| Texte | Ein Verb fürs Merken („merken“/„gemerkt“), ein Name für den Arbeitsbereich („Arbeitsbereich“), „Wiederherstellen“ statt „Wiederholen“, „Kopplungs-Check“, „KI-Rolle (Setzung)“, keine Richtungsangaben, Speichern nur einmal, Bestätigung vor dem Überschreiben durch „Mit Beispiel starten“, Statusmeldungen für stille Pfade |
+| Prüfungen | `npm run verify` Exit `0` (`2026-12-19`): Lint `0` Warnungen, Typecheck Exit `0`, Unit-Tests `17` Dateien / `179` Tests, Build Exit `0` (größter Chunk `index` `326.87 kB` < `500 kB`), `test:contrast` `50` Prüfungen / `0` Abweichungen, `test:e2e` `41/41` Chromium-Tests (davon `9` in `tests/e2e/work-surface.spec.ts`) |
+| Manuelle Sichtprüfung (lokal, Preview-Build) | `1280 × 800 px` und `390 × 844 px`, je vier Schritte: Kontextleiste nach dem Scrollen an `0 px`, Kartenraster `3`/`1` Spalten ohne Streckung (Höhenabweichung `22 px` in der ersten Reihe bei `1280 px`, Kartenhöhen `480`–`502 px`), Deckhöhe `1607 px` bei `1280 px`, keine horizontale Überlauf. Fokussierbare Elemente vor der ersten Karte: `11` (Grenzwert `15`), Glossarbegriffe je Karte maximal `5`. Noch nicht am Stage-Stand geprüft |
+| Offen | Merge nach `main`, Produktions-Deploy und Live-Verifikation bleiben Betreiber-Entscheidung; Geräteprüfungen `B-1`–`B-7` und die Prüfung am Stage-Stand bei 1280 px und 390 px stehen aus |
+
 ## Stand 2026-12-17 (Wellen W0–W6 + M3 + M5 + Release-1.0.0-Vorbereitung; Commit `5816735` auf `main` & Stage deployt)
 
 | Bereich | Stand |

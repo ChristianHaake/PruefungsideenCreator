@@ -1,32 +1,24 @@
 import { useMemo, type ReactNode } from 'react';
 import type { GlossaryEntry } from '../data/remixAndGlossary';
 import { useCatalog } from '../data/catalogHooks';
+import { buildAliasIndex } from './glossaryLinks';
 
 interface GlossaryTextProps {
   text: string;
   onSelectTerm: (entry: GlossaryEntry, trigger: HTMLElement) => void;
-}
-
-function buildAliasIndex(glossary: readonly GlossaryEntry[]) {
-  const aliasToEntry = new Map<string, GlossaryEntry>();
-  const allAliases: string[] = [];
-  for (const entry of glossary) {
-    for (const alias of entry.aliases) {
-      aliasToEntry.set(alias, entry);
-      allAliases.push(alias);
-    }
-  }
-  allAliases.sort((a, b) => b.length - a.length);
-  const escaped = allAliases.map((a) => a.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
-  const source = `(?<![\\p{L}\\p{N}])(${escaped.join('|')})(?![\\p{L}\\p{N}])`;
-  return { aliasToEntry, source, flags: 'gu' };
+  /**
+   * Begriffs-IDs, die in diesem Text verlinkt werden duerfen. Ohne diese
+   * Einschraenkung wird jeder Begriff an seinem ersten Vorkommen im Text
+   * verlinkt.
+   */
+  linkable?: ReadonlySet<string>;
 }
 
 /**
  * Hebt Glossarbegriffe im Text hervor. Aliase und Eintraege kommen aus dem
  * aktiven Katalog (#34); die Regex wird je Sprache aufgebaut.
  */
-export function GlossaryText({ text, onSelectTerm }: GlossaryTextProps) {
+export function GlossaryText({ text, onSelectTerm, linkable }: GlossaryTextProps) {
   const catalog = useCatalog();
   const index = useMemo(
     () => buildAliasIndex(catalog.glossary),
@@ -44,9 +36,9 @@ export function GlossaryText({ text, onSelectTerm }: GlossaryTextProps) {
   while ((match = glossaryRegex.exec(text)) !== null) {
     const matchedText = match[0];
     const entry = index.aliasToEntry.get(matchedText);
-    if (!entry || usedIds.has(entry.id)) {
-      continue;
-    }
+    if (!entry) continue;
+    if (usedIds.has(entry.id)) continue;
+    if (linkable && !linkable.has(entry.id)) continue;
     usedIds.add(entry.id);
 
     if (match.index > lastIndex) {

@@ -11,56 +11,57 @@ interface PlannerSidebarProps {
   filters: PlannerFilters;
   onUpdateFilters: (patch: Partial<PlannerFilters>) => void;
   onSelectGlossaryTerm: (entry: GlossaryEntry, trigger: HTMLElement) => void;
+  /** Statusmeldung fuer stille Pfade (z. B. Regler zuruecksetzen). */
+  onStatus?: (message: string) => void;
 }
 
 function toggleItem<T>(list: readonly T[], value: T): T[] {
   return list.includes(value)
-    ? list.filter((item) => item !== value)
+    ? list.filter((entry) => entry !== value)
     : [...list, value];
 }
 
-type Translate = (key: UiKey, vars?: Record<string, string | number>) => string;
-
 function describeSliderPosition(
   value: number,
-  left: string,
-  right: string,
-  t: Translate,
+  leftPole: string,
+  rightPole: string,
+  t: (key: UiKey, vars?: Record<string, string | number>) => string,
 ): string {
-  if (value === 0) return t('sliderPos0', { value: left, n: 0 });
-  if (value === 1) return t('sliderPos1', { value: left, n: 1 });
-  if (value === 2) return t('sliderPos2', { n: 2 });
-  if (value === 3) return t('sliderPos3', { value: right, n: 3 });
-  return t('sliderPos4', { value: right, n: 4 });
+  const template = ['sliderPos0', 'sliderPos1', 'sliderPos2', 'sliderPos3', 'sliderPos4'][
+    value
+  ] as UiKey;
+  const pole = value <= 2 ? leftPole : rightPole;
+  return t(template, { value: pole, n: value });
 }
 
+/**
+ * Filter des Arbeitsbereichs. Sie stehen in Schritt 1 und sind dort
+ * zweispaltig angeordnet; es gibt keinen mobilen Drawer mehr.
+ */
 export function PlannerSidebar({
   filters,
   onUpdateFilters,
   onSelectGlossaryTerm,
+  onStatus,
 }: PlannerSidebarProps) {
   const t = useT();
   const catalog = useCatalog();
-  const sf = catalog.schoolForms[filters.schoolForm];
-  const [minGrade, maxGrade] = sf.gradeRange;
-  const grades = Array.from(
-    { length: maxGrade - minGrade + 1 },
-    (_, i) => minGrade + i,
-  );
   const availableSubjects = Object.values(catalog.subjects).filter((sub) => {
-    if (!sf.subjects.includes(sub.id)) return false;
-    // Sachunterricht nur bis Jg. 4 in der Foerderschule Lernen
-    if (sf.id === 'fl' && sub.id === 'su' && filters.grade > 4) return false;
-    if (
-      sf.id === 'fl' &&
-      ['bio', 'ek', 'gesch', 'pol', 'wi'].includes(sub.id) &&
-      filters.grade <= 4
-    ) {
-      return false;
-    }
+    const sf = catalog.schoolForms[filters.schoolForm];
     const minGrade = sub.minGradeByForm?.[sf.id];
     return minGrade === undefined || filters.grade >= minGrade;
   });
+  const grades = Array.from(
+    new Set(
+      Object.values(catalog.schoolForms)
+        .flatMap((form) =>
+          Object.values(catalog.subjects).map(
+            (sub) => sub.minGradeByForm?.[form.id],
+          ),
+        )
+        .filter((value): value is number => typeof value === 'number'),
+    ),
+  ).sort((a, b) => a - b);
   const { competencies, source: kcSource } = catalog.competenciesForSelection(
     filters.schoolForm,
     filters.subject,
@@ -307,9 +308,7 @@ export function PlannerSidebar({
           </div>
 
           <div className="field-group">
-            <span id="pic-tech-label" className="group-label">
-              {t('plannerTechLabel')}
-            </span>
+            <span id="pic-tech-label" className="group-label">{t('plannerTechLabel')}</span>
             <div
               className="seg-group seg-group--3"
               role="radiogroup"
@@ -363,7 +362,7 @@ export function PlannerSidebar({
           </div>
         </fieldset>
 
-        {/* 4. Ausprägung */}
+        {/* 4. Auspraegung */}
         <fieldset className="planner-fieldset">
           <legend>
             <span className="legend-num" aria-hidden="true">4</span>
@@ -415,11 +414,12 @@ export function PlannerSidebar({
               <button
                 type="button"
                 className="secondary-btn"
-                onClick={() =>
+                onClick={() => {
                   onUpdateFilters({
                     sliders: catalog.sliderDimensions.map(() => 2),
-                  })
-                }
+                  });
+                  onStatus?.(t('statusSlidersReset'));
+                }}
               >
                 <RotateCcw size={16} aria-hidden="true" />
                 <span>{t('plannerSlidersReset')}</span>

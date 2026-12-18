@@ -27,6 +27,8 @@ interface RemixWorkshopProps {
   onSaveAiImportBookmark: (title: string, text: string) => void;
   onCopyText: (text: string, label: string) => void;
   onSelectGlossaryTerm: (entry: GlossaryEntry, trigger: HTMLElement) => void;
+  /** Statusmeldung fuer stille Pfade (z. B. leere KI-Eingabe). */
+  onStatus?: (message: string) => void;
 }
 
 const AI_CODE_TO_ROLE: Record<string, AiRoleId> = {
@@ -36,6 +38,10 @@ const AI_CODE_TO_ROLE: Record<string, AiRoleId> = {
   'K 04': 'K04',
 };
 
+/**
+ * Aufgaben-Remix in Schritt 3. Der Abschnitt ist immer sichtbar; die 5x4-Matrix
+ * bleibt bedienbar und die Ergebnisse stehen direkt darunter.
+ */
 export function RemixWorkshop({
   filters,
   remix,
@@ -45,6 +51,7 @@ export function RemixWorkshop({
   onSaveAiImportBookmark,
   onCopyText,
   onSelectGlossaryTerm,
+  onStatus,
 }: RemixWorkshopProps) {
   const t = useT();
   const catalog = useCatalog();
@@ -113,7 +120,10 @@ export function RemixWorkshop({
 
   const handleSaveExternalAi = () => {
     const trimmed = aiPasteText.trim();
-    if (!trimmed) return;
+    if (!trimmed) {
+      onStatus?.(t('statusAiPasteEmpty'));
+      return;
+    }
     const base = remix.originalTask.trim();
     const title = base
       ? `${t('remixAiTitlePrefix')} ${base.slice(0, 48)}${base.length > 48 ? ' …' : ''}`
@@ -124,8 +134,10 @@ export function RemixWorkshop({
   };
 
   return (
-    <details className="remix-box">
-      <summary>{t('remixSummary')}</summary>
+    <section className="remix-box" aria-labelledby="remix-heading">
+      <h2 id="remix-heading" className="remix-box__title">
+        {t('remixSummary')}
+      </h2>
       <div className="remix-box__body">
         <p className="field-hint">
           <GlossaryText
@@ -325,7 +337,6 @@ export function RemixWorkshop({
               <button
                 type="button"
                 className="primary-btn"
-                disabled={!aiPasteText.trim()}
                 onClick={handleSaveExternalAi}
               >
                 <BookmarkPlus size={17} aria-hidden="true" />
@@ -424,6 +435,6 @@ export function RemixWorkshop({
           </a>
         </p>
       </div>
-    </details>
+    </section>
   );
 }

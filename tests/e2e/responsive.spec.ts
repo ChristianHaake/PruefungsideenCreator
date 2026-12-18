@@ -2,32 +2,31 @@ import { expect, test } from '@playwright/test';
 
 const WIDTHS = [320, 360, 390, 768, 1440];
 
-test('mobiler Filter-Drawer und Karteikarten ohne horizontalen Seitenueberlauf', async ({
+test('Arbeitsflaeche bleibt ohne horizontalen Seitenueberlauf und die Schrittnavigation ist bedienbar', async ({
   page,
 }) => {
   for (const width of WIDTHS) {
     await page.setViewportSize({ width, height: 780 });
-    await page.goto('/');
+    await page.goto('/?schritt=formate');
 
     const hasNoOverflow = await page.evaluate(
       () => document.documentElement.scrollWidth <= window.innerWidth,
     );
     expect(hasNoOverflow, `kein Seitenueberlauf bei ${width} px`).toBe(true);
 
-    const trigger = page.getByRole('button', { name: 'Filter anpassen' });
-    if (width < 960) {
-      await expect(trigger).toBeVisible();
-      await expect(trigger).toHaveAttribute('aria-expanded', 'false');
-      await trigger.click();
-      await expect(trigger).toHaveAttribute('aria-expanded', 'true');
-      await expect(page.locator('#pic-filter-panel')).toBeVisible();
-      await page.keyboard.press('Escape');
-      await expect(trigger).toHaveAttribute('aria-expanded', 'false');
-      await expect(trigger).toBeFocused();
-    } else {
-      await expect(trigger).toBeHidden();
-      await expect(page.locator('#pic-filter-panel')).toBeVisible();
+    const stepNav = page.getByRole('tablist', { name: 'Arbeitsschritte' });
+    await expect(stepNav).toBeVisible();
+
+    const tabs = page.getByRole('tab');
+    await expect(tabs).toHaveCount(4);
+    for (const tab of await tabs.all()) {
+      await expect(tab).toBeVisible();
     }
+
+    // Die Navigation schaltet das Panel; nur ein Panel ist sichtbar.
+    await page.getByRole('tab', { name: /Merkliste/ }).click();
+    await expect(page.locator('#panel-merkliste')).toBeVisible();
+    await expect(page.locator('#panel-formate')).toBeHidden();
   }
 });
 

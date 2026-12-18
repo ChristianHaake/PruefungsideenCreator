@@ -21,7 +21,8 @@ https://git.2p4.org/Christian/Agent-Memory/src/branch/main/25_Development/standa
 ## Design und Responsivität
 
 - [x] Semantische Design-Tokens aus dem Standard werden genutzt. (`src/styles/tokens.css`, geprüft am `2026-12-16`)
-- [x] Orange Aktions- und Markenrollen wahren sicheren Kontrast (`--on-brand` auf `--brand`, Weiß auf `--primary`). (44 Paarungen gemessen, 0 Abweichungen, siehe `docs/contrast-dark-mode.md`; erneut `npm run test:contrast` am `2026-12-17`)
+- [x] Orange Aktions- und Markenrollen wahren sicheren Kontrast (`--on-brand` auf `--brand`, Weiß auf `--primary`). (50 Paarungen gemessen, 0 Abweichungen, siehe `docs/contrast-dark-mode.md`; erneut `npm run test:contrast` am `2026-12-17`)
+- [x] Fokusring ist zweistufig und erreicht mindestens 3:1 gegen Primär- und Gefahrenfläche (helle und dunkle Mode). (`--focus` als äußerer Ring, `--focus-halo` als Innenlinie; `npm run test:contrast` prüft die neuen Paare)
 - [x] App-Name/Logo führt im Header; Identitätslink erhält die aktuelle Arbeit. (`src/App.tsx` Brand-Link auf `/`; Zustand auf Inhaltsseiten erhalten in `src/App.test.tsx`)
 - [x] Header, Footer und Inhaltsseiten folgen den gemeinsamen Mustern (`1.2.0-draft`). (`tests/e2e/shell.spec.ts`, `tests/e2e/locale.spec.ts`, Creator-Footer-Vertrag)
 - [x] Kernablauf funktioniert bei `320px`, `360px`, `390px`, `768px` und `1440px` sowie bei `200%` Zoom ohne horizontalen Seitenüberlauf. (automatisiert geprüft am `2026-12-17`, `tests/e2e/responsive.spec.ts` und `tests/e2e/a11y.spec.ts`; Geräteprüfung bleibt offen)
@@ -40,10 +41,12 @@ Erzeuge die vollständige Prüfsynopse mit `npm run review:tables -- --out <Date
 ## Barrierefreiheit
 
 - [x] Primärer Arbeitsablauf ist vollständig per Tastatur bedienbar. (automatisiert geprüft am `2026-12-17`, siehe `docs/accessibility-pruefung.md` und `tests/e2e/a11y.spec.ts`)
-- [x] Fokus ist jederzeit sichtbar und kehrt nach Dialogen/Menüs zum Auslöser zurück. (automatisiert geprüft am `2026-12-17`; Befund F-1 behoben, Menu-/Drawer-Escape in `tests/e2e/shell.spec.ts` und `tests/e2e/workshop.spec.ts`)
+- [x] Fokus ist jederzeit sichtbar und kehrt nach Dialogen/Menüs zum Auslöser zurück. (automatisiert geprüft am `2026-12-17`; Befund F-1 behoben, Menu-Escape in `tests/e2e/shell.spec.ts`, Dialog-Fokusrückgabe in `tests/e2e/work-surface.spec.ts`; der mobile Filter-Drawer entfällt mit dem Umbau auf vier Schritte)
 - [x] Alle Formularfelder haben dauerhaft sichtbare Labels und verknüpfte Fehlermeldungen. (`PlannerSidebar.tsx`/`RemixWorkshop.tsx`: Labels und `aria-describedby`/`role="alert"`; am `2026-12-17` geprüft)
 - [x] Zentrale Interaktionsziele messen mindestens `44×44` CSS-Pixel. (automatisiert geprüft am `2026-12-16`; Sprachumschalter zusätzlich in `tests/e2e/locale.spec.ts` am `2026-12-17`, zentrale Ziele in `tests/e2e/a11y.spec.ts`)
-- [x] Projekt-Aktionsleiste bietet Icon-only `Undo`/`Redo` (`44×44` px, `aria-label`, Tooltip, Tastenkürzel), `Projekt`-Menü (`Laden`, `Speichern`, getrenntes bestätigtes `Zurücksetzen`) und primäres `Exportieren`-Menü (`print:hidden`). (`tests/e2e/shell.spec.ts`, `tests/e2e/exports.spec.ts`, `src/App.test.tsx`)
+- [x] Mitlaufende Kontextleiste bietet Icon-only `Rückgängig`/`Wiederherstellen` (`44×44` px, `aria-label`, Tooltip, Tastenkürzel), `Projekt`-Menü (`Laden`, `Speichern`, getrenntes bestätigtes `Zurücksetzen`) und primäres `Exportieren`-Menü (`print:hidden`). Die Leiste ersetzt die Aktionsleiste am Seitenende und bleibt an jedem Scrollstand sichtbar. (`tests/e2e/shell.spec.ts`, `tests/e2e/exports.spec.ts`, `tests/e2e/work-surface.spec.ts`, `src/App.test.tsx`)
+- [x] Arbeitsbereich ist in vier Schritte gegliedert (`Rahmen`, `Formate`, `Remix`, `Merkliste`), per Tastatur bedienbar und über `?schritt=…` verlinkbar (Vor/Zurück funktionieren). (`tests/e2e/work-surface.spec.ts`, `src/components/StepNav.tsx`)
+- [x] Ergebniskarten zeigen nur Entscheidungsrelevantes; Details liegen im Dialog, Nebenaktionen im Überlaufmenü, keine gestreckten Kartenreihen. (`tests/e2e/work-surface.spec.ts`, `src/components/FormatDeck.tsx`)
 - [x] Statusmeldungen (`role="status"` / `role="alert"`) verschieben den Fokus nicht. (automatisiert geprüft am `2026-12-16`, `tests/e2e/a11y.spec.ts`)
 
 ## Daten und Datenschutz
@@ -68,7 +71,7 @@ Erzeuge die vollständige Prüfsynopse mit `npm run review:tables -- --out <Date
 Die automatisierten Screenreader- und Zoom-Pruefungen sind in `docs/accessibility-pruefung.md` dokumentiert. Die folgenden Punkte bleiben offen:
 
 - [ ] Screenreader-Durchlauf des Hauptworkflows (VoiceOver macOS und iOS, NVDA Windows) — `B-1` bis `B-3`
-- [ ] `200 %` Zoom im echten Browser (Firefox, Edge, Safari) und auf dem Smartphone — `B-4` und `B-5`
+- [ ] `200 %` Zoom im echten Browser (Firefox, Edge, Safari) und auf dem Smartphone — `B-4` und `B-5`. Teilprüfungen in Firefox und Safari sind in `docs/accessibility-pruefung.md` dokumentiert. Der vollständige Arbeitsablauf, die Prüfung auf der gesamten Seite, Edge und Smartphones bleiben offen.
 - [ ] Hochkontrastmodus und `prefers-contrast` — `B-6`
 - [ ] Dark Mode mit Screenreader durchlaufen — `B-7`
 - [x] Stage-DNS und Stage-Deploy der Änderungen aus #16 und #39 prüfen. Commit `9d91979` läuft auf Version `117f144f-0ede-4830-abfb-dfbd9bf447fa` mit `100 %` Traffic. `npm run smoke:production -- https://stage.pic.haak3.de 9d91979e4c27e09ddb3c186e93f9ea2ffcd4843e` besteht auf macOS mit Node `22.23.3` und Exit `0`. Der zweite Lauf von `PLAYWRIGHT_BASE_URL=https://stage.pic.haak3.de npx playwright test tests/e2e/locale.spec.ts tests/e2e/shell.spec.ts tests/e2e/workshop.spec.ts` besteht mit Exit `0` und `9/9` Chromium-Tests. Der erste Lauf meldete zwei Fehler; beide Tests bestanden bei gezielter Wiederholung. Die Ursache ist nicht abschließend geklärt.
@@ -83,6 +86,7 @@ Die automatisierten Screenreader- und Zoom-Pruefungen sind in `docs/accessibilit
 ## Engineering und Creator-Sync
 
 - [x] `npm run verify` besteht für den Prüfstand von `9d91979` lokal (macOS, Node `22.23.3`, npm `10.9.9`, `2026-12-17`, Exit `0`). Unit-Tests: `176/176`. Chromium-E2E: `31/31`. Kontrast: `44/44`.
+- [x] `npm run verify` besteht nach der UI/UX-Überarbeitung (Branch `stage`, `2026-12-19`, Exit `0`). Unit-Tests: `179/179` (17 Dateien). Chromium-E2E: `41/41`. Kontrast: `50/50`, 0 Abweichungen. Größter Chunk `index` `326.87 kB` < `500 kB`.
 - [x] Erneuter Aufruf von `node scripts/sync-creator.mjs` auf denselben Commit ergibt ein leeres Diff. (`2026-12-17`, Exit `0`, `Changed files including ledger: 0`)
 - [x] `LICENSE`, `README.md` und `package.json` deklarieren einheitlich `GPL-3.0-only`. (`LICENSE` vorhanden, `README.md` und `package.json` geprüft)
 - [x] Produktions-Header (`public/_headers`) und Cache-Regeln wurden gegen den gebauten Stand geprüft. (`dist/_headers` identisch mit `public/_headers`; `npm run smoke:production -- https://pic.haak3.de` am `2026-12-17` Exit `0` inklusive HSTS, CORP und `connect-src 'none'`)

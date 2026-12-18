@@ -58,6 +58,11 @@ test.describe('Barrierefreiheit: Screenreader-Baum und 200-Prozent-Zoom', () => 
   });
 
   test('Startseite liefert benannte Bedienelemente und Landmarken', async ({ page }) => {
+    // Ohne Intro-Banner gibt es keine erste Ueberschrift; der Test prueft
+    // deshalb den Zustand mit sichtbarem Intro.
+    await page.addInitScript(() => {
+      window.localStorage.removeItem('pic.intro-seen.v1');
+    });
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
 
@@ -68,7 +73,6 @@ test.describe('Barrierefreiheit: Screenreader-Baum und 200-Prozent-Zoom', () => 
     expect(roles).toContain('main');
     expect(roles).toContain('navigation');
     expect(roles).toContain('contentinfo');
-    expect(roles.filter((role) => role === 'search')).toHaveLength(1);
 
     const unnamedButtons = nodes.filter(
       (node) => roleOf(node) === 'button' && nameOf(node).trim() === '',
@@ -77,10 +81,6 @@ test.describe('Barrierefreiheit: Screenreader-Baum und 200-Prozent-Zoom', () => 
       unnamedButtons,
       'jede Schaltflaeche braucht einen programmatischen Namen',
     ).toHaveLength(0);
-
-    const searchBox = nodes.find((node) => roleOf(node) === 'searchbox');
-    expect(searchBox).toBeDefined();
-    expect(nameOf(searchBox!)).toContain('Begriff suchen');
 
     const firstLevelHeadings = nodes.filter(
       (node) =>
@@ -91,28 +91,52 @@ test.describe('Barrierefreiheit: Screenreader-Baum und 200-Prozent-Zoom', () => 
     expect(firstLevelHeadings.length).toBeGreaterThanOrEqual(1);
   });
 
-  test('Filterleiste meldet ihren Zustand und gibt den Fokus zurueck', async ({
+  test('Schrittnavigation meldet den aktiven Schritt', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+
+    const tablist = page.getByRole('tablist', { name: 'Arbeitsschritte' });
+    await expect(tablist).toBeVisible();
+
+    const tabs = page.getByRole('tab');
+    await expect(tabs).toHaveCount(4);
+
+    const active = page.locator('#tab-rahmen');
+    await expect(active).toHaveAttribute('aria-selected', 'true');
+    await expect(active).toHaveAttribute('tabindex', '0');
+    await expect(active).toHaveAttribute('aria-controls', 'panel-rahmen');
+    await expect(page.locator('#tab-formate')).toHaveAttribute('tabindex', '-1');
+
+    const nodes = await axNodes(page);
+    const tabNode = nodes.find(
+      (node) => roleOf(node) === 'tab' && nameOf(node).startsWith('Rahmen'),
+    );
+    expect(tabNode).toBeDefined();
+    expect(propertyOf(tabNode!, 'selected')).toBe(true);
+  });
+
+  test('Glossar-Panel liefert die Suche als Landmarke und Suchfeld', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
 
-    const trigger = page.getByRole('button', { name: 'Filter anpassen' });
-    await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    await page.getByRole('button', { name: 'Glossar' }).click();
 
-    await trigger.click();
-    await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole('heading', { name: 'Glossar A–Z' })).toBeVisible();
 
     const nodes = await axNodes(page);
-    const triggerNode = nodes.find(
-      (node) => roleOf(node) === 'button' && nameOf(node) === 'Filter anpassen',
-    );
-    expect(triggerNode).toBeDefined();
-    expect(propertyOf(triggerNode!, 'expanded')).toBe(true);
+    const roles = nodes.map(roleOf);
+    expect(roles.filter((role) => role === 'search')).toHaveLength(1);
+
+    const searchBox = nodes.find((node) => roleOf(node) === 'searchbox');
+    expect(searchBox).toBeDefined();
+    expect(nameOf(searchBox!)).toContain('Begriff suchen');
 
     await page.keyboard.press('Escape');
-    await expect(trigger).toHaveAttribute('aria-expanded', 'false');
-    await expect(trigger).toBeFocused();
+    await expect(page.getByRole('dialog')).toBeHidden();
   });
 
   test('Statusmeldungen stehen in einer Live-Region ohne Fokuswechsel', async ({
@@ -165,7 +189,7 @@ test.describe('Barrierefreiheit: Screenreader-Baum und 200-Prozent-Zoom', () => 
     expect(nameOf(dialogNode!)).toContain('Beispielprojekt laden');
 
     const focusInside = await page.evaluate(() => {
-      const element = document.querySelector('[data-creator-dialog]');
+      const element = document.querySelector('dialog[open]');
       return element ? element.contains(document.activeElement) : false;
     });
     expect(focusInside).toBe(true);
@@ -174,7 +198,7 @@ test.describe('Barrierefreiheit: Screenreader-Baum und 200-Prozent-Zoom', () => 
       await page.keyboard.press('Tab');
     }
     const focusStillInside = await page.evaluate(() => {
-      const element = document.querySelector('[data-creator-dialog]');
+      const element = document.querySelector('dialog[open]');
       return element ? element.contains(document.activeElement) : false;
     });
     expect(focusStillInside).toBe(true);
@@ -209,9 +233,12 @@ test.describe('Barrierefreiheit: Screenreader-Baum und 200-Prozent-Zoom', () => 
     await page.goto('/');
 
     const targets = [
-      page.getByRole('button', { name: 'Filter anpassen' }),
+      page.getByRole('button', { name: 'Glossar' }),
       page.getByRole('button', { name: 'Menü' }),
       page.getByRole('button', { name: 'Projekt' }),
+      page.getByRole('button', { name: 'Exportieren' }),
+      page.getByRole('button', { name: 'Rückgängig', exact: true }),
+      page.getByRole('button', { name: 'Wiederherstellen', exact: true }),
       page.getByRole('link', { name: /Quellcode auf GitHub/i }),
       page.getByRole('link', { name: 'Weitere Apps' }),
       page.getByRole('link', { name: 'Unterstützen' }),
@@ -220,7 +247,10 @@ test.describe('Barrierefreiheit: Screenreader-Baum und 200-Prozent-Zoom', () => 
     for (const target of targets) {
       const box = await target.boundingBox();
       expect(box, 'Bedienziel ist sichtbar').not.toBeNull();
-      expect(box!.width, `Breite von ${await target.getAttribute('aria-label') ?? target.textContent()}`).toBeGreaterThanOrEqual(43.5);
+      expect(
+        box!.width,
+        `Breite von ${await target.getAttribute('aria-label') ?? target.textContent()}`,
+      ).toBeGreaterThanOrEqual(43.5);
       expect(box!.height).toBeGreaterThanOrEqual(43.5);
     }
   });
@@ -231,11 +261,17 @@ test.describe('Barrierefreiheit: Screenreader-Baum und 200-Prozent-Zoom', () => 
     await page.goto('/');
 
     const durations = await page.evaluate(() => {
-      const element = document.querySelector('.filter-bar__trigger');
+      const buttons = Array.from(
+        document.querySelectorAll<HTMLElement>('.header-howto-btn'),
+      );
+      const element = buttons.find((button) =>
+        (button.textContent ?? '').includes('Glossar'),
+      );
       if (!element) return [];
       const style = getComputedStyle(element);
       return [style.transitionDuration, style.animationDuration];
     });
+    expect(durations.length, 'Glossar-Schaltflaeche gefunden').toBe(2);
     for (const duration of durations) {
       expect(duration === '0s' || duration === '0s, 0s').toBe(true);
     }
@@ -260,17 +296,13 @@ test.describe('Barrierefreiheit: 200-Prozent-Zoom', () => {
 
       await expectNoHorizontalOverflow(page);
 
-      const trigger = page.getByRole('button', { name: 'Filter anpassen' });
-      await expect(trigger).toBeVisible();
-      const box = await trigger.boundingBox();
+      const stepNav = page.getByRole('tablist', { name: 'Arbeitsschritte' });
+      await expect(stepNav).toBeVisible();
+
+      const tab = page.locator('#tab-rahmen');
+      await expect(tab).toBeVisible();
+      const box = await tab.boundingBox();
       expect(box!.height).toBeGreaterThanOrEqual(43.5);
-
-      await trigger.click();
-      await expect(trigger).toHaveAttribute('aria-expanded', 'true');
-      await expectNoHorizontalOverflow(page);
-
-      await page.keyboard.press('Escape');
-      await expect(trigger).toBeFocused();
 
       await context.close();
     });

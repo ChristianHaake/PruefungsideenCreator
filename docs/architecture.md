@@ -28,11 +28,27 @@
 | `src/state/` | Lokale Persistenz, Korruptionssicherung und Undo/Redo-Zustandsverwaltung (`useProjectState.ts`). |
 | `src/i18n/` | Zentrale UI-Strings für `de|en|fr|es|nl` (`ui.ts`), Locale-Metadaten und Auflösung (`locales.ts`), Sprachzustand (`useLocale.ts`), React-Context (`context.ts`, `LocaleContext.tsx`) und Header-Sprachumschalter (`LanguageSwitch.tsx`). |
 | `src/content/` | Statisch gebündelte Markdown-Seiten und Routenzuordnung (`pages.ts`) mit Locale-Auflösung und deutschem Fallback. |
-| `src/components/` | App-spezifische Oberflächenadapter (Markdown-Ansicht, Arbeitsbereich, Planner, Formatkarten, Remix, Merkliste, Skill-Bibliothek); sichtbare Texte über `useT()`. |
+| `src/components/` | App-spezifische Oberflächenadapter (Markdown-Ansicht, Arbeitsbereich mit Schritt-Navigation `StepNav.tsx` und Kontextleiste `ContextBar.tsx`, Planner, Formatkarten, Remix, Merkliste, Glossar-Panel `GlossaryPanel.tsx`, PDCA-Block `PdcaSection.tsx`, Karten-Ueberlaufmenue `CardOverflowMenu.tsx`, Skill-Bibliothek); sichtbare Texte über `useT()`. |
 | `src/styles/` | Semantische `haak3`-Design-Tokens (`tokens.css`) und App-Layout (`app.css`). |
 | `content/` | Redaktionelle Markdown-Quellen für Hilfe, Über, Kontakt, Unterstützen, AGB, Datenschutz und Impressum (deutsche Wurzel) sowie `content/{en,fr,es,nl}/` mit je sieben lokalisierten Seiten. |
 | `scripts/` | `sync-creator.mjs` (aus `Agent-Memory` synchronisiert), `contrast-check.mjs` und `smoke-production.mjs` (Header-, Stempel- und Routenprüfung, Basis-URL über `PIC_BASE_URL`). |
 | `tests/` | Synchronisierte Creator-Vertragsprüfungen (`tests/creator/`) und Playwright-E2E-Tests (`tests/e2e/`). |
+
+## Arbeitsflaeche: vier Schritte
+
+Die Arbeitsflaeche ist in vier Schritte gegliedert, die als `role="tablist"` mit Pfeiltasten, `Home` und `End` bedienbar sind:
+
+| Schritt | ID | Inhalt |
+| --- | --- | --- |
+| Rahmen | `rahmen` | Filterformular (zweispaltig), Erlassrahmen als aufklappbarer Block |
+| Formate | `formate` | Kategoriefilter, Ergebniskarten, „Alle zeigen“ |
+| Remix | `remix` | Aufgabe, Kernleistung, 5×4-Matrix, Ergebnis, KI-Einfuegung |
+| Merkliste | `merkliste` | Merklisteneintraege, PDCA als aufklappbarer Info-Block |
+
+- **Schritt im URL:** Der aktive Schritt steht als `?schritt=rahmen|formate|remix|merkliste` in der Adresse, wird per `pushState` gesetzt und ueber `popstate` wiederhergestellt. Er ist reiner UI-Zustand in `src/App.tsx`: nicht Teil des Undo-Verlaufs und nicht Teil von `pic.project.v1` oder `pic.project.v2`.
+- **Kontextleiste:** `ContextBar.tsx` haelt Kontext, Trefferzahl, Rueckgaengig/Wiederherstellen, Projekt- und Exportmenue an jedem Scrollstand sichtbar (sticky unter dem Header). Sie ersetzt die frueher am Seitenende liegende Aktionsleiste.
+- **Karten:** Die Ergebniskarte zeigt nur Entscheidungsrelevantes (Kurzbeschreibung, hoechstens drei Gruende oder Warnungen, eine Kopplungszeile). Die Details liegen im Dialog, die drei Nebenaktionen im Ueberlaufmenue. Das Raster nutzt `align-items: start`, damit keine Kartenreihe gestreckt wird.
+- **Glossar:** Das Glossar liegt als Panel mit Suche im Header, nicht mehr als Abschnitt am Seitenende. Inline-Begriffe im Text oeffnen weiterhin den Definitionsdialog; „Im Glossar öffnen“ positioniert das Panel auf dem Begriff. Je Karte wird ein Begriff nur an seinem ersten Vorkommen verlinkt (maximal fuenf Verweise).
 
 ## Zustand und Persistenz
 

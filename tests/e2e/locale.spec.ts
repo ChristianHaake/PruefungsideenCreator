@@ -29,8 +29,13 @@ test.describe('Sprachwahl und lokalisierte Inhalte (#19, #20)', () => {
     expect(box!.width).toBeGreaterThanOrEqual(44);
     expect(box!.height).toBeGreaterThanOrEqual(44);
 
+    // Das Thema steht in Schritt 1 (Rahmen).
     const topic = page.locator('#pic-topic');
+    await expect(topic).toBeVisible();
     await topic.fill('Klimawandel');
+
+    // Die Merkliste-Buttons stehen in Schritt 2 (Formate).
+    await page.goto('/?schritt=formate');
     await page.getByRole('button', { name: 'Merken', exact: true }).first().click();
     await expect.poll(
       () => page.evaluate(() => window.localStorage.getItem('pic.project.v1')),
@@ -45,6 +50,9 @@ test.describe('Sprachwahl und lokalisierte Inhalte (#19, #20)', () => {
     await expect(page).toHaveTitle(
       'PruefungsideenCreator — Develop exam ideas locally in the browser',
     );
+
+    // Die Ansprache-Optionen stehen in Schritt 1.
+    await page.goto('/?schritt=rahmen');
     await expect(
       page.getByRole('radio', { name: 'Neutral / informal (secondary)' }),
     ).toBeVisible();
@@ -57,17 +65,33 @@ test.describe('Sprachwahl und lokalisierte Inhalte (#19, #20)', () => {
 
     // Projektinhalt bleibt waehrend und nach dem Sprachwechsel unveraendert.
     await expect(topic).toHaveValue('Klimawandel');
-    await expect(
-      page.getByRole('button', { name: 'Bookmarked', exact: true }).first(),
-    ).toBeVisible();
     await expect.poll(
       () => page.evaluate(() => window.localStorage.getItem('pic.project.v1')),
     ).toContain('Klimawandel');
     await expect.poll(
       () => page.evaluate(() => window.localStorage.getItem('pic.locale.v1')),
     ).toBe('en');
+
+    // Der Merkstatus steht in Schritt 2.
+    await page.goto('/?schritt=formate');
+    await expect(
+      page.getByRole('button', { name: 'Bookmarked', exact: true }).first(),
+    ).toBeVisible();
+
+    // Der Aufgabentext der Karte liegt im Detaildialog.
+    await page.goto('/?schritt=rahmen');
     await topic.fill('');
-    await expect(page.locator('.task-quote').first()).toContainText('your current lesson topic');
+    await page.goto('/?schritt=formate');
+    await page
+      .locator('.format-card')
+      .first()
+      .getByRole('button', { name: 'Details' })
+      .click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toBeVisible();
+    await expect(dialog.locator('.task-quote')).toContainText(
+      'your current lesson topic',
+    );
   });
 
   test('Rechtsseite zeigt Hinweis und fuehrt zur deutschen Fassung', async ({
@@ -79,7 +103,7 @@ test.describe('Sprachwahl und lokalisierte Inhalte (#19, #20)', () => {
     await expect(page.locator('main h1')).toHaveText(
       'Conditions générales d’utilisation',
     );
-    await expect(page.locator("main")).toContainText(
+    await expect(page.locator('main')).toContainText(
       'Cette traduction française a été générée par une intelligence artificielle. Seule la version allemande fait foi.',
     );
     await expect(page).toHaveTitle(/^Conditions \| PruefungsideenCreator$/);
@@ -125,6 +149,7 @@ test.describe('Katalog-Lokalisierung (M5, #31-#36)', () => {
     });
     await page.goto('/');
 
+    // Das Thema steht in Schritt 1 (Rahmen).
     const topic = page.locator('#pic-topic');
     await topic.fill('Klimawandel');
 
@@ -148,6 +173,8 @@ test.describe('Katalog-Lokalisierung (M5, #31-#36)', () => {
     await expect(topic).toHaveValue('Klimawandel');
 
     // Ein gemerkter Eintrag behaelt seine Sprache und zeigt die Markierung.
+    // Die Karten liegen in Schritt 2 (Formate).
+    await page.goto('/?schritt=formate');
     await page
       .getByRole('button', { name: 'Bookmark', exact: true })
       .first()
@@ -159,6 +186,9 @@ test.describe('Katalog-Lokalisierung (M5, #31-#36)', () => {
     await page.getByRole('combobox', { name: 'Language' }).selectOption('de');
     await expect(page.locator('html')).toHaveAttribute('lang', 'de');
     await expect(firstCardTitle).toHaveText(germanTitle);
+
+    // Die Merkliste steht in Schritt 4.
+    await page.goto('/?schritt=merkliste');
     await expect(
       page.locator('.bookmark-list').locator('.bookmark-item__locale').first(),
     ).toContainText('English');

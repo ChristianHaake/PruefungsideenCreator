@@ -1,0 +1,1822 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>PrüfungsideenCreator – Arbeitsfläche (Prototyp)</title>
+<style>
+/* --- Design-Tokens aus src/styles/tokens.css (unveraendert uebernommen) --- */
+:root {
+  color-scheme: light dark;
+
+  --app-bg: #f4f2ef;
+  --surface: #ffffff;
+  --surface-subtle: #f8f6f3;
+  --surface-warm: #fff8ef;
+  --text: #24211e;
+  --text-muted: #5a524a;
+  --border: #d4cdc5;
+  --control-border: #766b5f;
+  --brand: #ff9000;
+  --on-brand: #24211e;
+  --primary: #b84a00;
+  --primary-hover: #943900;
+  --primary-soft: #fff0df;
+  --link: #b84a00;
+  --accent-text: #943900;
+  --success: #176b3a;
+  --success-soft: #edfbf2;
+  --warning: #5f4700;
+  --warning-soft: #fff8e8;
+  --danger: #b42318;
+  --danger-soft: #fef3f2;
+  --focus: #943900;
+  --on-primary: #ffffff;
+  --on-danger: #ffffff;
+  --on-inverse: #ffffff;
+  --backdrop: rgb(36 33 30 / 45%);
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --shadow-soft: 0 14px 36px rgb(36 33 30 / 8%);
+  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+    'Helvetica Neue', Arial, sans-serif;
+}
+
+/* Dark Mode nach Systemvorgabe. Werte sind gegen die jeweilige Flaeche gemessen. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --app-bg: #14110f;
+    --surface: #1e1a17;
+    --surface-subtle: #262120;
+    --surface-warm: #2b2521;
+    --text: #f4f1ec;
+    --text-muted: #c9c0b6;
+    --border: #4a423c;
+    --control-border: #8f8378;
+    --brand: #ff9000;
+    --on-brand: #241d12;
+    --primary: #b84a00;
+    --primary-hover: #c05200;
+    --primary-soft: #33200f;
+    --link: #ffb36b;
+    --accent-text: #ffb36b;
+    --success: #7ddba4;
+    --success-soft: #16281d;
+    --warning: #ffcf6b;
+    --warning-soft: #332a10;
+    --danger: #ff8f85;
+    --danger-soft: #3a1512;
+    --focus: #ffb36b;
+    --on-primary: #ffffff;
+    --on-danger: #2b0f0c;
+    --on-inverse: #14110f;
+    --backdrop: rgb(0 0 0 / 60%);
+    --shadow-soft: 0 14px 36px rgb(0 0 0 / 45%);
+  }
+}
+
+/* --- Prototyp-Layout --- */
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  max-width: 100%;
+}
+
+body {
+  background: var(--app-bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+h1, h2, h3, h4 { line-height: 1.25; margin: 0 0 0.4em; }
+h1 { font-size: 1.15rem; }
+h2 { font-size: 1.25rem; }
+h3 { font-size: 1.05rem; }
+p { margin: 0 0 0.7em; }
+
+a { color: var(--link); }
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  background: var(--surface);
+  color: var(--text);
+  padding: 0.6rem 1rem;
+  z-index: 100;
+}
+.skip-link:focus { left: 0.5rem; top: 0.5rem; }
+
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* --- Kopfzeile --- */
+.site-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.7rem clamp(0.75rem, 3vw, 2rem);
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.brand { display: flex; align-items: center; gap: 0.6rem; min-width: 0; }
+.brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px; height: 34px;
+  border-radius: var(--radius-sm);
+  background: var(--brand);
+  color: var(--on-brand);
+  font-weight: 700;
+  font-size: 0.8rem;
+  flex: none;
+}
+.brand-text { min-width: 0; }
+.brand-sub { display: block; color: var(--text-muted); font-size: 0.78rem; }
+.header-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+
+/* --- Kontextleiste (sticky) --- */
+.kontextleiste {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding: 0.6rem clamp(0.75rem, 3vw, 2rem);
+  background: var(--surface-subtle);
+  border-bottom: 1px solid var(--border);
+  box-shadow: 0 1px 0 rgb(36 33 30 / 6%);
+}
+
+.kontext { min-width: 0; flex: 1 1 18rem; }
+.kontext-label {
+  display: block;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.kontext-werte { font-weight: 600; font-size: 0.95rem; }
+
+.treffer {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.treffer strong { color: var(--text); }
+
+.kontext-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+
+/* --- Buttons --- */
+.btn {
+  min-height: 44px;
+  padding: 0.45rem 0.9rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--control-border);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.92rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.btn:hover { background: var(--surface-subtle); }
+.btn-primary {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
+  font-weight: 600;
+}
+.btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+.btn-ghost { background: transparent; }
+.btn-klein { min-height: 44px; font-size: 0.85rem; padding: 0.35rem 0.7rem; }
+.btn[disabled] { opacity: 0.5; cursor: not-allowed; }
+.btn[aria-pressed="true"] {
+  background: var(--success-soft);
+  border-color: var(--success);
+  color: var(--success);
+  font-weight: 600;
+}
+
+.icon-btn {
+  min-height: 44px;
+  min-width: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--control-border);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+.icon-btn:hover { background: var(--surface-subtle); }
+
+/* --- Projektmenue --- */
+.menu-wrap { position: relative; }
+.menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 15rem;
+  z-index: 50;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-soft);
+  padding: 0.35rem;
+}
+.menu[hidden] { display: none; }
+.menu button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  min-height: 44px;
+  padding: 0.5rem 0.7rem;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+.menu button:hover { background: var(--surface-subtle); }
+
+/* --- Schritt-Navigation --- */
+main { padding: 1rem clamp(0.75rem, 3vw, 2rem) 4rem; }
+
+.schritt-nav { margin-bottom: 1.25rem; }
+
+.tablist {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 0.5rem;
+}
+
+[role="tab"] {
+  min-height: 44px;
+  text-align: left;
+  padding: 0.55rem 0.8rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+[role="tab"]:hover { background: var(--surface-subtle); }
+[role="tab"][aria-selected="true"] {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  box-shadow: inset 0 0 0 1px var(--primary);
+}
+.tab-name { font-weight: 600; }
+.tab-status { font-size: 0.78rem; color: var(--text-muted); }
+[role="tab"][aria-selected="true"] .tab-status { color: var(--accent-text); }
+
+.url-hint {
+  margin: 0.6rem 0 0;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+.url-hint code {
+  background: var(--surface-warm);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0.05rem 0.3rem;
+}
+
+[role="tabpanel"] { margin-top: 1.25rem; }
+[role="tabpanel"]:focus { outline: none; }
+
+/* --- Panels & Karten --- */
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: clamp(0.85rem, 2vw, 1.4rem);
+  box-shadow: var(--shadow-soft);
+}
+.panel > h2 { margin-top: 0; }
+
+.hinweis {
+  background: var(--surface-warm);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--brand);
+  border-radius: var(--radius-sm);
+  padding: 0.6rem 0.8rem;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  margin-bottom: 1rem;
+}
+
+/* --- Formularraster Schritt 1 --- */
+.form-raster {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 1rem 1.4rem;
+}
+.feld { min-width: 0; }
+.feld > label, .feld-label {
+  display: block;
+  font-weight: 600;
+  font-size: 0.88rem;
+  margin-bottom: 0.3rem;
+}
+.feld-hint { display: block; font-size: 0.78rem; color: var(--text-muted); margin-bottom: 0.3rem; }
+input[type="text"], select, textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.5rem 0.65rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--control-border);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.92rem;
+}
+textarea { min-height: 7rem; resize: vertical; }
+fieldset { border: 1px solid var(--border); border-radius: var(--radius-md); padding: 0.7rem 0.9rem; margin: 0; min-width: 0; }
+legend { font-weight: 600; font-size: 0.88rem; padding: 0 0.35rem; }
+
+.choice-row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid var(--control-border);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+.choice:has(input:checked) { background: var(--primary-soft); border-color: var(--primary); font-weight: 600; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  font-size: 0.85rem;
+}
+.chip input { accent-color: var(--primary); }
+
+.badge {
+  display: inline-block;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: var(--primary-soft);
+  color: var(--accent-text);
+  border: 1px solid var(--border);
+}
+.badge-warn { background: var(--warning-soft); color: var(--warning); }
+.badge-ok { background: var(--success-soft); color: var(--success); }
+
+/* Schieberegler */
+.regler { display: grid; gap: 0.7rem; }
+.regler-item { min-width: 0; }
+.regler-kopf { display: flex; justify-content: space-between; gap: 0.5rem; font-size: 0.85rem; }
+.regler-kopf span:last-child { color: var(--text-muted); }
+.regler-pole { display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--text-muted); gap: 0.5rem; }
+input[type="range"] { width: 100%; min-height: 44px; accent-color: var(--primary); }
+
+/* --- Schritt 2: Filterzeile + Kartengitter --- */
+.filterzeile { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 1rem; }
+.filter-chip {
+  min-height: 44px;
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid var(--control-border);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.filter-chip[aria-pressed="true"] {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
+  font-weight: 600;
+}
+
+.kartenraster {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(20rem, 100%), 1fr));
+  gap: 1rem;
+  align-items: start; /* Karten werden NICHT auf gleiche Hoehe gestreckt */
+}
+
+.formatkarte {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-soft);
+  overflow: hidden;
+  min-width: 0;
+}
+
+.karte-kategorie {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.45rem 0.9rem;
+  background: var(--surface-subtle);
+  border-bottom: 1px solid var(--border);
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+.karte-body { padding: 0.9rem; display: grid; gap: 0.6rem; }
+.karte-body h3 { margin: 0; }
+
+.fit-zeile { display: grid; gap: 0.25rem; }
+.fit-label { font-size: 0.8rem; color: var(--text-muted); }
+.fit-label strong { color: var(--text); font-size: 0.95rem; }
+.fit-schiene {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+.fit-fuellung { height: 100%; background: var(--primary); }
+
+.karte-beschreibung {
+  font-size: 0.9rem;
+  color: var(--text);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.grundliste { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.3rem; }
+.grundliste li { display: flex; gap: 0.45rem; font-size: 0.85rem; align-items: flex-start; }
+.grundliste .ok { color: var(--success); flex: none; }
+.grundliste .warn { color: var(--warning); flex: none; }
+
+.kopplung {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  border-top: 1px dashed var(--border);
+  padding-top: 0.5rem;
+}
+
+.karte-aktionen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0.75rem 0.9rem;
+  background: var(--surface-subtle);
+  border-top: 1px solid var(--border);
+}
+
+.overflow { position: relative; margin-left: auto; }
+.overflow > summary {
+  list-style: none;
+  min-height: 44px;
+  min-width: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--control-border);
+  background: var(--surface);
+  cursor: pointer;
+}
+.overflow > summary::-webkit-details-marker { display: none; }
+.overflow[open] > summary { background: var(--surface-warm); }
+.overflow-menu {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 6px);
+  min-width: 14rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-soft);
+  padding: 0.3rem;
+  z-index: 20;
+}
+.overflow-menu button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  min-height: 44px;
+  padding: 0.45rem 0.6rem;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.87rem;
+  cursor: pointer;
+}
+.overflow-menu button:hover { background: var(--surface-subtle); }
+
+/* Glossar-Begriffe im Fliesstext */
+.glossar-begriff {
+  font: inherit;
+  font-size: inherit;
+  padding: 0 0.1rem;
+  border: 0;
+  border-bottom: 1px dotted var(--link);
+  background: transparent;
+  color: var(--link);
+  cursor: pointer;
+  text-align: left;
+}
+.glossar-begriff:hover { color: var(--accent-text); }
+
+/* --- Schritt 3: Remix --- */
+.remix-raster { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr)); }
+.matrix-wrap { min-width: 0; }
+.matrix {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.3rem;
+}
+.matrix-kopf {
+  font-size: 0.72rem;
+  text-align: center;
+  color: var(--text-muted);
+  padding: 0.2rem;
+}
+.matrix-kopf strong { display: block; color: var(--text); font-size: 0.78rem; }
+.matrix-zug {
+  min-height: 44px;
+  padding: 0.25rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  font: inherit;
+  font-size: 0.68rem;
+  line-height: 1.25;
+  color: var(--text);
+  cursor: pointer;
+  text-align: left;
+}
+.matrix-zug:hover { border-color: var(--control-border); }
+.matrix-zug[aria-pressed="true"] {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  font-weight: 600;
+}
+.matrix-zug code { display: block; font-size: 0.62rem; color: var(--text-muted); }
+
+.ergebnis {
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 0.8rem;
+  font-size: 0.88rem;
+}
+.ergebnis h4 { font-size: 0.9rem; margin: 0.6rem 0 0.25rem; }
+.ergebnis h4:first-child { margin-top: 0; }
+
+/* --- Schritt 4: Merkliste --- */
+.merkliste { list-style: none; margin: 0 0 1.2rem; padding: 0; display: grid; gap: 0.7rem; }
+.merkeintrag {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+.merkeintrag-head { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: baseline; justify-content: space-between; }
+.merkeintrag h3 { margin: 0; font-size: 0.98rem; }
+.merkeintrag p { margin: 0; font-size: 0.87rem; color: var(--text-muted); }
+.merkeintrag-aktionen { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+.export-zeile {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-subtle);
+  margin-bottom: 1.2rem;
+}
+
+details.aufschluessel > summary {
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+  font-size: 0.95rem;
+  list-style: none;
+}
+details.aufschluessel > summary::-webkit-details-marker { display: none; }
+details.aufschluessel > summary::before {
+  content: "";
+  width: 0; height: 0;
+  border-left: 6px solid var(--text-muted);
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
+  transition: transform 120ms ease;
+}
+details.aufschluessel[open] > summary::before { transform: rotate(90deg); }
+.aufschluessel-inhalt { padding-top: 0.6rem; font-size: 0.9rem; }
+.pdca-liste { display: grid; gap: 0.6rem; margin: 0; padding: 0; list-style: none; }
+.pdca-liste li { border-left: 3px solid var(--brand); padding-left: 0.7rem; }
+.pdca-liste strong { display: block; }
+
+/* --- Dialoge --- */
+dialog {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--text);
+  padding: 0;
+  max-width: min(46rem, 94vw);
+  width: 100%;
+  box-shadow: var(--shadow-soft);
+}
+dialog::backdrop { background: var(--backdrop); }
+.dialog-kopf {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.8rem;
+  padding: 0.9rem 1rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-subtle);
+  position: sticky;
+  top: 0;
+}
+.dialog-kopf h2 { margin: 0; font-size: 1.05rem; }
+.dialog-body { padding: 1rem; max-height: min(70vh, 40rem); overflow: auto; }
+.dialog-body h3 {
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  margin: 1.1rem 0 0.3rem;
+}
+.dialog-body h3:first-child { margin-top: 0; }
+.dialog-body ul { margin: 0 0 0.4rem; padding-left: 1.2rem; }
+.dialog-body li { margin-bottom: 0.25rem; }
+
+/* Glossar-Panel (rechts) */
+dialog.glossar-panel {
+  position: fixed;
+  inset: 0 0 0 auto;
+  margin: 0;
+  height: 100%;
+  max-height: 100%;
+  width: min(26rem, 94vw);
+  max-width: min(26rem, 94vw);
+  border-radius: 0;
+  border-left: 1px solid var(--border);
+}
+.glossar-liste { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
+.glossar-liste li { border: 1px solid var(--border); border-radius: var(--radius-md); padding: 0.6rem 0.75rem; }
+.glossar-liste li[hidden] { display: none; }
+.glossar-liste dt { font-weight: 600; margin-bottom: 0.2rem; }
+.glossar-liste dd { margin: 0; font-size: 0.87rem; color: var(--text-muted); }
+.glossar-liste mark { background: var(--primary-soft); color: var(--accent-text); }
+.leer { color: var(--text-muted); font-size: 0.9rem; }
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 1.2rem;
+  transform: translateX(-50%);
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 0.6rem 1rem;
+  box-shadow: var(--shadow-soft);
+  font-size: 0.9rem;
+  z-index: 90;
+}
+.toast[hidden] { display: none; }
+
+@media (max-width: 30rem) {
+  .matrix { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .matrix-kopf { display: none; }
+}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#inhalt">Zum Hauptinhalt springen</a>
+
+<header class="site-header">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true">PIC</span>
+    <span class="brand-text">
+      <h1>PrüfungsideenCreator</h1>
+      <span class="brand-sub">Arbeitsfläche – Prototyp für die Abnahme</span>
+    </span>
+  </div>
+  <div class="header-actions">
+    <button type="button" class="btn btn-ghost" id="glossar-oeffnen" aria-haspopup="dialog">
+      Glossar A–Z
+    </button>
+  </div>
+</header>
+
+<section class="kontextleiste" aria-label="Kontextleiste">
+  <div class="kontext">
+    <span class="kontext-label">Aktueller Kontext</span>
+    <span class="kontext-werte">Oberschule · Deutsch · Jg. 8 · Kurzgeschichten</span>
+  </div>
+  <p class="treffer"><strong>20 von 33 passend</strong></p>
+  <div class="kontext-actions">
+    <button type="button" class="btn" id="btn-undo" title="Rückgängig (Strg/Cmd+Z)">Rückgängig</button>
+    <button type="button" class="btn" id="btn-redo" title="Wiederholen (Strg/Cmd+Umschalt+Z)" disabled>Wiederholen</button>
+    <div class="menu-wrap">
+      <button type="button" class="btn" id="btn-projekt" aria-haspopup="true" aria-expanded="false" aria-controls="projekt-menu">Projekt</button>
+      <div class="menu" id="projekt-menu" hidden>
+        <button type="button">Projekt laden …</button>
+        <button type="button">Beispiel laden …</button>
+        <button type="button">Projekt speichern (.pruefungsideen)</button>
+        <button type="button">Zurücksetzen</button>
+      </div>
+    </div>
+    <button type="button" class="btn btn-primary" id="btn-exportieren">Exportieren</button>
+  </div>
+</section>
+
+<main id="inhalt">
+  <nav class="schritt-nav" aria-label="Schritt-Navigation">
+    <div class="tablist" role="tablist" aria-label="Planungsschritte">
+      <button type="button" role="tab" id="tab-rahmen" aria-controls="panel-rahmen" aria-selected="true" tabindex="0" data-schritt="rahmen">
+        <span class="tab-name">Rahmen</span>
+        <span class="tab-status">4 Angaben gesetzt</span>
+      </button>
+      <button type="button" role="tab" id="tab-formate" aria-controls="panel-formate" aria-selected="false" tabindex="-1" data-schritt="formate">
+        <span class="tab-name">Formate</span>
+        <span class="tab-status">20 von 33 passend</span>
+      </button>
+      <button type="button" role="tab" id="tab-remix" aria-controls="panel-remix" aria-selected="false" tabindex="-1" data-schritt="remix">
+        <span class="tab-name">Remix</span>
+        <span class="tab-status">Aufgabe eingegeben</span>
+      </button>
+      <button type="button" role="tab" id="tab-merkliste" aria-controls="panel-merkliste" aria-selected="false" tabindex="-1" data-schritt="merkliste">
+        <span class="tab-name">Merkliste</span>
+        <span class="tab-status">3 Einträge</span>
+      </button>
+    </div>
+    <p class="url-hint">Der Schritt steht künftig in der Adresse, z. B. <code>?schritt=formate</code> – in diesem Prototyp ohne Serverwechsel.</p>
+  </nav>
+
+  <!-- ============ Schritt 1: Rahmen ============ -->
+  <section role="tabpanel" id="panel-rahmen" aria-labelledby="tab-rahmen" tabindex="0">
+    <div class="panel">
+      <h2>Rahmen</h2>
+      <p class="hinweis">
+        Grundlage: Kerncurriculum Deutsch (Sekundarstufe I) der Oberschule. Der Erlassrahmen unten gilt für die gewählte Schulform.
+      </p>
+
+      <div class="form-raster">
+        <div class="feld">
+          <label for="f-schulform">Schulform</label>
+          <select id="f-schulform">
+            <option selected>Oberschule</option>
+            <option>Hauptschule</option>
+            <option>Realschule</option>
+            <option>Gymnasium (Jg. 5–10)</option>
+            <option>Integrierte Gesamtschule (IGS, Jg. 5–10)</option>
+            <option>Grundschule</option>
+            <option>Gymnasiale Oberstufe (Jg. 11–13)</option>
+          </select>
+        </div>
+
+        <div class="feld">
+          <label for="f-fach">Fach</label>
+          <select id="f-fach">
+            <option selected>Deutsch</option>
+            <option>Mathematik</option>
+            <option>Englisch</option>
+            <option>Geschichte</option>
+          </select>
+        </div>
+
+        <div class="feld">
+          <label for="f-jahrgang">Jahrgang</label>
+          <select id="f-jahrgang">
+            <option>Jg. 5</option>
+            <option>Jg. 6</option>
+            <option>Jg. 7</option>
+            <option selected>Jg. 8</option>
+            <option>Jg. 9</option>
+            <option>Jg. 10</option>
+          </select>
+        </div>
+
+        <div class="feld">
+          <label for="f-thema">Thema / Unterrichtseinheit</label>
+          <input type="text" id="f-thema" value="Kurzgeschichten" placeholder="z. B. Kurzgeschichten, Lineare Funktionen, Klimawandel" />
+        </div>
+
+        <fieldset class="feld">
+          <legend>Ansprache in Aufgabenimpulsen für Lernende</legend>
+          <div class="choice-row">
+            <label class="choice"><input type="radio" name="ansprache" value="du" checked /> du / ihr (Sek I / GS)</label>
+            <label class="choice"><input type="radio" name="ansprache" value="sie" /> Sie (Oberstufe / formal)</label>
+          </div>
+        </fieldset>
+
+        <fieldset class="feld">
+          <legend>Kompetenzbereiche des Kerncurriculums (Mehrfachwahl)</legend>
+          <span class="feld-hint">Grundlage: Kerncurriculum Deutsch Sekundarstufe I</span>
+          <div class="chips">
+            <label class="chip"><input type="checkbox" checked /> Sprechen und Zuhören</label>
+            <label class="chip"><input type="checkbox" /> Schreiben</label>
+            <label class="chip"><input type="checkbox" checked /> Lesen – mit Texten und Medien umgehen</label>
+            <label class="chip"><input type="checkbox" /> Sprache und Sprachgebrauch untersuchen</label>
+          </div>
+        </fieldset>
+
+        <fieldset class="feld">
+          <legend>Zukunftskompetenzen (4K)</legend>
+          <div class="chips">
+            <label class="chip"><input type="checkbox" checked /> Kritisches Denken</label>
+            <label class="chip"><input type="checkbox" checked /> Kreativität</label>
+            <label class="chip"><input type="checkbox" /> Kommunikation</label>
+            <label class="chip"><input type="checkbox" /> Kollaboration</label>
+          </div>
+        </fieldset>
+
+        <div class="feld">
+          <label for="f-zeit">Zeitrahmen</label>
+          <select id="f-zeit">
+            <option>1–2 Stunden</option>
+            <option selected>bis 2 Wochen</option>
+            <option>Projekt</option>
+          </select>
+        </div>
+
+        <div class="feld">
+          <label for="f-sozialform">Sozialform</label>
+          <select id="f-sozialform">
+            <option>Einzeln</option>
+            <option>Gruppe</option>
+            <option selected>Offen</option>
+          </select>
+        </div>
+
+        <div class="feld">
+          <label for="f-technik">Technik in der Lerngruppe</label>
+          <select id="f-technik">
+            <option>Analog</option>
+            <option selected>Tablets / Smartphones</option>
+            <option>Laptops / PC</option>
+          </select>
+        </div>
+
+        <fieldset class="feld">
+          <legend>Rolle der KI (WOMIT? – Setzung)</legend>
+          <span class="feld-hint">Je offener KI genutzt wird, desto verbindlicher muss die Evidenz sein (Kopplung).</span>
+          <div class="choice-row">
+            <label class="choice"><input type="radio" name="kirolle" value="K01" /> K 01 – Ohne KI</label>
+            <label class="choice"><input type="radio" name="kirolle" value="K02" /> K 02 – KI als Tutor</label>
+            <label class="choice"><input type="radio" name="kirolle" value="K03" checked /> K 03 – KI als Sparringspartner</label>
+            <label class="choice"><input type="radio" name="kirolle" value="K04" /> K 04 – KI als Gegenstand</label>
+          </div>
+        </fieldset>
+
+        <fieldset class="feld">
+          <legend>Agile Arbeitsweise (optional)</legend>
+          <div class="chips">
+            <label class="chip"><input type="checkbox" /> Kanban-Board</label>
+            <label class="chip"><input type="checkbox" /> EduScrum</label>
+            <label class="chip"><input type="checkbox" /> Design Thinking</label>
+          </div>
+        </fieldset>
+
+        <fieldset class="feld" style="grid-column: 1 / -1;">
+          <legend>Schieberegler-Modell der Aufgabengestaltung</legend>
+          <span class="feld-hint">Links traditionell, rechts zukunftsorientiert (Haake &amp; Hegermann 2025, nach Krommer). Die Regler beeinflussen Sortierung und KI-Prompts.</span>
+          <div class="regler">
+            <div class="regler-item">
+              <div class="regler-kopf"><span>Zeitstruktur</span><span>2 von 4</span></div>
+              <input type="range" min="0" max="4" value="2" aria-label="Zeitstruktur: Feste Bearbeitungszeiten bis flexible Zeitfenster und Meilensteine" />
+              <div class="regler-pole"><span>Feste Bearbeitungszeiten</span><span>Flexible Zeitfenster und Meilensteine</span></div>
+            </div>
+            <div class="regler-item">
+              <div class="regler-kopf"><span>Arbeitsumgebung</span><span>2 von 4</span></div>
+              <input type="range" min="0" max="4" value="2" aria-label="Arbeitsumgebung: Klassenraum bis hybride Arbeitsumgebungen" />
+              <div class="regler-pole"><span>Klassenraum</span><span>Hybride Arbeitsumgebungen</span></div>
+            </div>
+            <div class="regler-item">
+              <div class="regler-kopf"><span>Hilfsmittel</span><span>2 von 4</span></div>
+              <input type="range" min="0" max="4" value="2" aria-label="Hilfsmittel: Keine oder begrenzte Hilfsmittel bis erweiterte digitale Werkzeuge inklusive KI" />
+              <div class="regler-pole"><span>Keine oder begrenzte Hilfsmittel</span><span>Erweiterte digitale Werkzeuge inkl. KI</span></div>
+            </div>
+            <div class="regler-item">
+              <div class="regler-kopf"><span>Produktformate</span><span>2 von 4</span></div>
+              <input type="range" min="0" max="4" value="2" aria-label="Produktformate: Standardisierte Textprodukte bis multimodale Ergebnisse" />
+              <div class="regler-pole"><span>Standardisierte Textprodukte</span><span>Multimodale Ergebnisse</span></div>
+            </div>
+            <div class="regler-item">
+              <div class="regler-kopf"><span>Arbeitsweise</span><span>2 von 4</span></div>
+              <input type="range" min="0" max="4" value="2" aria-label="Arbeitsweise: Einzelarbeit bis kollaborative Teams und agile Methoden" />
+              <div class="regler-pole"><span>Einzelarbeit</span><span>Kollaborative Teams, agile Methoden</span></div>
+            </div>
+            <div class="regler-item">
+              <div class="regler-kopf"><span>Aufsicht und Steuerung</span><span>2 von 4</span></div>
+              <input type="range" min="0" max="4" value="2" aria-label="Aufsicht und Steuerung: Enge Lehrkraftsteuerung bis Selbstorganisation mit Check-ins" />
+              <div class="regler-pole"><span>Enge Lehrkraftsteuerung</span><span>Selbstorganisation mit Check-ins</span></div>
+            </div>
+            <div class="regler-item">
+              <div class="regler-kopf"><span>Strukturierung</span><span>2 von 4</span></div>
+              <input type="range" min="0" max="4" value="2" aria-label="Strukturierung: Vorgegebene Aufgabenstruktur bis Lernende als Mitgestaltende" />
+              <div class="regler-pole"><span>Vorgegebene Aufgabenstruktur</span><span>Lernende als Mitgestaltende (Co-Design)</span></div>
+            </div>
+            <div class="regler-item">
+              <div class="regler-kopf"><span>Methoden</span><span>2 von 4</span></div>
+              <input type="range" min="0" max="4" value="2" aria-label="Methoden: Analoge Arbeitsweisen bis digitale und hybride Methoden" />
+              <div class="regler-pole"><span>Analoge Arbeitsweisen</span><span>Digitale und hybride Methoden</span></div>
+            </div>
+            <div class="regler-item">
+              <div class="regler-kopf"><span>Lernpfade</span><span>2 von 4</span></div>
+              <input type="range" min="0" max="4" value="2" aria-label="Lernpfade: Einheitliche Aufgaben für alle bis differenzierte Wahlwege mit Feedbackzyklen" />
+              <div class="regler-pole"><span>Einheitliche Aufgaben für alle</span><span>Differenzierte Wahlwege mit Feedbackzyklen</span></div>
+            </div>
+            <div class="regler-item">
+              <div class="regler-kopf"><span>Feedbacksysteme</span><span>2 von 4</span></div>
+              <input type="range" min="0" max="4" value="2" aria-label="Feedbacksysteme: Lehrkräftezentrierte Rückmeldung bis Peer-Reviews sowie Selbst- und Lehrkräftefeedback" />
+              <div class="regler-pole"><span>Lehrkräftezentrierte Rückmeldung</span><span>Peer-Reviews, Selbst- und Lehrkräftefeedback</span></div>
+            </div>
+          </div>
+        </fieldset>
+      </div>
+
+      <details class="aufschluessel" style="margin-top: 1.2rem;">
+        <summary>
+          Erlassrahmen
+          <span class="badge">Deutsch: bis zur Hälfte ersetzbar (im WPK außer 2. FS: alle)</span>
+        </summary>
+        <div class="aufschluessel-inhalt">
+          <p>
+            Grundsatzerlasse für Haupt-, Real- und Oberschule (RdErl. d. MK v. 18.08.2026, SVBl. S. 487/498/509,
+            in Kraft seit 01.08.2026, Nr. 6.6): Verbindliche schriftliche Leistungsnachweise können auf Beschluss der
+            Fachkonferenz durch alternative Leistungsnachweise ersetzt werden – entweder schriftlich/fachpraktisch
+            dokumentiert und mündlich präsentiert oder als Leistungsnachweis mit explizit zugelassenen Hilfsmitteln
+            (z. B. Internetrecherche oder KI-Tools).
+          </p>
+          <p>
+            Entscheidung durch Beschluss der Fachkonferenz (Nr. 6.6); sie regelt auch zugelassene Hilfsmittel und KI-Tools.
+            Hinweis: In den „übrigen Fächern“ (außer Musik, Kunst, Informatik und WPK) ist bei nur einstündigem oder
+            halbjährigem Unterricht kein Ersatz möglich. Die neue Gesamtzahl schriftlicher Nachweise (Nr. 6.5) gilt ab 01.08.2027.
+            Ab 01.08.2027 ersetzt auch im Fach Deutsch eine Sprechprüfung einen schriftlichen Leistungsnachweis je
+            Doppelschuljahrgang (optional je Schuljahrgang).
+          </p>
+          <p class="leer">
+            Alternative Formate lassen sich als fachspezifische Leistung (Mitarbeitsnote) oder – im Rahmen des jeweiligen
+            Erlasses – als Ersatz schriftlicher Lernkontrollen nutzen. Maßgeblich sind der geltende Erlass, das
+            Kerncurriculum und die Beschlüsse von Gesamtkonferenz (§ 34 Abs. 2 Nr. 5 NSchG) und Fachkonferenz
+            (§ 35 Abs. 1 NSchG).
+          </p>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- ============ Schritt 2: Formate ============ -->
+  <section role="tabpanel" id="panel-formate" aria-labelledby="tab-formate" tabindex="0" hidden>
+    <div class="panel">
+      <h2>Formate</h2>
+      <div class="filterzeile" role="group" aria-label="Produktdimension filtern">
+        <button type="button" class="filter-chip" aria-pressed="true" data-kategorie="alle">Alle</button>
+        <button type="button" class="filter-chip" aria-pressed="false" data-kategorie="tx">Textprodukte</button>
+        <button type="button" class="filter-chip" aria-pressed="false" data-kategorie="au">Audioprodukte</button>
+        <button type="button" class="filter-chip" aria-pressed="false" data-kategorie="vi">Videoprodukte</button>
+        <button type="button" class="filter-chip" aria-pressed="false" data-kategorie="pr">Präsentations- und Darstellungsformen</button>
+      </div>
+
+      <div class="kartenraster" id="kartenraster">
+
+        <article class="formatkarte" data-kategorie="tx" data-format="rede">
+          <div class="karte-kategorie">
+            <span>Textprodukte</span>
+            <span class="badge">E 01 / E 02</span>
+          </div>
+          <div class="karte-body">
+            <h3>Eine Rede schreiben</h3>
+            <div class="fit-zeile">
+              <span class="fit-label">Passung: <strong>92 %</strong></span>
+              <div class="fit-schiene" role="progressbar" aria-label="Passung für Eine Rede schreiben" aria-valuemin="0" aria-valuemax="100" aria-valuenow="92">
+                <div class="fit-fuellung" style="width: 92%"></div>
+              </div>
+            </div>
+            <p class="karte-beschreibung">
+              Lernende verfassen eine situations- und adressatenbezogene Rede (z. B. Parlaments-, Gerichts-, Fest- oder
+              Impulsrede), stützen sie auf fachliche Argumente und tragen sie frei vor.
+            </p>
+            <ul class="grundliste">
+              <li><span class="ok" aria-hidden="true">✓</span><span>Sehr bewährt im Fach Deutsch</span></li>
+              <li><span class="ok" aria-hidden="true">✓</span><span>Passt zur Setzung „KI als Sparringspartner“</span></li>
+              <li><span class="warn" aria-hidden="true">!</span><span>Primär als Einzelformat angelegt</span></li>
+            </ul>
+            <p class="kopplung">
+              <strong><button type="button" class="glossar-begriff" data-begriff="eigen">Eigenleistung</button> sichtbar durch:</strong>
+              E 01 Echtzeit-Evidenz, E 02 Prozess-Evidenz
+            </p>
+          </div>
+          <div class="karte-aktionen">
+            <button type="button" class="btn btn-primary" data-merken="Eine Rede schreiben" aria-pressed="false">Merken</button>
+            <button type="button" class="btn btn-klein" data-details="rede">Details</button>
+            <details class="overflow">
+              <summary aria-label="Weitere Aktionen für Eine Rede schreiben">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <circle cx="5" cy="12" r="2" /><circle cx="12" cy="12" r="2" /><circle cx="19" cy="12" r="2" />
+                </svg>
+              </summary>
+              <div class="overflow-menu">
+                <button type="button">Prompt für KI</button>
+                <button type="button">Bewertungsbogen (.json)</button>
+                <button type="button">fbg.haak3.de öffnen</button>
+              </div>
+            </details>
+          </div>
+        </article>
+
+        <article class="formatkarte" data-kategorie="au" data-format="pod">
+          <div class="karte-kategorie">
+            <span>Audioprodukte</span>
+            <span class="badge">E 04 / E 02</span>
+          </div>
+          <div class="karte-body">
+            <h3>Podcast</h3>
+            <div class="fit-zeile">
+              <span class="fit-label">Passung: <strong>81 %</strong></span>
+              <div class="fit-schiene" role="progressbar" aria-label="Passung für Podcast" aria-valuemin="0" aria-valuemax="100" aria-valuenow="81">
+                <div class="fit-fuellung" style="width: 81%"></div>
+              </div>
+            </div>
+            <p class="karte-beschreibung">
+              Eine strukturierte Audiofolge (Fachgespräch, Experteninterview oder Feature), in der Lernende ein Thema aus
+              mehreren Perspektiven frei sprechend hörbar machen.
+            </p>
+            <ul class="grundliste">
+              <li><span class="ok" aria-hidden="true">✓</span><span>Sehr bewährt im Fach Deutsch</span></li>
+              <li><span class="warn" aria-hidden="true">!</span><span>Setzt Tablets oder Smartphones voraus</span></li>
+              <li><span class="ok" aria-hidden="true">✓</span><span>Fördert Kreativität, Kommunikation, Kritisches Denken</span></li>
+            </ul>
+            <p class="kopplung">
+              <strong><button type="button" class="glossar-begriff" data-begriff="eigen">Eigenleistung</button> sichtbar durch:</strong>
+              E 04 Verkörperte Evidenz, E 02 Prozess-Evidenz
+            </p>
+          </div>
+          <div class="karte-aktionen">
+            <button type="button" class="btn btn-primary" data-merken="Podcast" aria-pressed="false">Merken</button>
+            <button type="button" class="btn btn-klein" data-details="pod">Details</button>
+            <details class="overflow">
+              <summary aria-label="Weitere Aktionen für Podcast">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <circle cx="5" cy="12" r="2" /><circle cx="12" cy="12" r="2" /><circle cx="19" cy="12" r="2" />
+                </svg>
+              </summary>
+              <div class="overflow-menu">
+                <button type="button">Prompt für KI</button>
+                <button type="button">Bewertungsbogen (.json)</button>
+                <button type="button">fbg.haak3.de öffnen</button>
+              </div>
+            </details>
+          </div>
+        </article>
+
+        <article class="formatkarte" data-kategorie="pr" data-format="deb">
+          <div class="karte-kategorie">
+            <span>Präsentations- und Darstellungsformen</span>
+            <span class="badge">E 01 / E 02</span>
+          </div>
+          <div class="karte-body">
+            <h3>Debatte</h3>
+            <div class="fit-zeile">
+              <span class="fit-label">Passung: <strong>74 %</strong></span>
+              <div class="fit-schiene" role="progressbar" aria-label="Passung für Debatte" aria-valuemin="0" aria-valuemax="100" aria-valuenow="74">
+                <div class="fit-fuellung" style="width: 74%"></div>
+              </div>
+            </div>
+            <p class="karte-beschreibung">
+              Strukturierter mündlicher Meinungsstreit zu einer präzisen Entscheidungsfrage mit klaren Redezeiten,
+              Rollen (Pro / Contra) und kriteriengeleiteter Auswertung.
+            </p>
+            <ul class="grundliste">
+              <li><span class="ok" aria-hidden="true">✓</span><span>Sehr bewährt im Fach Deutsch</span></li>
+              <li><span class="ok" aria-hidden="true">✓</span><span>Passt zur Setzung „KI als Sparringspartner“</span></li>
+              <li><span class="warn" aria-hidden="true">!</span><span>Primär als Gruppenformat angelegt</span></li>
+            </ul>
+            <p class="kopplung">
+              <strong><button type="button" class="glossar-begriff" data-begriff="kopplung">Kopplung</button>:</strong>
+              <button type="button" class="glossar-begriff" data-begriff="setzung">Setzung</button> „KI als Sparringspartner“
+              ist durch E 01 Echtzeit-Evidenz und E 02 Prozess-Evidenz gedeckt.
+            </p>
+          </div>
+          <div class="karte-aktionen">
+            <button type="button" class="btn btn-primary" data-merken="Debatte" aria-pressed="false">Merken</button>
+            <button type="button" class="btn btn-klein" data-details="deb">Details</button>
+            <details class="overflow">
+              <summary aria-label="Weitere Aktionen für Debatte">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <circle cx="5" cy="12" r="2" /><circle cx="12" cy="12" r="2" /><circle cx="19" cy="12" r="2" />
+                </svg>
+              </summary>
+              <div class="overflow-menu">
+                <button type="button">Prompt für KI</button>
+                <button type="button">Bewertungsbogen (.json)</button>
+                <button type="button">fbg.haak3.de öffnen</button>
+              </div>
+            </details>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ Schritt 3: Remix ============ -->
+  <section role="tabpanel" id="panel-remix" aria-labelledby="tab-remix" tabindex="0" hidden>
+    <div class="panel">
+      <h2>Remix</h2>
+      <p class="hinweis">
+        Füge eine bisherige Aufgabe ein. Die Werkstatt prüft lokal die KI-Anfälligkeit und baut sie mit deiner
+        KI-Setzung (links), einem Zug im Kern und einem Zug in WORAN um.
+      </p>
+
+      <div class="remix-raster">
+        <div>
+          <div class="feld">
+            <label for="remix-aufgabe">Bisherige Aufgabe im Wortlaut</label>
+            <textarea id="remix-aufgabe">Verfasse eine Erörterung zum Thema Handyverbot an Schulen. Abgabe in zwei Wochen.</textarea>
+          </div>
+          <div class="feld" style="margin-top: 0.9rem;">
+            <label for="remix-kern">Kernleistung (optional, ein Satz)</label>
+            <input type="text" id="remix-kern" placeholder="Was sollen Lernende können, das ihnen keine KI abnehmen soll?" />
+          </div>
+
+          <h3 style="margin-top: 1.2rem; font-size: 0.95rem;">5×4-Matrix: Züge direkt wählen</h3>
+          <p class="feld-hint">Ein Klick wählt den Zug. Ein erneuter Klick auf einen gewählten Zug kehrt zur automatischen Auswahl zurück.</p>
+          <div class="matrix-wrap">
+            <div class="matrix" id="matrix" role="group" aria-label="Aufgaben-Remix 5×4-Matrix"></div>
+          </div>
+
+          <div style="margin-top: 1rem; display: flex; flex-wrap: wrap; gap: 0.5rem;">
+            <button type="button" class="btn btn-primary">Stresstest &amp; Remix lokal erzeugen</button>
+            <button type="button" class="btn">Prompt für Schul-KI kopieren</button>
+          </div>
+        </div>
+
+        <div>
+          <h3 style="font-size: 0.95rem;">Ergebnis des lokalen Aufgaben-Remix</h3>
+          <div class="ergebnis" aria-live="polite">
+            <h4>1. Lokaler Stresstest</h4>
+            <p>KI-Anfälligkeit: mittel. Ohne Unterrichtskontext löst ein Sprachmodell die Erörterung in wenigen Sekunden – die Aufgabe braucht einen Umbau.</p>
+            <h4>2. Kernleistung</h4>
+            <p>Lernende prüfen Argumente am Textbeleg und begründen eine eigene Position – nicht nur formulieren.</p>
+            <h4>3. Bausteine (Aufgaben-Remix 5×4)</h4>
+            <p>
+              Zug im Kern: Z 04 – Nachweisen · Zug in WORAN: E 01 Echtzeit-Evidenz ·
+              Setzung (WOMIT): K 03 – KI als Sparringspartner
+            </p>
+            <h4>Kopplungs-Check</h4>
+            <p>bestanden: Die KI-Öffnung ist durch Echtzeit- und Prozess-Evidenz sehr gut abgesichert.</p>
+            <h4>4. Umgebaute Aufgabenstellung (mit den 3 Konstanten)</h4>
+            <p>
+              Halte deine Position zu „Handyverbot an Schulen“ in einem dreiminütigen Fachgespräch. Nutze die KI als
+              Sparringspartner für Gegenargumente und markiere, welche Quelle deine Position stützt. Kriterientransparenz,
+              Quellen-/KI-Transparenz und gesicherte Eigenleistung gelten.
+            </p>
+          </div>
+
+          <div class="feld" style="margin-top: 1rem;">
+            <label for="remix-ki-einfuegen">Antwort deiner Schul-KI hier einfügen (bleibt lokal im Browser)</label>
+            <textarea id="remix-ki-einfuegen" placeholder="Füge hier die Ausarbeitung aus telli, Fobizz, ChatGPT oder Claude ein …"></textarea>
+          </div>
+          <div style="margin-top: 0.6rem; display: flex; flex-wrap: wrap; gap: 0.5rem;">
+            <button type="button" class="btn">KI-Ergebnis auf Merkliste übernehmen</button>
+            <button type="button" class="btn btn-klein">Auf Merkliste speichern</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ Schritt 4: Merkliste ============ -->
+  <section role="tabpanel" id="panel-merkliste" aria-labelledby="tab-merkliste" tabindex="0" hidden>
+    <div class="panel">
+      <h2>Merkliste</h2>
+      <p class="hinweis">
+        Mit „Merken“ auf einer Karte oder im Aufgaben-Remix legst du Entwürfe für die Fachkonferenz hier ab.
+      </p>
+
+      <ul class="merkliste">
+        <li class="merkeintrag">
+          <div class="merkeintrag-head">
+            <h3>Eine Rede schreiben</h3>
+            <span class="badge">Format</span>
+          </div>
+          <p>Kontext: Oberschule, Jg. 8, Deutsch, Kurzgeschichten · Passung 92 %</p>
+          <div class="merkeintrag-aktionen">
+            <button type="button" class="btn btn-klein">Kopieren</button>
+            <button type="button" class="btn btn-klein">Entfernen</button>
+          </div>
+        </li>
+        <li class="merkeintrag">
+          <div class="merkeintrag-head">
+            <h3>Podcast</h3>
+            <span class="badge">Format</span>
+          </div>
+          <p>Kontext: Oberschule, Jg. 8, Deutsch, Kurzgeschichten · Passung 81 %</p>
+          <div class="merkeintrag-aktionen">
+            <button type="button" class="btn btn-klein">Kopieren</button>
+            <button type="button" class="btn btn-klein">Entfernen</button>
+          </div>
+        </li>
+        <li class="merkeintrag">
+          <div class="merkeintrag-head">
+            <h3>KI-Remix: Erörterung „Handyverbot an Schulen“</h3>
+            <span class="badge badge-warn">Entwurf</span>
+          </div>
+          <p>Kontext: Oberschule, Jg. 8, Deutsch · Kern: Z 04 – Nachweisen · Evidenz: E 01 Echtzeit-Evidenz</p>
+          <div class="merkeintrag-aktionen">
+            <button type="button" class="btn btn-klein">Kopieren</button>
+            <button type="button" class="btn btn-klein">Entfernen</button>
+          </div>
+        </li>
+      </ul>
+
+      <div class="export-zeile" role="group" aria-label="Export der Merkliste">
+        <button type="button" class="btn">Alle als Text kopieren</button>
+        <button type="button" class="btn">Als PDF drucken (Merkliste)</button>
+        <button type="button" class="btn">Als Markdown exportieren (.md)</button>
+        <button type="button" class="btn">Projektdatei exportieren (.pruefungsideen)</button>
+      </div>
+
+      <details class="aufschluessel">
+        <summary>An der Schule verankern (PDCA)</summary>
+        <div class="aufschluessel-inhalt">
+          <p>
+            Alternative Leistungsnachweise gelingen nachhaltig als gemeinsamer Schulentwicklungsprozess: Die
+            Schulkonferenz setzt den Rahmen, die Fachkonferenz beschließt konkrete Formate und Kriterien
+            (in Niedersachsen: §§ 34/35 NSchG).
+          </p>
+          <ul class="pdca-liste">
+            <li><strong>Plan</strong> Ziele in der Fachkonferenz klären, Pilotjahrgang oder -klasse wählen und gemeinsame Kriterien aus dem Bewertungsbaukasten vereinbaren.</li>
+            <li><strong>Do</strong> Format im überschaubaren Rahmen erproben; Lernende und Erziehungsberechtigte frühzeitig über Ablauf, Hilfsmittel und Kriterien informieren.</li>
+            <li><strong>Check</strong> Gemeinsam auswerten: Wo wurde Eigenleistung gut sichtbar, wo war der Aufwand zu hoch? Rückmeldungen der Lernenden einbeziehen.</li>
+            <li><strong>Act</strong> Aufgabenstellung und Raster nachschärfen, im schuleigenen Arbeitsplan verankern und schrittweise auf weitere Jahrgänge übertragen.</li>
+          </ul>
+        </div>
+      </details>
+    </div>
+  </section>
+</main>
+
+<!-- ============ Dialog: Details ============ -->
+<dialog id="details-dialog" aria-labelledby="details-titel">
+  <div class="dialog-kopf">
+    <h2 id="details-titel">Details</h2>
+    <button type="button" class="icon-btn" id="details-schliessen" aria-label="Details schließen">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M6 6l12 12M18 6L6 18" stroke-linecap="round" />
+      </svg>
+    </button>
+  </div>
+  <div class="dialog-body" id="details-inhalt"></div>
+</dialog>
+
+<!-- ============ Dialog: Glossar ============ -->
+<dialog id="glossar-dialog" class="glossar-panel" aria-labelledby="glossar-titel">
+  <div class="dialog-kopf">
+    <h2 id="glossar-titel">Begriffe von A bis Z</h2>
+    <button type="button" class="icon-btn" id="glossar-schliessen" aria-label="Glossar schließen">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M6 6l12 12M18 6L6 18" stroke-linecap="round" />
+      </svg>
+    </button>
+  </div>
+  <div class="dialog-body">
+    <div class="feld">
+      <label for="glossar-suche">Begriff suchen</label>
+      <input type="text" id="glossar-suche" placeholder="z. B. Evidenz, Setzung, Kolloquium" autocomplete="off" />
+    </div>
+    <p class="feld-hint" style="margin-top: 0.6rem;">
+      Gepunktet unterstrichene Fachbegriffe in der Werkstatt öffnen ihre Erklärung direkt per Klick oder Tastatur.
+    </p>
+    <ul class="glossar-liste" id="glossar-liste"></ul>
+    <p class="leer" id="glossar-leer" hidden>Kein Treffer. Bitte passe deinen Suchbegriff an.</p>
+  </div>
+</dialog>
+
+<p class="toast" id="toast" role="status" hidden></p>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- Glossardaten (aus src/data/remixAndGlossary.ts) ---------- */
+  var GLOSSAR = [
+    {
+      id: "echtzeit",
+      term: "Echtzeit-Evidenz (E 01)",
+      definition: "Die Leistung entsteht live im Unterricht oder hält spontanen Rückfragen stand – etwa in einem kurzen Fachgespräch, einer Debatte oder einer Moderation."
+    },
+    {
+      id: "prozessev",
+      term: "Prozess-Evidenz (E 02)",
+      definition: "Die Eigenleistung zeigt sich im dokumentierten Arbeitsweg: Skizzen, Entwurfsstände, Versionsverläufe und begründete Überarbeitungen zählen mit."
+    },
+    {
+      id: "kontextev",
+      term: "Kontext-Evidenz (E 03)",
+      definition: "Die Aufgabe stützt sich auf Material, das kein Sprachmodell vorab kennt: eigene Messwerte, lokale Erkundungen im Schulumfeld oder konkrete Unterrichtsmaterialien."
+    },
+    {
+      id: "verkev",
+      term: "Verkörperte Evidenz (E 04)",
+      definition: "Die Leistung ist unmittelbar an die Person gebunden – an ihre eigene Stimme (Podcast, Hörspiel), ihr praktisches Experimentieren oder ein gebautes Werkstück."
+    },
+    {
+      id: "eigen",
+      term: "Eigenleistung",
+      definition: "Das, was Lernende selbst gedacht, geprüft, entschieden und gestaltet haben – im Unterschied zu unreflektiert übernommenen Werkzeug-Ausgaben."
+    },
+    {
+      id: "setzung",
+      term: "Setzung (WOMIT?)",
+      definition: "Deine verbindliche und begründete Ansage vor Arbeitsbeginn, welche Rolle KI bei dieser Aufgabe spielt – von „Ohne KI“ (K 01) bis „KI als Gegenstand“ (K 04)."
+    },
+    {
+      id: "kopplung",
+      term: "Kopplungs-Check",
+      definition: "Leitregel aus dem Aufgaben-Remix 5×4: Je offener KI genutzt werden darf, desto tragfähiger muss die Evidenzform (Echtzeit, Prozess, Kontext, Verkörperung) die Eigenleistung sichtbar machen."
+    },
+    {
+      id: "kern",
+      term: "Kernleistung",
+      definition: "In einem Satz formuliert: Welche fachliche Denk- oder Handlungsleistung sollen Lernende selbst erbringen, die ihnen kein Werkzeug abnehmen darf?"
+    },
+    {
+      id: "stress",
+      term: "Stresstest",
+      definition: "Du gibst eine geplante Aufgabe probeweise in ein Sprachmodell ein. Löst es die Aufgabe ohne Unterrichtskontext auf gutem Niveau, braucht die Aufgabe einen Umbau."
+    }
+  ];
+
+  /* ---------- Formatdetails (aus src/data/formatsCatalog.ts) ---------- */
+  var FORMATE = {
+    rede: {
+      titel: "Eine Rede schreiben",
+      kategorie: "Textprodukte",
+      impuls: "Verfasse eine Rede zu {T} für ein konkretes Publikum (z. B. Schulversammlung, Stadtrat oder Jugendparlament). Stütze deine Position auf mindestens drei fachlich belegte Argumente, arbeite rhetorische Mittel gezielt ein und trage die Rede anhand von Stichwortkarten frei vor.",
+      varianten: "Pro- und Contra-Redepaare; historische Rollenrede aus einer Quellenperspektive; optional Videoaufzeichnung statt Live-Vortrag; KI höchstens für kriteriengeleitetes Feedback auf den eigenen Entwurf.",
+      ablauf: [
+        "Redeanlass, Rolle, Zielpublikum und Bewertungskriterien gemeinsam klären.",
+        "Sachargumente und Belege recherchieren sowie mögliche Gegenargumente sammeln.",
+        "Redemanuskript mit Einstieg, Argumentationsaufbau, rhetorischen Mitteln und Schlussappell entwerfen.",
+        "Peer-Feedback in Kleingruppen einholen und das Manuskript auf Stichwortkarten verdichten.",
+        "Rede live vortragen (oder aufzeichnen) und im Kurzgespräch eine Rückfrage aus dem Publikum beantworten."
+      ],
+      beispiel: "Politik-Wirtschaft / Deutsch Jg. 9: Drei-Minuten-Rede vor dem fiktiven Kommunalparlament zur Umgestaltung der Innenstadt – eingereicht werden Redeskizze, Quellenliste und Überarbeitungsnotiz, bewertet werden Manuskript und freier Vortrag.",
+      werkzeuge: ["Karteikarten (analog)", "Textverarbeitung", "optional Audio-/Videoaufnahme zur Selbstkontrolle"],
+      kriterien: [
+        "Fachliche Richtigkeit und Tragfähigkeit der Argumente",
+        "Klarer Adressaten- und Situationsbezug",
+        "Schlüssiger Aufbau und wirksamer Einsatz rhetorischer Mittel",
+        "Freier, zugewandter Vortrag mit passender Stimmführung",
+        "Souveränes Reagieren auf eine Anschlussfrage"
+      ],
+      recht: "Schriftlich oder fachpraktisch dokumentiert und mündlich präsentiert – erfüllt die Standardformel für alternative Leistungsnachweise."
+    },
+    pod: {
+      titel: "Podcast",
+      kategorie: "Audioprodukte",
+      impuls: "Produziert eine Podcast-Folge (4 bis 7 Minuten) zu {T} – z. B. als kontroverses Fachgespräch oder Experteninterview. Arbeitet mit einem Stichwort-Redaktionsplan statt abgelesenem Volltext, achtet auf ausgewogene Redeanteile und reicht euren Redaktionsplan samt Quellenliste mit ein.",
+      varianten: "Grundschule: kurzes Hörrätsel oder Sach-Hörbeitrag (2 Min.); Fremdsprachen: Podcast-Episode in der Zielsprache; Einzelarbeit: Audio-Kolumne; One-Take-Aufnahme ohne Schnittsoftware möglich.",
+      ablauf: [
+        "Leitfrage, Folgenformat (Interview, Kontroverse, Erklär-Feature) und Rollen im Redaktionsteam klären.",
+        "Fachrecherche durchführen und einen Stichwort-Ablaufplan (Intro/Hör-Einstieg, Hauptteile, Fazit) erstellen – kein Wort-für-Wort-Ableseskript.",
+        "Kurze Probeaufnahme (30 Sek.) auf Raumhall, Mikrofonabstand und freies Sprechen testen.",
+        "Hauptaufnahme einsprechen und bei Bedarf behutsam schneiden (lizenzfreie Jingles nur sparsam nutzen).",
+        "Audiodatei mit Redaktionsplan und Quellen abgeben sowie im Unterricht auszugsweise vorstellen."
+      ],
+      beispiel: "Erdkunde Jg. 8 („Europas Meere unter Druck“): Dreierteams gestalten eine Schulradio-Folge zu Aquakulturen in Norwegen aus Sicht von Fischerei, Meeresbiologie und Verbraucherinnen – frei gesprochen anhand eines einseitigen Ablaufplans.",
+      werkzeuge: [
+        "Sprachmemos / Audioaufnahme auf Tablet oder Smartphone",
+        "einfaches Audioschnitt-Programm (optional bei One-Take)",
+        "Stichwort-Redaktionsplan"
+      ],
+      kriterien: [
+        "Fachliche Tiefe, Differenzierung und korrekte Quellenbasis",
+        "Klarer Spannungsbogen vom Einstieg bis zum Fazit",
+        "Freies, natürliches Sprechen (kein Ablesen) und ausgewogene Redeanteile",
+        "Gut verständliche Tonaufnahme und stimmiger Schnitt"
+      ],
+      recht: "Schriftlich oder fachpraktisch dokumentiert und mündlich präsentiert – erfüllt die Standardformel für alternative Leistungsnachweise."
+    },
+    deb: {
+      titel: "Debatte",
+      kategorie: "Präsentations- und Darstellungsformen",
+      impuls: "Bereitet euch mit Argumentkarten für beide Seiten (Pro und Contra) auf eine Streitfrage zu {T} vor. Die zu vertretende Position wird kurz vor Beginn zugeteilt; bringt eure Argumente in Eröffnungsrunde, freier Aussprache und Schlussrunde ein und gebt eure Vorbereitungskarten mit ab.",
+      varianten: "Ablauf angelehnt an „Jugend debattiert“ (2 Pro vs. 2 Contra, 12–24 Min.); Fishbowl-Debatte mit Nachrückstuhl; Englisch: Parliamentary Debate; für Klassenarbeitsersatz das beidseitige Argumentationsblatt als schriftliche Dokumentation einsammeln.",
+      ablauf: [
+        "Präzise Maßnahmen-Streitfrage formulieren (z. B. „Soll … an unserer Schule / in unserem Bundesland eingeführt werden?“).",
+        "Beide Seiten vorbereiten: Sachfakten, Beispiele, Interessenlagen und mögliche Einwände auf Pro-/Contra-Karten sichern.",
+        "Optional KI als Sparringspartner (K 03) in der Vorbereitung nutzen, um Gegenargumente auf die Probe zu stellen.",
+        "Positionen kurz vor Debattenbeginn zuteilen und Debatte mit festen Zeitfenstern (Eröffnung – freie Aussprache – Schluss) durchführen.",
+        "Beobachtungstandems geben kriteriengeleitetes Feedback (bewertet wird die Debattenleistung, nicht die persönliche politische Meinung!)."
+      ],
+      beispiel: "Biologie / Werte und Normen Jg. 10 („Soll der Einsatz der Genschere CRISPR/Cas in der europäischen Landwirtschaft zugelassen werden?“) – vorbereitet mit beidseitigem Faktenblatt, debattiert in Vierergruppen.",
+      werkzeuge: [
+        "Pro-/Contra-Vorbereitungskarten (als schriftlicher Dokumentationsnachweis)",
+        "Zeitkarte / Timer",
+        "Beobachtungsbogen für Mitlernende"
+      ],
+      kriterien: [
+        "Überzeugende Sachkenntnis und konkrete fachliche Belege",
+        "Klares, adressatenbezogenes Ausdrucksvermögen",
+        "Gesprächsfähigkeit: genaues Zuhören und direktes Eingehen auf Gegenargumente",
+        "Überzeugungskraft durch Gewichtung und abwägendes Schlusswort"
+      ],
+      recht: "Schriftlich oder fachpraktisch dokumentiert und mündlich präsentiert – erfüllt die Standardformel für alternative Leistungsnachweise."
+    }
+  };
+
+  /* ---------- Remix-Matrix (aus src/data/remixAndGlossary.ts) ---------- */
+  var MATRIX = [
+    {
+      key: "Z",
+      titel: "WOZU? Zweck",
+      zuege: [
+        { code: "Z 01", name: "Erarbeiten" },
+        { code: "Z 02", name: "Üben & Sichern" },
+        { code: "Z 03", name: "Anwenden & Vertiefen" },
+        { code: "Z 04", name: "Nachweisen" }
+      ]
+    },
+    {
+      key: "D",
+      titel: "WAS? Denkleistung",
+      zuege: [
+        { code: "D 01", name: "Urteilen & Position beziehen" },
+        { code: "D 02", name: "Prozess gestalten" },
+        { code: "D 03", name: "Transferieren & verknüpfen" },
+        { code: "D 04", name: "Erklären & anleiten" }
+      ]
+    },
+    {
+      key: "S",
+      titel: "WIE? Setting",
+      zuege: [
+        { code: "S 01", name: "Beaufsichtigt & begleitet" },
+        { code: "S 02", name: "Kooperativ mit Einzelrechenschaft" },
+        { code: "S 03", name: "Kontext- & ortsgebunden" },
+        { code: "S 04", name: "Zeitlich gestaffelt" }
+      ]
+    },
+    {
+      key: "K",
+      titel: "WOMIT? Rolle der KI",
+      zuege: [
+        { code: "K 01", name: "Ohne KI – begründet begrenzt" },
+        { code: "K 02", name: "KI als Tutor" },
+        { code: "K 03", name: "KI als Sparringspartner" },
+        { code: "K 04", name: "KI als Gegenstand" }
+      ]
+    },
+    {
+      key: "E",
+      titel: "WORAN? Evidenz",
+      zuege: [
+        { code: "E 01", name: "Echtzeit-Evidenz" },
+        { code: "E 02", name: "Prozess-Evidenz" },
+        { code: "E 03", name: "Kontext-Evidenz" },
+        { code: "E 04", name: "Verkörperte Evidenz" }
+      ]
+    }
+  ];
+
+  var $ = function (sel, root) { return (root || document).querySelector(sel); };
+  var $$ = function (sel, root) {
+    return Array.prototype.slice.call((root || document).querySelectorAll(sel));
+  };
+
+  /* ---------- Toast ---------- */
+  var toastTimer = null;
+  function toast(text) {
+    var el = $("#toast");
+    el.textContent = text;
+    el.hidden = false;
+    if (toastTimer) { clearTimeout(toastTimer); }
+    toastTimer = setTimeout(function () { el.hidden = true; }, 3200);
+  }
+
+  /* ---------- Schritt-Navigation (Tabs) ---------- */
+  var tabs = $$('[role="tab"]');
+  var panels = {
+    rahmen: $("#panel-rahmen"),
+    formate: $("#panel-formate"),
+    remix: $("#panel-remix"),
+    merkliste: $("#panel-merkliste")
+  };
+  var urlHint = $(".url-hint code");
+
+  function activate(schritt, focusTab) {
+    var ziel = null;
+    tabs.forEach(function (tab) {
+      var aktiv = tab.getAttribute("data-schritt") === schritt;
+      tab.setAttribute("aria-selected", aktiv ? "true" : "false");
+      tab.setAttribute("tabindex", aktiv ? "0" : "-1");
+      if (aktiv) { ziel = tab; }
+    });
+    Object.keys(panels).forEach(function (key) {
+      panels[key].hidden = key !== schritt;
+    });
+    if (urlHint) { urlHint.textContent = "?schritt=" + schritt; }
+    if (ziel && focusTab) { ziel.focus(); }
+    return ziel;
+  }
+
+  tabs.forEach(function (tab) {
+    tab.addEventListener("click", function () {
+      activate(tab.getAttribute("data-schritt"), false);
+    });
+    tab.addEventListener("keydown", function (ev) {
+      var i = tabs.indexOf(tab);
+      var zielIndex = null;
+      if (ev.key === "ArrowRight" || ev.key === "ArrowDown") { zielIndex = (i + 1) % tabs.length; }
+      else if (ev.key === "ArrowLeft" || ev.key === "ArrowUp") { zielIndex = (i - 1 + tabs.length) % tabs.length; }
+      else if (ev.key === "Home") { zielIndex = 0; }
+      else if (ev.key === "End") { zielIndex = tabs.length - 1; }
+      if (zielIndex === null) { return; }
+      ev.preventDefault();
+      activate(tabs[zielIndex].getAttribute("data-schritt"), true);
+    });
+  });
+
+  /* ---------- Kontextleiste: Undo / Redo / Projektmenue ---------- */
+  $("#btn-undo").addEventListener("click", function () {
+    toast("Letzte Änderung rückgängig gemacht.");
+    $("#btn-redo").disabled = false;
+  });
+  $("#btn-redo").addEventListener("click", function () {
+    toast("Änderung wiederhergestellt.");
+  });
+
+  var projektBtn = $("#btn-projekt");
+  var projektMenu = $("#projekt-menu");
+  projektBtn.addEventListener("click", function (ev) {
+    ev.stopPropagation();
+    var offen = projektMenu.hidden;
+    projektMenu.hidden = !offen;
+    projektBtn.setAttribute("aria-expanded", offen ? "true" : "false");
+  });
+  $$("#projekt-menu button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      projektMenu.hidden = true;
+      projektBtn.setAttribute("aria-expanded", "false");
+      toast(b.textContent.trim() + " – im Prototyp ohne Funktion.");
+    });
+  });
+  document.addEventListener("click", function (ev) {
+    if (!projektMenu.hidden && !projektMenu.contains(ev.target) && ev.target !== projektBtn) {
+      projektMenu.hidden = true;
+      projektBtn.setAttribute("aria-expanded", "false");
+    }
+  });
+
+  $("#btn-exportieren").addEventListener("click", function () {
+    toast("Export im Prototyp ohne Funktion.");
+  });
+
+  /* ---------- Formate: Filter-Chips ---------- */
+  var chips = $$(".filter-chip");
+  var karten = $$(".formatkarte");
+  chips.forEach(function (chip) {
+    chip.addEventListener("click", function () {
+      chips.forEach(function (c) { c.setAttribute("aria-pressed", "false"); });
+      chip.setAttribute("aria-pressed", "true");
+      var kat = chip.getAttribute("data-kategorie");
+      karten.forEach(function (karte) {
+        var sichtbar = kat === "alle" || karte.getAttribute("data-kategorie") === kat;
+        karte.hidden = !sichtbar;
+      });
+    });
+  });
+
+  /* ---------- Formate: Merken-Toggle ---------- */
+  $$("[data-merken]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var gemerkt = btn.getAttribute("aria-pressed") === "true";
+      btn.setAttribute("aria-pressed", gemerkt ? "false" : "true");
+      btn.textContent = gemerkt ? "Merken" : "Gemerkt";
+      toast(btn.getAttribute("data-merken") + (gemerkt ? " von der Merkliste entfernt." : " auf die Merkliste gelegt."));
+    });
+  });
+
+  /* ---------- Dialog: Details ---------- */
+  var detailsDialog = $("#details-dialog");
+  var detailsInhalt = $("#details-inhalt");
+  var detailsTitel = $("#details-titel");
+  var lastTrigger = null;
+
+  function liste(items) {
+    return "<ul>" + items.map(function (i) { return "<li>" + i + "</li>"; }).join("") + "</ul>";
+  }
+
+  function detailsFuellen(id) {
+    var f = FORMATE[id];
+    if (!f) { return; }
+    detailsTitel.textContent = f.titel;
+    detailsInhalt.innerHTML =
+      "<p><span class=\"badge\">" + f.kategorie + "</span></p>" +
+      "<h3>Aufgabenimpuls (du / ihr)</h3><p>" + f.impuls.replace("{T}", "Kurzgeschichten") + "</p>" +
+      "<h3>Varianten</h3><p>" + f.varianten + "</p>" +
+      "<h3>Ablauf: Wie funktioniert es?</h3>" + liste(f.ablauf) +
+      "<h3>Praxisbeispiel</h3><p>" + f.beispiel + "</p>" +
+      "<h3>Werkzeugtypen</h3>" + liste(f.werkzeuge) +
+      "<h3>Bewertungsbaukasten</h3>" + liste(f.kriterien) +
+      "<h3>Rechtlicher Rahmen</h3><p>" + f.recht + "</p>";
+  }
+
+  $$("[data-details]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      lastTrigger = btn;
+      detailsFuellen(btn.getAttribute("data-details"));
+      if (typeof detailsDialog.showModal === "function") {
+        detailsDialog.showModal();
+      } else {
+        detailsDialog.setAttribute("open", "");
+      }
+    });
+  });
+
+  $("#details-schliessen").addEventListener("click", function () {
+    detailsDialog.close();
+  });
+  detailsDialog.addEventListener("close", function () {
+    if (lastTrigger && typeof lastTrigger.focus === "function") {
+      lastTrigger.focus();
+      lastTrigger = null;
+    }
+  });
+
+  /* ---------- Glossar-Panel ---------- */
+  var glossarDialog = $("#glossar-dialog");
+  var glossarListe = $("#glossar-liste");
+  var glossarSuche = $("#glossar-suche");
+  var glossarLeer = $("#glossar-leer");
+  var glossarLetzterTrigger = null;
+
+  function glossarZeichnen(filter) {
+    var frag = (filter || "").trim().toLowerCase();
+    var treffer = 0;
+    GLOSSAR.forEach(function (eintrag) {
+      var li = document.getElementById("gl-" + eintrag.id);
+      if (!li) { return; }
+      var passt = !frag ||
+        eintrag.term.toLowerCase().indexOf(frag) !== -1 ||
+        eintrag.definition.toLowerCase().indexOf(frag) !== -1;
+      li.hidden = !passt;
+      if (passt) { treffer++; }
+    });
+    glossarLeer.hidden = treffer > 0;
+  }
+
+  GLOSSAR.forEach(function (eintrag) {
+    var li = document.createElement("li");
+    li.id = "gl-" + eintrag.id;
+    var dt = document.createElement("dt");
+    dt.textContent = eintrag.term;
+    var dd = document.createElement("dd");
+    dd.textContent = eintrag.definition;
+    li.appendChild(dt);
+    li.appendChild(dd);
+    glossarListe.appendChild(li);
+  });
+
+  function glossarOeffnen(begriffId, trigger) {
+    glossarLetzterTrigger = trigger || null;
+    if (typeof glossarDialog.showModal === "function") {
+      if (!glossarDialog.open) { glossarDialog.showModal(); }
+    } else {
+      glossarDialog.setAttribute("open", "");
+    }
+    var eintrag = null;
+    for (var i = 0; i < GLOSSAR.length; i++) {
+      if (GLOSSAR[i].id === begriffId) { eintrag = GLOSSAR[i]; }
+    }
+    glossarSuche.value = "";
+    glossarZeichnen("");
+    if (eintrag) {
+      var ziel = document.getElementById("gl-" + eintrag.id);
+      if (ziel) {
+        ziel.scrollIntoView({ block: "center" });
+        ziel.style.borderColor = "var(--primary)";
+      }
+    }
+    glossarSuche.focus();
+  }
+
+  $("#glossar-oeffnen").addEventListener("click", function (ev) {
+    glossarOeffnen(null, ev.currentTarget);
+  });
+
+  $$(".glossar-begriff").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      glossarOeffnen(btn.getAttribute("data-begriff"), btn);
+    });
+  });
+
+  glossarSuche.addEventListener("input", function () {
+    glossarZeichnen(glossarSuche.value);
+  });
+
+  $("#glossar-schliessen").addEventListener("click", function () {
+    glossarDialog.close();
+  });
+  glossarDialog.addEventListener("close", function () {
+    if (glossarLetzterTrigger && typeof glossarLetzterTrigger.focus === "function") {
+      glossarLetzterTrigger.focus();
+      glossarLetzterTrigger = null;
+    }
+  });
+
+  /* ---------- Matrix aufbauen ---------- */
+  var matrix = $("#matrix");
+  MATRIX.forEach(function (dimension) {
+    var kopf = document.createElement("div");
+    kopf.className = "matrix-kopf";
+    kopf.innerHTML = "<strong>" + dimension.titel + "</strong>";
+    matrix.appendChild(kopf);
+  });
+  for (var zeile = 0; zeile < 4; zeile++) {
+    MATRIX.forEach(function (dimension) {
+      var zug = dimension.zuege[zeile];
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "matrix-zug";
+      btn.setAttribute("aria-pressed", "false");
+      btn.setAttribute("aria-label", dimension.titel + ": " + zug.code + " " + zug.name);
+      btn.innerHTML = "<code>" + zug.code + "</code>" + zug.name;
+      btn.addEventListener("click", function () {
+        var gedrueckt = btn.getAttribute("aria-pressed") === "true";
+        btn.setAttribute("aria-pressed", gedrueckt ? "false" : "true");
+      });
+      matrix.appendChild(btn);
+    });
+  }
+
+  /* ---------- Overflow-Menues schliessen beim Klick daneben ---------- */
+  document.addEventListener("click", function (ev) {
+    $$("details.overflow[open]").forEach(function (d) {
+      if (!d.contains(ev.target)) { d.removeAttribute("open"); }
+    });
+  });
+})();
+</script>
+</body>
+</html>
