@@ -90,6 +90,7 @@ Die automatisierten Screenreader- und Zoom-Pruefungen sind in `docs/accessibilit
 
 ## Engineering und Creator-Sync
 
+- [x] Playwright-Retries sind auf `0` gesetzt (`playwright.config.ts`); instabile Tests machen CI rot und liefern Trace und Screenshot über die Artefakte (`playwright-report/`, `test-results/`). Die früheren `ERR_NETWORK_CHANGED`-Beobachtungen betrafen Live-Läufe gegen Stage, nicht den lokalen Preview-Server in CI.
 - [x] `npm run verify` besteht für den Prüfstand von `9d91979` lokal (macOS, Node `22.23.3`, npm `10.9.9`, `2026-12-17`, Exit `0`). Unit-Tests: `176/176`. Chromium-E2E: `31/31`. Kontrast: `44/44`.
 - [x] `npm run verify` besteht nach der UI/UX-Überarbeitung (Branch `stage`, `2026-12-19`, Exit `0`). Unit-Tests: `179/179` (17 Dateien). Chromium-E2E: `41/41`. Kontrast: `50/50`, 0 Abweichungen. Größter Chunk `index` `326.87 kB` < `500 kB`.
 - [x] Stage-Deploy und Live-Verifikation der UI/UX-Überarbeitung (`2026-12-18`): Commit `58b0b3e`, Stage `https://stage.pic.haak3.de`, Version `a2c81f6a-686a-45d0-bc15-62ce68191bf3`, 100 % Traffic. Build-Stempel live bestätigt. Smoke-Test Exit `0` (18 Prüfungen). Chromium-E2E gegen den Stage-Stand `41/41` bestanden, Exit `0`. CI-Lauf `50249840970` auf `stage` erfolgreich. Sichtprüfung live bei `1280 px` und `390 px`: Kontextleiste an `0 px`, Kartenreihe nicht gestreckt, keine horizontale Überlauf, `11` fokussierbare Elemente vor der ersten Karte, maximal `5` Glossarbegriffe je Karte.

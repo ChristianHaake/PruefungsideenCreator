@@ -6,6 +6,7 @@ Alle wesentlichen Änderungen an `PruefungsideenCreator`.
 
 ### Behobene Fehler
 
+- **CI:** Playwright wiederholte jeden Fehlschlag in CI einmalig (`retries: 1`) und konnte Flakiness verschleiern; jetzt läuft jeder Test genau einmal. Ein instabiler Test macht CI rot und liefert Trace und Screenshot in den Artefakten.
 - **Import-Validierung:** Der Jahrgang wurde nur gegen `1`–`13` geprüft; jetzt weist der Codec Noten außerhalb der `gradeRange` der gewählten Schulform ab, statt sie beim Lesen still zu klemmen. `resetProject` hinterlässt keinen `pic.project.v1`-Eintrag mehr; der Persist-Effekt schrieb das Leerprojekt unmittelbar nach dem Zurücksetzen wieder in den Speicher.
 - **Mehrere Tabs:** Ein zweiter Tab überschrieb `pic.project.v1` unbemerkt; ein `storage`-Ereignis übernimmt den Fremdstand jetzt mit geleertem Undo-/Redo-Verlauf, ein Löschen im anderen Tab setzt auf das Leerprojekt zurück, und der Persist-Effekt überspringt das Rückschreiben der Übernahme. Ungültige Fremdstände und die eigene Korruptions-Quarantäne bleiben unangetastet.
 - **Sprachwechsel:** Transiente Statusmeldungen und das Remix-Ergebnis hielten den übersetzten Text des Aktionsmoments fest; `App` hält Statusmeldungen jetzt als Schlüsseldeskriptor und übersetzt sie beim Rendern, eine Importfehlermeldung trägt ihre Sprache und verfällt beim Sprachwechsel, und `RemixWorkshop` berechnet das Ergebnis aus dem aktiven Katalog neu statt als Schnappschuss.

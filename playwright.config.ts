@@ -7,7 +7,9 @@ export default defineConfig({
   testDir: './tests/e2e',
   fullyParallel: false,
   forbidOnly: Boolean(process.env.CI),
-  retries: process.env.CI ? 1 : 0,
+  // Keine Wiederholungen: ein instabiler Test macht CI rot; Trace und
+  // Screenshot liegen danach in den Artefakten.
+  retries: 0,
   workers: 1,
   // html erzeugt playwright-report/; ohne diesen Reporter laeuft der
   // Artefakt-Upload in CI ins Leere.
