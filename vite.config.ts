@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
@@ -5,14 +6,36 @@ import react from '@vitejs/plugin-react';
 const { version } = JSON.parse(readFileSync('./package.json', 'utf8')) as {
   version: string;
 };
-// Der Build-Stempel belegt, welcher Commit live ist. Die Cloudflare-Workers-
-// Builds-Integration setzt beim automatischen Deploy aus dem Git-Repository
-// CF_GIT_COMMIT_SHA; lokale und CI-Builds nutzen BUILD_COMMIT bzw. GITHUB_SHA.
-const shaSource = process.env.BUILD_COMMIT ?? process.env.CF_GIT_COMMIT_SHA ?? process.env.GITHUB_SHA;
-const buildCommit = shaSource && /^[a-f0-9]{40}$/.test(shaSource) ? shaSource : undefined;
-if (process.env.BUILD_COMMIT && !buildCommit) {
-  throw new Error('BUILD_COMMIT must be a 40-character Git SHA');
+// Der Build-Stempel belegt, welcher Commit live ist. Reihenfolge der Quellen:
+// BUILD_COMMIT (lokaler und CI-Build), CF_GIT_COMMIT_SHA (Cloudflare Workers
+// Builds), GITHUB_SHA (GitHub Actions), zuletzt der HEAD aus dem Checkout.
+// Die letzte Quelle greift auch dann, wenn der Build-Container keine
+// Umgebungsvariable mit dem Commit mitgibt.
+function resolveBuildCommit(): string | undefined {
+  const candidates = [
+    process.env.BUILD_COMMIT,
+    process.env.CF_GIT_COMMIT_SHA,
+    process.env.GITHUB_SHA,
+  ];
+  for (const candidate of candidates) {
+    if (candidate && /^[a-f0-9]{40}$/.test(candidate)) return candidate;
+  }
+  if (process.env.BUILD_COMMIT) {
+    throw new Error('BUILD_COMMIT must be a 40-character Git SHA');
+  }
+  try {
+    const head = execFileSync('git', ['rev-parse', 'HEAD'], {
+      cwd: process.cwd(),
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim();
+    return /^[a-f0-9]{40}$/.test(head) ? head : undefined;
+  } catch {
+    return undefined;
+  }
 }
+
+const buildCommit = resolveBuildCommit();
 
 export default defineConfig({
   build: {

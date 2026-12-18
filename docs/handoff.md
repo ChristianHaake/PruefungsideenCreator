@@ -32,7 +32,7 @@ Abweichung zu `#24`: keine. Befund Cloudflare-Integration: Der Check „Workers 
 | Stage-URL | `https://stage.pic.haak3.de` (Commit `58b0b3e`, Version `a2c81f6a-686a-45d0-bc15-62ce68191bf3`, deployt `2026-12-18`) |
 | Cloudflare Worker | `pruefungsideencreator` |
 | Aktive Produktionsversion | von der Cloudflare-Workers-Builds-Integration bei jedem Push auf `main` automatisch erzeugt; manueller Deploy `c29a9fec-e719-49fc-b8ff-07a4696028b0`, Tag `689d2f8` (Deploy 2026-12-18) |
-| Build-Commit | `meta name="build-commit"` im Live-HTML; Auflösung über `BUILD_COMMIT`, `CF_GIT_COMMIT_SHA` oder `GITHUB_SHA` (`vite.config.ts`) |
+| Build-Commit | `meta name="build-commit"` im Live-HTML; Auflösung über `BUILD_COMMIT`, `CF_GIT_COMMIT_SHA`, `GITHUB_SHA` oder `git rev-parse HEAD` (`vite.config.ts`) |
 | Rollback-Version für `1.0.0` | `affa49f8-a33b-4beb-a84a-3e1b15e7bdd9`, Tag `798d6f2` |
 | Standard-Referenz | `/Users/christianhaake/Gitea/Agent-Memory/25_Development/standards/haak3-webapps` (`1.2.0-draft`) |
 | Creator-Lock-Commit | `599dc4d59dfb52785d986decc53235a838a15af5` (`creator-source.lock.json`) |
@@ -138,7 +138,7 @@ Weitere Deploys benötigen eine ausdrückliche Freigabe.
 2. Die UI/UX-Überarbeitung ist als Merge-Commit `d07499e` von `stage` nach `main` übernommen, mit `689d2f8` nachgezogen und in Produktion veröffentlicht. Weitere Pushes, Merges und Deploys brauchen ausdrückliche Betreiber-Freigabe.
 3. Führe nach jeder Änderung `npm run verify` (lint, typecheck, test, build, test:contrast, test:e2e) aus.
 4. Die Produktion wird von der Cloudflare-Workers-Builds-Integration bei jedem Push auf `main` automatisch deployt. Ein manueller `wrangler deploy` mit Tag wird beim nächsten Push überschrieben und taugt nur zur betweenzeitlichen Kontrolle.
-5. Prüfe nach jedem Push auf `main` den Live-Stand: Stempel `meta name="build-commit"` (muss dem `origin/main`-HEAD entsprechen), alle öffentlichen Routen und `npm run smoke:production -- https://pic.haak3.de`.
+5. Prüfe nach jedem Push auf `main` den Live-Stand: Stempel `meta name="build-commit"` (muss dem `origin/main`-HEAD entsprechen), alle öffentlichen Routen und `npm run smoke:production -- https://pic.haak3.de`. Der automatische Deploy setzt den Stempel über `git rev-parse HEAD` im Build-Checkout.
 6. Dark Mode folgt bewusst nur der Systemvorgabe; die Sprachwahl ist über `pic.locale.v1` persistiert und wird nicht über einen Theme-Umschalter gesteuert.
 7. Wenn der Nutzer die 33 Formate kommentiert, arbeite die Korrekturen in `src/data/formatsCatalog.ts` (`#16`) ein.
 8. Aktualisiere `docs/development.md` nach jeder abgeschlossenen Meilenstein-Prüfung.
