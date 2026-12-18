@@ -28,10 +28,10 @@ Abweichung zu `#24`: keine. Befund Cloudflare-Integration: Der Check „Workers 
 | --- | --- |
 | Arbeitsverzeichnis | `/Users/christianhaake/Git-Repos/PruefungsideenCreator` |
 | GitHub-Repository | `https://github.com/ChristianHaake/PruefungsideenCreator` (`PUBLIC`) |
-| Live-URL | `https://pic.haak3.de` (Stand `689d2f8`, veröffentlicht am `2026-12-18`) |
+| Live-URL | `https://pic.haak3.de` (automatischer Deploy aus `main`, Stand `81606b9` am `2026-12-18`) |
 | Stage-URL | `https://stage.pic.haak3.de` (Commit `58b0b3e`, Version `a2c81f6a-686a-45d0-bc15-62ce68191bf3`, deployt `2026-12-18`) |
 | Cloudflare Worker | `pruefungsideencreator` |
-| Aktive Produktionsversion | von der Cloudflare-Workers-Builds-Integration bei jedem Push auf `main` automatisch erzeugt; manueller Deploy `c29a9fec-e719-49fc-b8ff-07a4696028b0`, Tag `689d2f8` (Deploy 2026-12-18) |
+| Aktive Produktionsversion | `5021bb27-a62e-41af-9e90-2d8a73a1ed1e` (Auto-Deploy aus `81606b9`, 100 % Traffic, 2026-12-18) |
 | Build-Commit | `meta name="build-commit"` im Live-HTML; Auflösung über `BUILD_COMMIT`, `CF_GIT_COMMIT_SHA`, `GITHUB_SHA` oder `git rev-parse HEAD` (`vite.config.ts`) |
 | Rollback-Version für `1.0.0` | `affa49f8-a33b-4beb-a84a-3e1b15e7bdd9`, Tag `798d6f2` |
 | Standard-Referenz | `/Users/christianhaake/Gitea/Agent-Memory/25_Development/standards/haak3-webapps` (`1.2.0-draft`) |
@@ -131,7 +131,7 @@ Die Issues `#6`, `#7` und `#8` sind geschlossen.
 ## 6. Empfohlener Start für den übernehmenden Agenten
 
 Epic `#1` und Epic `#6` sind abgeschlossen, gemergt und auf `main` geprüft.
-Der Produktionsstand `689d2f8` ist unter `https://pic.haak3.de` veröffentlicht und live verifiziert.
+Der Produktionsstand `81606b9` ist unter `https://pic.haak3.de` veröffentlicht und live verifiziert.
 Weitere Deploys benötigen eine ausdrückliche Freigabe.
 
 1. Prüfe den offenen Git-Stand mit `git status` und die offenen Betreiber-Gates aus Abschnitt 7.
