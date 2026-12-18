@@ -36,7 +36,7 @@ export const curriculaOverlay: CurriculaOverlay = {
       competencies: {
         'de:sek1:0': 'Hablar y escuchar',
         'de:sek1:1': 'Escribir',
-        'de:sek1:2': 'Leer: lidiar con textos y medios',
+        'de:sek1:2': 'Leer: trabajar con textos y medios',
         'de:sek1:3': 'Analizar la lengua y el uso lingüístico',
         'de:gs:0': 'Hablar y escuchar',
         'de:gs:1': 'Escribir: destrezas de escritura',
@@ -267,9 +267,14 @@ export const curriculaOverlay: CurriculaOverlay = {
         'gesch:sek1:1': 'Competencia metodológica (trabajo con fuentes y representaciones)',
         'gesch:sek1:2': 'Competencia de interpretación y reflexión',
         'gesch:sek1:3': 'Competencia de juicio',
+        'gesch:go:0': 'Competencia disciplinar',
+        'gesch:go:1': 'Competencia metodológica (trabajo con fuentes y representaciones)',
+        'gesch:go:2': 'Competencia de interpretación y reflexión',
+        'gesch:go:3': 'Competencia de juicio',
       },
       sources: {
-        sek1: 'KC Geschichte Sekundarstufe I / Oberstufe (cuvo.nibis.de)',
+        sek1: 'KC Geschichte Sekundarstufe I (cuvo.nibis.de)',
+        go: 'KC Geschichte – gymnasiale Oberstufe, Einführungs- und Qualifikationsphase (cuvo.nibis.de)',
       },
     },
     pol: {

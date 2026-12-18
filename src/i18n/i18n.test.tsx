@@ -1,8 +1,13 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { App } from '../App';
-import { LOCALES } from './locales';
+import { APPROVED_LOCALES, LOCALES, availableLocales, isSupportedLocale, resolveInitialLocale } from './locales';
 import { ui, UI_KEYS } from './ui';
+
+// Die Tests pruefen Sprachsteuerung und App-Shell, nicht den Kataloginhalt.
+vi.mock('../components/FormatDeck', () => ({ FormatDeck: () => null }));
+vi.mock('../components/PlannerSidebar', () => ({ PlannerSidebar: () => null }));
+vi.mock('../components/RemixWorkshop', () => ({ RemixWorkshop: () => null }));
 
 describe('i18n Stufe 2 (#19)', () => {
   beforeEach(() => {
@@ -28,9 +33,9 @@ describe('i18n Stufe 2 (#19)', () => {
       'nl',
     ]);
     for (const [index, meta] of LOCALES.entries()) {
-      expect(options[index]!.textContent).toBe(meta.flag);
+      expect(options[index]!.textContent).toBe(`${meta.flag}${APPROVED_LOCALES.includes(meta.code) ? '' : ' *'}`);
       expect(options[index]!.getAttribute('lang')).toBe(meta.htmlLang);
-      expect(options[index]!.getAttribute('aria-label')).toBe(meta.label);
+      expect(options[index]!.getAttribute('aria-label')).toContain(meta.label);
     }
     expect(LOCALES.map((meta) => meta.flag)).toEqual([
       '🇩🇪',
@@ -81,6 +86,19 @@ describe('i18n Stufe 2 (#19)', () => {
 
     expect(document.documentElement.lang).toBe('en');
     expect(screen.getByRole('button', { name: 'Export' })).toBeInTheDocument();
+  });
+
+  it('bietet Entwurfs-Sprachen nur auf Stage und lokal an (#39)', () => {
+    expect(availableLocales('pic.haak3.de').map(({ code }) => code)).toEqual(APPROVED_LOCALES);
+    expect(availableLocales('stage.pic.haak3.de')).toEqual(LOCALES);
+    expect(availableLocales('stage.pic.haak3.de.example.org').map(({ code }) => code)).toEqual(APPROVED_LOCALES);
+    for (const locale of ['en', 'fr', 'es', 'nl']) {
+      if (isSupportedLocale(locale, 'pic.haak3.de')) continue;
+      window.localStorage.setItem('pic.locale.v1', locale);
+      window.history.replaceState({}, '', `/?lang=${locale}`);
+      expect(resolveInitialLocale('pic.haak3.de')).toBe('de');
+      expect(resolveInitialLocale('stage.pic.haak3.de')).toBe(locale);
+    }
   });
 
   it('behebt den nl-Platzhalter statusAiBookmarked auf {title}', () => {

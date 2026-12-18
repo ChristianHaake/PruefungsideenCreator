@@ -51,7 +51,7 @@ Die Rechtstexte in `content/agb.md`, `content/datenschutz.md` und `content/impre
 
 Voraussetzungen:
 
-- Node.js `>=22.13.0 <23` (CI-Referenz in `.node-version`; lokaler Lauf auf neueren Node-Versionen muss im Prüfbericht vermerkt werden)
+- Node.js `>=22.19.0 <23` (CI- und Cloudflare-Referenz `22.23.3` in `.node-version`; andere Versionen im Prüfbericht angeben)
 - npm `>=10`
 
 ```bash

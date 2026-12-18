@@ -22,9 +22,14 @@ test('Creator shell, menu Escape return, responsive footer and direct legal rout
   await page.locator('.app-local-badge').click();
   await expect(menuTrigger).toHaveAttribute('aria-expanded', 'false');
 
-  // Icon-only Undo/Redo contract
-  await expect(page.getByRole('button', { name: 'Rückgängig', exact: true })).toHaveText('');
-  await expect(page.getByRole('button', { name: 'Wiederholen', exact: true })).toHaveText('');
+  // Icon-only Undo/Redo contract in der Kontextleiste
+  const undo = page.getByRole('button', { name: 'Rückgängig', exact: true });
+  const redo = page.getByRole('button', { name: 'Wiederherstellen', exact: true });
+  await expect(undo).toHaveText('');
+  await expect(redo).toHaveText('');
+  await expect(
+    page.locator('.context-bar').getByRole('button', { name: 'Rückgängig', exact: true }),
+  ).toBeVisible();
 
   // Footer contract across required standard widths
   for (const width of [320, 360, 390, 768, 1440]) {

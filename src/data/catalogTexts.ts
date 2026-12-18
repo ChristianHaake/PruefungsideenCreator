@@ -135,6 +135,8 @@ export interface ContextTexts {
   gradeShort: string;
   /** {topic} */
   topicSuffix: string;
+  taskTopicInformal: string;
+  taskTopicFormal: string;
 }
 
 export interface RemixTexts {

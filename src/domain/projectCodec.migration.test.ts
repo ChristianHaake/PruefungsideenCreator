@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { renderHook, waitFor } from '@testing-library/react';
 import { competencyId } from '../data/curriculaNds';
+import { STORAGE_KEY, useProjectState } from '../state/useProjectState';
 import { DE_TEXTS } from '../data/catalogTexts.de';
 import {
   PROJECT_FORMAT,
@@ -52,6 +54,45 @@ function v1Project(overrides?: {
 }
 
 describe('Migration v1 -> v2 (#31)', () => {
+  it('erhaelt alle bisherigen Geschichts-Labels der Oberstufe', () => {
+    const labels = ['Sachkompetenz', 'Methodenkompetenz (Quellen- und Darstellungsarbeit)', 'Deutungs- und Reflexionskompetenz', 'Urteilskompetenz'];
+    const result = validateProjectData(v1Project({ schoolForm: 'go', subject: 'gesch', grade: 11, labels }));
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.project.filters.selectedCompetencyIds).toEqual(labels.map((_, index) => `gesch:go:${index}`));
+    expect(result.migration?.droppedCompetencyLabels).toEqual([]);
+  });
+
+  it('migriert v2-Geschichts-IDs nur fuer die Oberstufe und erhaelt unbekannte IDs', () => {
+    const project = createEmptyProject();
+    project.filters = { ...project.filters, schoolForm: 'go', subject: 'gesch', grade: 11,
+      selectedCompetencyIds: ['gesch:sek1:0', 'gesch:sek1:1', 'gesch:sek1:2', 'gesch:sek1:3', 'gesch:sek1:9'] };
+    const parsed = parseProjectJson(serializeProject(project));
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+    expect(parsed.project.filters.selectedCompetencyIds).toEqual(['gesch:go:0', 'gesch:go:1', 'gesch:go:2', 'gesch:go:3', 'gesch:sek1:9']);
+    const again = parseProjectJson(serializeProject(parsed.project));
+    expect(again.ok && again.project.filters.selectedCompetencyIds).toEqual(parsed.project.filters.selectedCompetencyIds);
+    project.filters.schoolForm = 'gym';
+    project.filters.grade = 10;
+    const other = parseProjectJson(serializeProject(project));
+    expect(other.ok && other.project.filters.selectedCompetencyIds).toEqual(project.filters.selectedCompetencyIds);
+  });
+
+  it('erhaelt alte Oberstufen-IDs beim Laden und erneuten Speichern', async () => {
+    const project = createEmptyProject();
+    project.filters = { ...project.filters, schoolForm: 'go', subject: 'gesch', grade: 11,
+      selectedCompetencyIds: ['gesch:sek1:1', 'gesch:sek1:2', 'gesch:sek1:3'] };
+    window.localStorage.setItem(STORAGE_KEY, serializeProject(project));
+    const { unmount } = renderHook(() => useProjectState());
+    await waitFor(() => {
+      const saved = JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? '{}');
+      expect(saved.filters.selectedCompetencyIds).toEqual(['gesch:go:1', 'gesch:go:2', 'gesch:go:3']);
+    });
+    unmount();
+    window.localStorage.removeItem(STORAGE_KEY);
+  });
+
   it('loest deutsche Labels gegen den Kanon-Schnitt auf', () => {
     const result = validateProjectData(v1Project());
     expect(result.ok).toBe(true);

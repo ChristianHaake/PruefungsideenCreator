@@ -3,6 +3,17 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { App } from './App';
 import { CORRUPT_BACKUP_KEY, STORAGE_KEY } from './state/useProjectState';
 
+/** Wechselt in den Schritt "Formate", damit die Ergebniskarten sichtbar sind. */
+function openStep(step: 'rahmen' | 'formate' | 'remix' | 'merkliste') {
+  fireEvent.click(screen.getByRole('tab', { name: new RegExp(stepLabel(step), 'i') }));
+}
+
+function stepLabel(step: 'rahmen' | 'formate' | 'remix' | 'merkliste'): string {
+  return { rahmen: 'Rahmen', formate: 'Formate', remix: 'Remix', merkliste: 'Merkliste' }[
+    step
+  ];
+}
+
 describe('PruefungsideenCreator App', () => {
   beforeEach(() => {
     window.localStorage.clear();
@@ -41,12 +52,15 @@ describe('PruefungsideenCreator App', () => {
     fireEvent.click(sieRadio);
     expect(sieRadio).toHaveAttribute('aria-checked', 'true');
 
-    const merkeButtons = screen.getAllByRole('button', { name: /^Merken$/i });
-    expect(merkeButtons.length).toBeGreaterThan(0);
-    fireEvent.click(merkeButtons[0]!);
+    openStep('formate');
+    const firstCard = document.querySelector('article.format-card');
+    expect(firstCard).not.toBeNull();
+    fireEvent.click(within(firstCard as HTMLElement).getByRole('button', { name: /^Merken$/i }));
 
-    expect(screen.getAllByRole('button', { name: /^Gemerkt$/i }).length).toBeGreaterThan(0);
-    expect(screen.getByRole('heading', { name: /Merkliste/i })).toBeInTheDocument();
+    expect(within(firstCard as HTMLElement).getByRole('button', { name: /^Gemerkt$/i })).toBeInTheDocument();
+
+    openStep('merkliste');
+    expect(screen.getByRole('heading', { name: 'Merkliste' })).toBeInTheDocument();
   });
 
   it('supports undo and redo after editing filters', async () => {
@@ -61,7 +75,7 @@ describe('PruefungsideenCreator App', () => {
     fireEvent.click(undoButton);
     expect(topicInput.value).toBe('');
 
-    const redoButton = screen.getByRole('button', { name: 'Wiederholen' });
+    const redoButton = screen.getByRole('button', { name: 'Wiederherstellen' });
     fireEvent.click(redoButton);
     expect(topicInput.value).toBe('Demokratie');
   });
@@ -142,20 +156,46 @@ describe('PruefungsideenCreator App', () => {
     consoleError.mockRestore();
   });
 
-  it('opens and closes the mobile filter drawer with Escape and restores focus', () => {
+  it('switches the step via the step navigation and keeps it in the URL', () => {
     window.localStorage.setItem('pic.intro-seen.v1', '1');
     render(<App />);
 
-    const trigger = screen.getByRole('button', { name: 'Filter anpassen' });
-    expect(trigger).toHaveAttribute('aria-expanded', 'false');
-    expect(trigger).toHaveAttribute('aria-controls', 'pic-filter-panel');
+    expect(screen.getByRole('tab', { name: /Rahmen/i })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
 
-    fireEvent.click(trigger);
-    expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    fireEvent.click(screen.getByRole('tab', { name: /Formate/i }));
 
-    fireEvent.keyDown(document, { key: 'Escape' });
-    expect(trigger).toHaveAttribute('aria-expanded', 'false');
-    expect(document.activeElement).toBe(trigger);
+    expect(screen.getByRole('tab', { name: /Formate/i })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    expect(new URLSearchParams(window.location.search).get('schritt')).toBe('formate');
+  });
+
+  it('opens the card details in a dialog and closes it again', () => {
+    window.localStorage.setItem('pic.intro-seen.v1', '1');
+    render(<App />);
+
+    openStep('formate');
+    fireEvent.click(screen.getAllByRole('button', { name: /^Details$/i })[0]!);
+
+    const dialog = screen.getByRole('dialog');
+    expect(dialog).toHaveTextContent(/Details zu/);
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Schließen' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('opens the glossary panel from the header', () => {
+    window.localStorage.setItem('pic.intro-seen.v1', '1');
+    render(<App />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Glossar' }));
+
+    const dialog = screen.getByRole('dialog');
+    expect(dialog).toHaveTextContent(/Glossar A–Z/);
+    expect(within(dialog).getByRole('searchbox', { name: /Begriff suchen/i })).toBeInTheDocument();
   });
 
   it('loads a curated example project from the project menu', async () => {
@@ -199,6 +239,20 @@ describe('PruefungsideenCreator App', () => {
     const confirmDialog = await screen.findByRole('dialog');
     expect(confirmDialog).toHaveTextContent(/Aktuelle Planung durch Beispiel ersetzen/i);
 
+    fireEvent.click(within(confirmDialog).getByRole('button', { name: 'Abbrechen' }));
+    expect(topicInput.value).toBe('Medienkritik');
+  });
+
+  it('asks before the example start overwrites an existing plan', async () => {
+    render(<App />);
+
+    const topicInput = screen.getByLabelText(/Thema \/ Unterrichtseinheit/i) as HTMLInputElement;
+    fireEvent.change(topicInput, { target: { value: 'Medienkritik' } });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Mit Beispiel starten' }));
+
+    const confirmDialog = await screen.findByRole('dialog');
+    expect(confirmDialog).toHaveTextContent(/Aktuelle Planung durch Beispiel ersetzen/i);
     fireEvent.click(within(confirmDialog).getByRole('button', { name: 'Abbrechen' }));
     expect(topicInput.value).toBe('Medienkritik');
   });

@@ -28,12 +28,12 @@ Begriffe wortgleich verwenden.
 | Erlass | arrêté |
 | Fachkonferenz | conférence de discipline |
 | Gesamtkonferenz | conférence d’établissement |
-| Evidenz | évidence |
-| Produkt-Evidenz (E 00) | évidence de produit (E 00) |
-| Echtzeit-Evidenz (E 01) | évidence en temps réel (E 01) |
-| Prozess-Evidenz (E 02) | évidence de processus (E 02) |
-| Kontext-Evidenz (E 03) | évidence de contexte (E 03) |
-| Verkörperte Evidenz (E 04) | évidence incarnée (E 04) |
+| Evidenz | preuve |
+| Produkt-Evidenz (E 00) | preuve de produit (E 00) |
+| Echtzeit-Evidenz (E 01) | preuve en temps réel (E 01) |
+| Prozess-Evidenz (E 02) | preuve de processus (E 02) |
+| Kontext-Evidenz (E 03) | preuve de contexte (E 03) |
+| Verkörperte Evidenz (E 04) | preuve incarnée (E 04) |
 | Zukunftskompetenzen (4K) | compétences du futur (4C) |
 
 ## 4K
@@ -103,17 +103,17 @@ Begriffe wortgleich verwenden.
 | K 02 | KI als Tutor | IA comme tuteur |
 | K 03 | KI als Sparringspartner | IA comme partenaire de réflexion |
 | K 04 | KI als Gegenstand | IA comme objet d’étude |
-| E | WORAN? Evidenz der Eigenleistung | COMMENT PROUVER ? Évidence de la contribution |
-| E 01 | Echtzeit-Evidenz | Évidence en temps réel |
-| E 02 | Prozess-Evidenz | Évidence de processus |
-| E 03 | Kontext-Evidenz | Évidence de contexte |
-| E 04 | Verkörperte Evidenz | Évidence incarnée |
+| E | WORAN? Evidenz der Eigenleistung | COMMENT PROUVER ? Preuves de la contribution personnelle |
+| E 01 | Echtzeit-Evidenz | Preuve en temps réel |
+| E 02 | Prozess-Evidenz | Preuve de processus |
+| E 03 | Kontext-Evidenz | Preuve de contexte |
+| E 04 | Verkörperte Evidenz | Preuve incarnée |
 
 ## Die 3 Konstanten
 
-1. Transparence des critères : objectif d’apprentissage et critères d’évaluation sont ouverts avant le début du travail.
+1. Transparence des critères : l’objectif d’apprentissage et les critères d’évaluation sont communiqués avant le début du travail.
 2. Transparence des sources/de l’IA : sources autorisées et utilisées ainsi qu’outils d’IA sont révélés.
-3. Contribution personnelle : la contribution vérifiable de l’élève est sécurisée par une évidence adaptée.
+3. Contribution personnelle : la contribution vérifiable de l’élève est attestée par des éléments de preuve adaptés.
 
 ## Schieberegler (Reihenfolge 0–9)
 

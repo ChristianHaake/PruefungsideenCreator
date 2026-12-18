@@ -1172,7 +1172,7 @@ export const formatsOverlay: FormatsOverlay = {
       'A short, apt explanation of your own strategy',
     ],
     fbgCustomCriteria: [
-      { id: 'pic_chal_levels', label: 'successful mastery of the staged challenge tasks, in subject and practical terms' },
+      { id: 'pic_chal_levels', label: 'subject-appropriate solution approaches and a traceable handling of the staged challenge tasks' },
       { id: 'pic_chal_strategie', label: 'a traceable solution path and a clever adaptation after failed attempts' },
       { id: 'pic_chal_eigene_aufgabe', label: 'the quality and solvability of the transfer challenge you developed yourself' },
       { id: 'pic_chal_kooperation', label: 'fair, cooperative teamwork' },

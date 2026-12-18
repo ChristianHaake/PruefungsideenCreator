@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { EXAM_FORMATS } from '../data/formatsCatalog';
+import { EXAM_FORMATS, formatStudentTask } from '../data/formatsCatalog';
 import { deCatalog, loadCatalog, resetCatalogCache } from '../data/catalog';
 import type { Catalog } from '../data/catalog';
 import { buildExportDocument } from './exportDocument';
@@ -32,6 +32,26 @@ async function loadLocale(locale: (typeof LOCALES)[number]): Promise<Catalog> {
 }
 
 describe('Domänen-Sprache folgt dem Katalog (#37)', () => {
+  it.each(LOCALES)('leeres Thema wird in %s für beide Ansprachen lokalisiert', async (locale) => {
+    const catalog = await loadLocale(locale);
+    const format = catalog.formats[0]!;
+    const expected = catalog.texts.context;
+    expect(formatStudentTask(format, '', 'du', expected)).toContain(expected.taskTopicInformal);
+    expect(formatStudentTask(format, '  ', 'sie', expected)).toContain(expected.taskTopicFormal);
+    const filters = createDefaultFilters();
+    const scored = scoreFormats(filters, catalog).find((entry) => entry.format.id === format.id)!;
+    expect(buildFormatSummaryText(scored, filters, catalog)).toContain(expected.taskTopicInformal);
+    const project = createEmptyProject();
+    project.bookmarks = [{
+      id: 'format-rede', kind: 'format', formatId: format.id, title: format.title,
+      context: '', text: '', savedAt: '2026-12-17T10:00:00.000Z', locale, contextLocale: locale,
+    }];
+    const exportedTasks = buildExportDocument(project, catalog).abschnitte.find((section) => section.typ === 'aufgaben');
+    expect(exportedTasks?.eintraege?.[0]?.bullets[0]).toContain(expected.taskTopicInformal);
+    expect(exportedTasks?.eintraege?.[0]?.bullets[1]).toContain(expected.taskTopicFormal);
+    expect(formatStudentTask(format, '', 'du', expected)).not.toContain('Unterrichtsthema');
+  });
+
   it.each(LOCALES)('FBG-Payload %s traegt die aktive Sprache', async (locale) => {
     const catalog = await loadLocale(locale);
     const format = EXAM_FORMATS[0]!;

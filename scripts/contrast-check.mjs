@@ -79,6 +79,9 @@ const PAIRS = [
   ['Fokusring gegen Flaeche', '--focus', '--surface', 3],
   ['Fokusring gegen Arbeitsflaeche', '--focus', '--app-bg', 3],
   ['Kontrollrand gegen Flaeche', '--control-border', '--surface', 3],
+  ['Fokus-Innenlinie gegen Primaerflaeche', '--focus-halo', '--primary', 3],
+  ['Fokus-Innenlinie gegen Fehlerflaeche', '--focus-halo', '--danger', 3],
+  ['Akzenttext auf Flaeche', '--accent-text', '--surface', 4.5],
 ];
 
 let failures = 0;

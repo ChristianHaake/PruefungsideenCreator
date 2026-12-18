@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test('Export-Menue bietet Druckmodi, Markdown, DOCX, ODT und Projektdatei an', async ({
+test('Export-Menue bietet Druckmodi, Markdown, DOCX und ODT an', async ({
   page,
 }) => {
   await page.goto('/');
@@ -12,10 +12,14 @@ test('Export-Menue bietet Druckmodi, Markdown, DOCX, ODT und Projektdatei an', a
     'Als Markdown exportieren (.md)',
     'Als Word-Dokument (.docx)',
     'Als LibreOffice-Dokument (.odt)',
-    'Projektdatei exportieren (.pruefungsideen)',
   ]) {
     await expect(page.getByRole('button', { name: label })).toBeVisible();
   }
+
+  // Das Speichern der Projektdatei liegt im Projektmenue, nicht im Exportmenue.
+  await expect(
+    page.getByRole('button', { name: 'Projektdatei exportieren (.pruefungsideen)' }),
+  ).toHaveCount(0);
   await page.keyboard.press('Escape');
 });
 
@@ -30,18 +34,25 @@ test('Druck-Kopfzeile erscheint nur im Druckbild, Bedienelemente bleiben ausgebl
   await page.emulateMedia({ media: 'print' });
   await expect(page.locator('.print-header')).toBeVisible();
   await expect(page.locator('.print-header')).toContainText('Prüfungsideen');
-  await expect(page.locator('.filter-bar')).toBeHidden();
-  await expect(page.locator('.planner-sidebar-wrapper')).toBeHidden();
-  await expect(page.locator('.project-action-bar')).toBeHidden();
   await expect(page.locator('.app-header')).toBeHidden();
   await expect(page.locator('.app-footer')).toBeHidden();
 
-  // Gesamtansicht zeigt die Formate weiterhin im Druckbild.
-  await expect(page.locator('.print-formate')).toBeVisible();
+  // Schrittnavigation und Kontextleiste gehoeren nicht ins Druckbild.
+  await expect(page.locator('.step-nav')).toBeHidden();
+  await expect(page.locator('.context-bar')).toBeHidden();
+
+  // Die Gesamtansicht druckt alle Arbeitsschritte.
+  await expect(page.locator('#panel-formate')).toBeVisible();
+  await expect(page.locator('#panel-rahmen')).toBeVisible();
+  await expect(page.locator('#panel-remix')).toBeVisible();
+  await expect(page.locator('#panel-merkliste')).toBeVisible();
+
   await page.emulateMedia({ media: 'screen' });
 });
 
-test('Merkliste-Druckmodus blendet die Formatkarten aus', async ({ page }) => {
+test('Merkliste-Druckmodus blendet die uebrigen Arbeitsschritte aus', async ({
+  page,
+}) => {
   await page.goto('/');
 
   await page.getByRole('button', { name: 'Exportieren' }).click();
@@ -51,7 +62,9 @@ test('Merkliste-Druckmodus blendet die Formatkarten aus', async ({ page }) => {
 
   await page.emulateMedia({ media: 'print' });
   await expect(page.locator('.print-header')).toBeVisible();
-  await expect(page.locator('.print-formate')).toBeHidden();
-  await expect(page.locator('.lower-sections')).toBeVisible();
+  await expect(page.locator('#panel-merkliste')).toBeVisible();
+  await expect(page.locator('#panel-formate')).toBeHidden();
+  await expect(page.locator('.context-bar')).toBeHidden();
+  await expect(page.locator('.step-nav')).toBeHidden();
   await page.emulateMedia({ media: 'screen' });
 });

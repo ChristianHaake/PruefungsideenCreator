@@ -89,6 +89,8 @@ describe('Skill-Download in der App', () => {
   });
 
   it('erzeugt einen Download-Anker mit Markdown-Dateinamen und MIME-Typ', async () => {
+    // Der Download ist Gegenstand dieses Tests, nicht die Ladezeit des Markdown-Moduls.
+    await import('./ContentPageView');
     window.localStorage.setItem('pic.intro-seen.v1', '1');
     // jsdom meldet en-US; dieser Test prueft die deutsche Statusmeldung.
     window.localStorage.setItem('pic.locale.v1', 'de');
@@ -118,7 +120,7 @@ describe('Skill-Download in der App', () => {
     render(<App />);
     // ContentPageView laedt per React.lazy (#22) — therefore asynchronous.
     expect(
-      await screen.findByRole('heading', { name: 'KI-Skills für deine Schul-KI' }),
+      await screen.findByRole('heading', { name: 'KI-Skills für deine Schul-KI' }, { timeout: 5000 }),
     ).toBeInTheDocument();
     fireEvent.click(
       screen.getAllByRole('button', { name: 'Download (.md)' })[0]!,
@@ -132,5 +134,5 @@ describe('Skill-Download in der App', () => {
     );
     expect(revokeObjectURL).toHaveBeenCalledWith('blob:skill-preview');
     expect(screen.getByRole('status')).toHaveTextContent(/heruntergeladen/i);
-  });
+  }, 15000);
 });

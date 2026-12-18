@@ -1172,7 +1172,7 @@ export const formatsOverlay: FormatsOverlay = {
       'Korte, treffende toelichting van de eigen strategie',
     ],
     fbgCustomCriteria: [
-      { id: 'pic_chal_levels', label: 'vakinhoudelijk en praktisch geslaagde beheersing van de getrapte challenge-opdrachten' },
+      { id: 'pic_chal_levels', label: 'vakinhoudelijke passendheid van de oplossingsaanpakken en navolgbare uitwerking van de getrapte challenge-opdrachten' },
       { id: 'pic_chal_strategie', label: 'navolgbare oplossingsweg en slimme aanpassing na mislukte pogingen' },
       { id: 'pic_chal_eigene_aufgabe', label: 'kwaliteit en oplosbaarheid van de zelf ontwikkelde transferchallenge' },
       { id: 'pic_chal_kooperation', label: 'eerlijk, coöperatief samenwerken in het team' },

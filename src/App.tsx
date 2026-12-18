@@ -15,14 +15,12 @@ import {
   Download,
   File,
   FileDown,
-  FileJson,
   FileText,
   Folder,
   HelpCircle,
   Printer,
   Redo2,
   ShieldCheck,
-  SlidersHorizontal,
   Sparkles,
   Trash2,
   Undo2,
@@ -30,7 +28,6 @@ import {
 } from 'lucide-react';
 import { CreatorFooter } from './creator/CreatorFooter';
 import {
-  CreatorActionBar,
   CreatorActionMenu,
   CreatorDialog,
   CreatorHeader,
@@ -77,14 +74,26 @@ import { LOCALES } from './i18n/locales';
 import { useLocaleContext } from './i18n/context';
 import { useLocale } from './i18n/useLocale';
 import { BookmarkSection } from './components/BookmarkSection';
+import { ContextBar } from './components/ContextBar';
 import { FormatDeck } from './components/FormatDeck';
+import { GlossaryPanel } from './components/GlossaryPanel';
 import { LegalBanner } from './components/LegalBanner';
+import { PdcaSection } from './components/PdcaSection';
 import { PlannerSidebar } from './components/PlannerSidebar';
 import { RemixWorkshop } from './components/RemixWorkshop';
+import { StepNav, type StepId } from './components/StepNav';
 import { useProjectState } from './state/useProjectState';
 
 const INTRO_STORAGE_KEY = 'pic.intro-seen.v1';
+const STEP_PARAM = 'schritt';
+const STEP_IDS: readonly StepId[] = ['rahmen', 'formate', 'remix', 'merkliste'];
 
+function readStepFromUrl(): StepId {
+  const value = new URLSearchParams(window.location.search).get(STEP_PARAM);
+  return value && (STEP_IDS as readonly string[]).includes(value)
+    ? (value as StepId)
+    : 'rahmen';
+}
 // react-markdown laedt erst beim Besuch einer Inhaltsseite (#22).
 const ContentPageView = lazy(() =>
   import('./components/ContentPageView').then((module) => ({
@@ -182,7 +191,10 @@ function Workspace() {
   } = useProjectState(catalog);
 
   const [pathname, setPathname] = useState(() => window.location.pathname);
+  const [step, setStep] = useState<StepId>(() => readStepFromUrl());
   const [introOpen, setIntroOpen] = useState(readInitialIntroOpen);
+  const [glossaryOpen, setGlossaryOpen] = useState(false);
+  const [glossaryTargetId, setGlossaryTargetId] = useState<string | null>(null);
   const [statusMessage, setStatusMessage] = useState(() => {
     if (recoveredFromCorruptStorage) {
       return t('statusCorruptStorage');
@@ -198,15 +210,16 @@ function Workspace() {
   const [statusUrgent, setStatusUrgent] = useState(recoveredFromCorruptStorage);
   const [isSaving, setIsSaving] = useState(false);
   const [pendingDialog, setPendingDialog] = useState<PendingDialog>(null);
-  const [filtersOpen, setFiltersOpen] = useState(false);
   const [printMode, setPrintMode] = useState<PrintMode>('gesamt');
   const [printTick, setPrintTick] = useState(0);
+  const [printRequested, setPrintRequested] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const workspaceHeadingRef = useRef<HTMLHeadingElement>(null);
   const contentHeadingRef = useRef<HTMLHeadingElement>(null);
   const dialogReturnRef = useRef<HTMLElement | null>(null);
-  const filterTriggerRef = useRef<HTMLButtonElement>(null);
+  const glossaryTriggerRef = useRef<HTMLButtonElement>(null);
+  const stepHeadingRefs = useRef(new Map<StepId, HTMLHeadingElement>());
 
   const activeContentPage = resolveRoute(pathname, locale);
   const isUnknownRoute =
@@ -253,26 +266,15 @@ function Workspace() {
     }
   }, [activeContentPage, isUnknownRoute, t]);
 
+  // Der aktive Schritt steht in der URL und reagiert auf Vor und Zurueck.
   useEffect(() => {
     const onPopState = () => {
       setPathname(window.location.pathname);
+      setStep(readStepFromUrl());
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
-
-  // Escape schliesst den mobilen Filter-Drawer und setzt den Fokus zurueck.
-  useEffect(() => {
-    if (!filtersOpen) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
-      event.preventDefault();
-      setFiltersOpen(false);
-      filterTriggerRef.current?.focus();
-    };
-    document.addEventListener('keydown', onKeyDown);
-    return () => document.removeEventListener('keydown', onKeyDown);
-  }, [filtersOpen]);
 
   const navigate = useCallback((nextPath: string) => {
     if (window.location.pathname !== nextPath) {
@@ -368,11 +370,6 @@ function Workspace() {
     [replaceProject, t],
   );
 
-  const handleStartExample = useCallback(() => {
-    applyExampleProject(catalog.examples[0]!);
-    dismissIntro(false);
-  }, [applyExampleProject, catalog.examples, dismissIntro]);
-
   // Der Menuepunkt "Beispiel laden ..." verschwindet beim Oeffnen des Dialogs.
   // Als Fokusrueckgabe dient daher der stabile Ausloeser des Projektmenues.
   const findProjectTrigger = useCallback((): HTMLElement | null => {
@@ -381,6 +378,24 @@ function Workspace() {
     ).find((element) => element.getAttribute('aria-label') === t('projectMenu'));
     return trigger ?? null;
   }, [t]);
+
+  const handleStartExample = useCallback(() => {
+    const example = catalog.examples[0];
+    if (!example) return;
+    // Eine bestehende Planung wird nicht ohne Rueckfrage ueberschrieben.
+    if (isProjectNonEmpty(project)) {
+      const trigger = findProjectTrigger();
+      if (trigger) {
+        dialogReturnRef.current = trigger;
+      } else if (document.activeElement instanceof HTMLElement) {
+        dialogReturnRef.current = document.activeElement;
+      }
+      setPendingDialog({ kind: 'overwrite-example', example });
+      return;
+    }
+    applyExampleProject(example);
+    dismissIntro(false);
+  }, [applyExampleProject, catalog.examples, dismissIntro, findProjectTrigger, project]);
 
   const handleOpenExamples = useCallback(() => {
     const trigger = findProjectTrigger();
@@ -451,7 +466,14 @@ function Workspace() {
         return;
       }
 
-      const rawText = await file.text();
+      let rawText: string;
+      try {
+        rawText = await file.text();
+      } catch {
+        setStatusUrgent(true);
+        setStatusMessage(t('statusFileReadFailed'));
+        return;
+      }
       const validation = parseProjectJson(rawText, file.size, catalog.texts.codec);
       if (!validation.ok) {
         setStatusUrgent(true);
@@ -503,10 +525,21 @@ function Workspace() {
     window.scrollTo(scrollX, scrollY);
   }, [printTick]);
 
+  // Nach dem Druckdialog die Druckhalterung wieder loesen.
+  useEffect(() => {
+    if (!printRequested) return;
+    const onAfterPrint = () => setPrintRequested(false);
+    window.addEventListener('afterprint', onAfterPrint);
+    return () => window.removeEventListener('afterprint', onAfterPrint);
+  }, [printRequested]);
+
   const handlePrint = useCallback((mode: PrintMode) => {
     setPrintMode(mode);
+    setPrintRequested(true);
     setPrintTick((tick) => tick + 1);
-  }, []);
+    setStatusUrgent(false);
+    setStatusMessage(t('statusPrintStarted'));
+  }, [t]);
 
   const handleCopyText = useCallback(async (text: string, message: string) => {
     try {
@@ -538,8 +571,8 @@ function Workspace() {
       setStatusUrgent(false);
       setStatusMessage(
         alreadySaved
-          ? `„${format.title}“ ${t('bookmarkRemoved')}`
-          : `„${format.title}“ ${t('bookmarkAdded')}`,
+          ? t('bookmarkRemoved', { title: format.title })
+          : t('bookmarkAdded', { title: format.title }),
       );
     },
     [locale, project.bookmarks, project.filters, toggleFormatBookmark, catalog, t],
@@ -670,27 +703,101 @@ function Workspace() {
     [],
   );
 
-  const jumpToGlossary = useCallback((entryId: string) => {
+  // Das Glossar-Panel oeffnet am gewaehlten Begriff; die Definition selbst
+  // bleibt im Dialog, damit der Textfluss nicht unterbrochen wird.
+  const openGlossaryAt = useCallback((entryId: string | null) => {
+    setGlossaryTargetId(entryId);
     setPendingDialog(null);
     requestAnimationFrame(() => {
-      const target = document.getElementById(`g-${entryId}`);
-      if (!target) return;
-      const prefersReduced = window.matchMedia(
-        '(prefers-reduced-motion: reduce)',
-      ).matches;
-      target.scrollIntoView({
-        behavior: prefersReduced ? 'auto' : 'smooth',
-        block: 'center',
-      });
-      target.classList.add('glossary-card--hit');
-      window.setTimeout(() => {
-        target.classList.remove('glossary-card--hit');
-      }, 2400);
+      setGlossaryOpen(true);
     });
   }, []);
 
+  const handleToggleGlossary = useCallback(() => {
+    if (glossaryOpen) {
+      setGlossaryOpen(false);
+      return;
+    }
+    if (document.activeElement instanceof HTMLElement) {
+      dialogReturnRef.current = document.activeElement;
+    }
+    setGlossaryTargetId(null);
+    setGlossaryOpen(true);
+  }, [glossaryOpen]);
+
+  const handleStepSelect = useCallback(
+    (next: StepId, source: 'keyboard' | 'pointer') => {
+      if (next === step) return;
+      setStep(next);
+      const url = new URL(window.location.href);
+      url.searchParams.set(STEP_PARAM, next);
+      window.history.pushState(null, '', url.toString());
+      if (source === 'pointer') {
+        requestAnimationFrame(() => {
+          stepHeadingRefs.current.get(next)?.focus();
+        });
+      }
+    },
+    [step],
+  );
+
   const infoRoutes = CONTENT_PAGES.filter((page) => page.group === 'info');
   const legalRoutes = CONTENT_PAGES.filter((page) => page.group === 'legal');
+
+  const steps = useMemo(
+    () => [
+      {
+        id: 'rahmen' as StepId,
+        label: t('stepFrame'),
+        status: t('stepStatusFrame', { n: activeFilterCount }),
+      },
+      {
+        id: 'formate' as StepId,
+        label: t('stepFormats'),
+        status: t('stepStatusFormats', {
+          n: scoredFormats.length,
+          total: catalog.formats.length,
+        }),
+      },
+      {
+        id: 'remix' as StepId,
+        label: t('stepRemix'),
+        status: project.remix.originalTask.trim()
+          ? t('stepStatusRemixSet')
+          : t('stepStatusRemixEmpty'),
+      },
+      {
+        id: 'merkliste' as StepId,
+        label: t('stepBookmarks'),
+        status:
+          project.bookmarks.length > 0
+            ? t('stepStatusBookmarks', { n: project.bookmarks.length })
+            : t('stepStatusBookmarksEmpty'),
+      },
+    ],
+    [
+      activeFilterCount,
+      catalog.formats.length,
+      project.bookmarks.length,
+      project.remix.originalTask,
+      scoredFormats.length,
+      t,
+    ],
+  );
+
+  const stepHeading = (id: StepId, label: string) => (
+    <h2
+      id={`panel-${id}-heading`}
+      className="step-heading"
+      tabIndex={-1}
+      ref={(node) => {
+        if (node) stepHeadingRefs.current.set(id, node);
+        else stepHeadingRefs.current.delete(id);
+      }}
+    >
+      {label}
+    </h2>
+  );
 
   return (
     <>
@@ -727,6 +834,18 @@ function Workspace() {
               >
                 <HelpCircle size={17} aria-hidden="true" />
                 <span>{t('howto')}</span>
+              </button>
+            )}
+            {!activeContentPage && !isUnknownRoute && (
+              <button
+                ref={glossaryTriggerRef}
+                type="button"
+                className="header-howto-btn"
+                aria-expanded={glossaryOpen}
+                onClick={handleToggleGlossary}
+              >
+                <BookOpen size={17} aria-hidden="true" />
+                <span>{t('glossaryOpen')}</span>
               </button>
             )}
             <LanguageSwitch locale={locale} onChange={setLocale} label={t('language')} />
@@ -823,7 +942,7 @@ function Workspace() {
                 className="secondary-btn"
                 onClick={() => {
                   dismissIntro(false);
-                  document.getElementById('pic-school-form')?.focus();
+                  handleStepSelect('rahmen', 'pointer');
                 }}
               >
                 {t('startDirect')}
@@ -878,139 +997,23 @@ function Workspace() {
           </div>
         ) : (
           <div className="workshop-layout" data-print-mode={printMode}>
-            <div
-              className="print-header"
-              aria-hidden="true"
-            >
+            <div className="print-header" aria-hidden="true">
               <p className="print-header__title">{exportDoc.meta.titel}</p>
               <p className="print-header__meta">
                 {exportDoc.rahmenLabel} · {t('printStand')}{' '}
                 {formatExportDate(exportDoc.meta.datum, locale)}
               </p>
             </div>
-            <div className="filter-bar">
-              <button
-                type="button"
-                ref={filterTriggerRef}
-                className="secondary-btn filter-bar__trigger"
-                aria-expanded={filtersOpen}
-                aria-controls="pic-filter-panel"
-                onClick={() => setFiltersOpen((open) => !open)}
-              >
-                <SlidersHorizontal size={18} aria-hidden="true" />
-                <span>{t('filterButton')}</span>
-              </button>
-              <p className="filter-bar__counters">
-                <span>{t('activeFilters', { n: activeFilterCount })}</span>
-                <span>{t('matchingFormats', { n: scoredFormats.length })}</span>
-              </p>
-            </div>
-            <div
-              id="pic-filter-panel"
-              className="planner-sidebar-wrapper"
-              data-open={filtersOpen ? 'true' : 'false'}
+
+            <ContextBar
+              label={t('contextBarLabel')}
+              contextLabel={t('contextLabel')}
+              context={currentContext}
+              hitCount={t('contextFormats', {
+                n: scoredFormats.length,
+                total: catalog.formats.length,
+              })}
             >
-              <PlannerSidebar
-                filters={project.filters}
-                onUpdateFilters={updateFilters}
-                onSelectGlossaryTerm={handleSelectGlossaryTerm}
-              />
-            </div>
-            <div className="workshop-main">
-              {!introOpen && (
-                <h1
-                  ref={workspaceHeadingRef}
-                  tabIndex={-1}
-                  className="workspace-title"
-                >
-                  {t('workspaceTitle')}
-                </h1>
-              )}
-              <LegalBanner
-                schoolForm={project.filters.schoolForm}
-                subject={project.filters.subject}
-                grade={project.filters.grade}
-                onSelectGlossaryTerm={handleSelectGlossaryTerm}
-              />
-              <RemixWorkshop
-                filters={project.filters}
-                remix={project.remix}
-                onUpdateRemix={updateRemix}
-                onSetAiRole={handleSetAiRole}
-                onSaveRemixBookmark={handleSaveRemixBookmark}
-                onSaveAiImportBookmark={handleSaveAiImportBookmark}
-                onCopyText={handleCopyText}
-                onSelectGlossaryTerm={handleSelectGlossaryTerm}
-              />
-              <div className="print-formate">
-                <FormatDeck
-                  filters={project.filters}
-                  scoredFormats={scoredFormats}
-                  bookmarks={project.bookmarks}
-                  onUpdateFilters={updateFilters}
-                  onToggleBookmark={handleToggleFormatBookmark}
-                  onDownloadFbgConfig={handleDownloadFbgConfig}
-                  onCopyText={handleCopyText}
-                  onSelectGlossaryTerm={handleSelectGlossaryTerm}
-                />
-              </div>
-              <BookmarkSection
-                bookmarks={project.bookmarks}
-                currentContext={currentContext}
-                onRemoveBookmark={removeBookmark}
-                onUpdateBookmark={handleUpdateBookmarkContext}
-                onCopyText={handleCopyText}
-              />
-            </div>
-          </div>
-        )}
-      </main>
-
-      {!activeContentPage && !isUnknownRoute && (
-        <>
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept=".pruefungsideen,.json,application/json"
-            hidden
-            onChange={handleFileSelected}
-          />
-
-          <CreatorActionBar label={t('actionsLabel')} className="project-action-bar">
-            <div className="action-group">
-              <CreatorActionMenu
-                label={t('projectMenu')}
-                icon={<Folder size={18} aria-hidden="true" />}
-                busy={isSaving}
-                direction="up"
-              >
-                <button type="button" onClick={handleTriggerFileLoad}>
-                  <Upload size={17} aria-hidden="true" />
-                  <span>{t('loadProject')}</span>
-                </button>
-                <button type="button" onClick={handleOpenExamples}>
-                  <BookOpen size={17} aria-hidden="true" />
-                  <span>{t('loadExample')}</span>
-                </button>
-                <button
-                  type="button"
-                  aria-busy={isSaving || undefined}
-                  onClick={handleSaveProjectFile}
-                >
-                  <Download size={17} aria-hidden="true" />
-                  <span>{t('saveProject')}</span>
-                </button>
-                <hr className="menu-divider" />
-                <button
-                  type="button"
-                  className="danger-item"
-                  onClick={handleRequestReset}
-                >
-                  <Trash2 size={17} aria-hidden="true" />
-                  <span>{t('reset')}</span>
-                </button>
-              </CreatorActionMenu>
-
               <button
                 type="button"
                 data-creator-icon-button=""
@@ -1040,14 +1043,45 @@ function Workspace() {
               >
                 <Redo2 size={18} aria-hidden="true" />
               </button>
-            </div>
 
-            <div className="action-group">
+              <CreatorActionMenu
+                label={t('projectMenu')}
+                icon={<Folder size={18} aria-hidden="true" />}
+                busy={isSaving}
+                direction="down"
+              >
+                <button type="button" onClick={handleTriggerFileLoad}>
+                  <Upload size={17} aria-hidden="true" />
+                  <span>{t('loadProject')}</span>
+                </button>
+                <button type="button" onClick={handleOpenExamples}>
+                  <BookOpen size={17} aria-hidden="true" />
+                  <span>{t('loadExample')}</span>
+                </button>
+                <button
+                  type="button"
+                  aria-busy={isSaving || undefined}
+                  onClick={handleSaveProjectFile}
+                >
+                  <Download size={17} aria-hidden="true" />
+                  <span>{t('saveProject')}</span>
+                </button>
+                <hr className="menu-divider" />
+                <button
+                  type="button"
+                  className="danger-item"
+                  onClick={handleRequestReset}
+                >
+                  <Trash2 size={17} aria-hidden="true" />
+                  <span>{t('reset')}</span>
+                </button>
+              </CreatorActionMenu>
+
               <CreatorActionMenu
                 label={t('exportMenu')}
                 icon={<Download size={18} aria-hidden="true" />}
                 primary
-                direction="up"
+                direction="down"
               >
                 <button
                   type="button"
@@ -1081,15 +1115,129 @@ function Workspace() {
                   <File size={17} aria-hidden="true" />
                   <span>{t('exportOdt')}</span>
                 </button>
-                <button type="button" onClick={handleSaveProjectFile}>
-                  <FileJson size={17} aria-hidden="true" />
-                  <span>{t('exportProject')}</span>
-                </button>
               </CreatorActionMenu>
-            </div>
-          </CreatorActionBar>
-        </>
+            </ContextBar>
+
+            <StepNav
+              steps={steps}
+              activeId={step}
+              onSelect={handleStepSelect}
+              label={t('stepNavLabel')}
+            />
+
+            <section
+              id="panel-rahmen"
+              className="step-panel"
+              role="tabpanel"
+              aria-labelledby="tab-rahmen"
+              hidden={step !== 'rahmen'}
+              tabIndex={-1}
+            >
+              {stepHeading('rahmen', t('stepFrame'))}
+              <LegalBanner
+                schoolForm={project.filters.schoolForm}
+                subject={project.filters.subject}
+                grade={project.filters.grade}
+                onSelectGlossaryTerm={handleSelectGlossaryTerm}
+                forceOpen={printRequested}
+              />
+              <PlannerSidebar
+                filters={project.filters}
+                onUpdateFilters={updateFilters}
+                onSelectGlossaryTerm={handleSelectGlossaryTerm}
+                onStatus={(message) => {
+                  setStatusUrgent(false);
+                  setStatusMessage(message);
+                }}
+              />
+            </section>
+
+            <section
+              id="panel-formate"
+              className="step-panel"
+              role="tabpanel"
+              aria-labelledby="tab-formate"
+              hidden={step !== 'formate'}
+              tabIndex={-1}
+            >
+              {stepHeading('formate', t('stepFormats'))}
+              <div className="print-formate">
+                <FormatDeck
+                  filters={project.filters}
+                  scoredFormats={scoredFormats}
+                  bookmarks={project.bookmarks}
+                  onUpdateFilters={updateFilters}
+                  onToggleBookmark={handleToggleFormatBookmark}
+                  onDownloadFbgConfig={handleDownloadFbgConfig}
+                  onCopyText={handleCopyText}
+                  onSelectGlossaryTerm={handleSelectGlossaryTerm}
+                />
+              </div>
+            </section>
+
+            <section
+              id="panel-remix"
+              className="step-panel"
+              role="tabpanel"
+              aria-labelledby="tab-remix"
+              hidden={step !== 'remix'}
+              tabIndex={-1}
+            >
+              {stepHeading('remix', t('stepRemix'))}
+              <RemixWorkshop
+                filters={project.filters}
+                remix={project.remix}
+                onUpdateRemix={updateRemix}
+                onSetAiRole={handleSetAiRole}
+                onSaveRemixBookmark={handleSaveRemixBookmark}
+                onSaveAiImportBookmark={handleSaveAiImportBookmark}
+                onCopyText={handleCopyText}
+                onSelectGlossaryTerm={handleSelectGlossaryTerm}
+                onStatus={(message) => {
+                  setStatusUrgent(false);
+                  setStatusMessage(message);
+                }}
+              />
+            </section>
+
+            <section
+              id="panel-merkliste"
+              className="step-panel"
+              role="tabpanel"
+              aria-labelledby="tab-merkliste"
+              hidden={step !== 'merkliste'}
+              tabIndex={-1}
+            >
+              {stepHeading('merkliste', t('stepBookmarks'))}
+              <BookmarkSection
+                bookmarks={project.bookmarks}
+                currentContext={currentContext}
+                onRemoveBookmark={removeBookmark}
+                onUpdateBookmark={handleUpdateBookmarkContext}
+                onCopyText={handleCopyText}
+              />
+              <PdcaSection forceOpen={printRequested} />
+            </section>
+          </div>
+        )}
+      </main>
+
+      {!activeContentPage && !isUnknownRoute && (
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept=".pruefungsideen,.json,application/json"
+          hidden
+          onChange={handleFileSelected}
+        />
       )}
+
+      <GlossaryPanel
+        open={glossaryOpen}
+        onClose={() => setGlossaryOpen(false)}
+        targetEntryId={glossaryTargetId}
+        returnFocus={glossaryTriggerRef}
+      />
 
       <CreatorDialog
         open={pendingDialog !== null}
@@ -1115,7 +1263,7 @@ function Workspace() {
             <button
               type="button"
               className="secondary-btn"
-              onClick={() => jumpToGlossary(pendingDialog.entry.id)}
+              onClick={() => openGlossaryAt(pendingDialog.entry.id)}
             >
               <BookOpen size={16} aria-hidden="true" />
               <span>{t('showInGlossary')}</span>
@@ -1250,6 +1398,6 @@ function Workspace() {
           ) : null
         }
       />
-      </>
+    </>
   );
 }

@@ -46,12 +46,12 @@ export const textsOverlay: TextsOverlay = {
     labelRemixTask: 'Consigne remixée',
     labelCorePerformance: 'Performance clé',
     labelCoreMove: 'Mouvement clé',
-    labelEvidenceMove: 'Mouvement d’évidence',
+    labelEvidenceMove: 'Mouvement de preuve',
     labelBookmarkId: 'ID de favoris',
     labelBookmarkKind: 'Type de favoris',
-    labelBookmarkTitle: 'Titre du favoris',
-    labelBookmarkContext: 'Contexte du favoris',
-    labelBookmarkText: 'Texte du favoris',
+    labelBookmarkTitle: 'Titre du favori',
+    labelBookmarkContext: 'Contexte du favori',
+    labelBookmarkText: 'Texte du favori',
   },
   score: {
     fitHigh: 'Très éprouvé dans la matière {subject}',
@@ -91,13 +91,13 @@ export const textsOverlay: TextsOverlay = {
     warnAiMandatory:
       'Ce format travaille de manière ciblée avec l’IA – règle à gauche au moins « IA comme tuteur » ou « IA comme partenaire de réflexion » ou choisis un format sans IA.',
     okSupervised:
-      'Le cadrage « Sans IA » est viable : le cœur de la performance naît supervisé en présence ou avec une évidence en temps réel. Justifie la limitation auprès du groupe d’apprentissage.',
+      'Le cadrage « Sans IA » est viable : le cœur de la performance naît supervisé en présence ou avec une preuve en temps réel. Justifie la limitation auprès du groupe d’apprentissage.',
     hintNoPresence:
       'Dans les phases à la maison ou les phases de projet, « Sans IA » reste difficile à vérifier sans cœur en présence : place les étapes de conception centrales dans le cours ou ajoute un court entretien disciplinaire.',
     warnNoPresence:
-      '« Sans IA » ne serait qu’une simple demande en cas de réalisation non accompagnée en dehors du cours : place le cœur en présence ou sécurise une évidence en temps réel (colloque).',
+      '« Sans IA » ne serait qu’une simple demande en cas de réalisation non accompagnée en dehors du cours : place le cœur en présence ou sécurise une preuve en temps réel (colloque).',
     okBoth:
-      'L’ouverture à l’IA est très bien sécurisée par des évidences en temps réel et de processus.',
+      'L’ouverture à l’IA est très bien sécurisée par des preuves en temps réel et de processus.',
     okSingle: 'L’ouverture à l’IA est couverte par {evidence}.',
     hintContext:
       'La contribution personnelle de l’élève dépend fortement de données propres ou d’une action pratique – ajoute, avec un rôle de l’IA ouvert, des états intermédiaires ou un court entretien d’analyse.',
@@ -173,6 +173,8 @@ export const textsOverlay: TextsOverlay = {
   context: {
     gradeShort: 'niv. {n}',
     topicSuffix: ' – {topic}',
+    taskTopicInformal: 'le thème actuel du cours',
+    taskTopicFormal: 'le thème actuel du cours',
   },
   remix: {
     susceptibilityHigh: 'élevée',
@@ -208,13 +210,13 @@ export const textsOverlay: TextsOverlay = {
     defaultCorePerformance:
       'Porter de manière autonome un jugement motivé sur le plan disciplinaire sur {subject}, prendre des décisions et défendre son propre chemin de solution.',
     couplingNoteForbidden:
-      'Attention avec K 01 (« Sans IA ») : sans cadre supervisé en présence (S 01) ni évidence en temps réel (E 01), l’interdiction de l’IA en dehors de la salle de classe reste invérifiable.',
+      'Attention avec K 01 (« Sans IA ») : sans cadre supervisé en présence (S 01) ni preuve en temps réel (E 01), l’interdiction de l’IA en dehors de la salle de classe reste invérifiable.',
     couplingNoteOral:
-      'Remarque pour {schoolForm} : pour remplacer un contrôle des apprentissages écrit, l’arrêté exige en outre une présentation orale (ajoute E 01 évidence en temps réel / colloque court).',
+      'Remarque pour {schoolForm} : pour remplacer un contrôle des apprentissages écrit, l’arrêté exige en outre une présentation orale (ajoute E 01 preuve en temps réel / colloque court).',
     couplingNoteOk:
-      'Le cadrage ({settingCode} {settingName}) et le mouvement d’évidence ({evidenceCode} {evidenceName}) s’emboîtent de manière viable.',
+      'Le cadrage ({settingCode} {settingName}) et le mouvement de preuve ({evidenceCode} {evidenceName}) s’emboîtent de manière viable.',
     taskInformal:
-      'Consigne initiale : {originalTask}\n\nConsigne remaniée ({coreMoveCode} · {settingCode} · {evidenceMoveCode}) :\n1. But & critères : avant de commencer, tu connais la grille d’évaluation de la performance clé (« {corePerformance} »).\n2. Travail & règle IA ({settingName}) : {settingDescription} Travaille selon « {coreMoveName} » ({coreMoveDescription}).\n3. Feedback intermédiaire & révision : demande un retour sur ton état intermédiaire et note ce que tu as amélioré à la suite.\n4. Preuve de ta contribution personnelle de l’élève ({evidenceMoveName}) : {evidenceMoveDescription} Termine par une courte réflexion sur ta démarche.',
+      'Consigne initiale : {originalTask}\n\nConsigne remaniée ({coreMoveCode} · {settingCode} · {evidenceMoveCode}) :\n1. But & critères : avant de commencer, tu connais la grille d’évaluation de la performance clé (« {corePerformance} »).\n2. Travail & règle IA ({settingName}) : {settingDescription} Travaille selon « {coreMoveName} » ({coreMoveDescription}).\n3. Feedback intermédiaire & révision : demande un retour sur ton état intermédiaire et note ce que tu as amélioré à la suite.\n4. Preuve de ta contribution personnelle ({evidenceMoveName}) : {evidenceMoveDescription} Termine par une courte réflexion sur ta démarche.',
     taskFormal:
       'Consigne initiale : {originalTask}\n\nConsigne remaniée ({coreMoveCode} · {settingCode} · {evidenceMoveCode}) :\n1. But & critères : avant de commencer, vous recevez la grille d’évaluation de la performance clé (« {corePerformance} »).\n2. Travail & règle IA ({settingName}) : {settingDescription} Construisez votre parcours de travail selon « {coreMoveName} » ({coreMoveDescription}).\n3. Feedback intermédiaire & révision : demandez un retour orienté par les critères sur votre état intermédiaire et documentez votre révision.\n4. Preuve de la contribution personnelle de l’élève ({evidenceMoveName}) : {evidenceMoveDescription} Terminez par une courte réflexion sur votre démarche.',
     titlePrefix: 'Remix de consigne : {task}',
@@ -283,16 +285,16 @@ export const textsOverlay: TextsOverlay = {
     slidersBalancedFallback: 'équilibré',
     agileOpen: 'aucune exigence',
     formatElaborationTemplate:
-      'Tu es une didacticienne ou un didacticien disciplinaire expérimenté(e) pour des formats d’examen orientés vers l’avenir {roleScope}.\nÉlabore le format d’examen « {formatTitle} » comme prestation de remplacement – structuré ainsi :\n1. Qu’est-ce que c’est ? (2–3 phrases)\n2. Comment ça fonctionne ? (déroulement concret en classe avec phases et temps nécessaire)\n3. Consigne pour le groupe d’apprentissage (80–150 mots, adaptée à l’âge, avec un mandat clair de produit et de processus)\n4. Différenciation & soutien\n5. Où la contribution personnelle de l’élève devient-elle visible ? (adaptée au cadrage de l’IA)\n6. Évaluation selon le kit d’évaluation (général, niveau des produits, niveau du contenu, le cas échéant usage de la langue, présentation/représentation/réflexion, documentation du processus, feedback entre pairs en option)\n7. Courte remarque sur le cadre légal\n\nDonnées de base du format :\n- Description : {description}\n- Structure de base du déroulement : {steps}\n- Exemple pratique : {example}\n- Critères spécifiques au produit : {criteria}\n- Évidence & contrôle de couplage : {couplingEvidence} ({couplingMessage})\n\n{contextBlock}',
+      'Tu es une didacticienne ou un didacticien disciplinaire expérimenté(e) pour des formats d’examen orientés vers l’avenir {roleScope}.\nÉlabore le format d’examen « {formatTitle} » comme prestation de remplacement – structuré ainsi :\n1. Qu’est-ce que c’est ? (2–3 phrases)\n2. Comment ça fonctionne ? (déroulement concret en classe avec phases et temps nécessaire)\n3. Consigne pour le groupe d’apprentissage (80–150 mots, adaptée à l’âge, avec un mandat clair de produit et de processus)\n4. Différenciation & soutien\n5. Où la contribution personnelle de l’élève devient-elle visible ? (adaptée au cadrage de l’IA)\n6. Évaluation selon le kit d’évaluation (général, niveau des produits, niveau du contenu, le cas échéant usage de la langue, présentation/représentation/réflexion, documentation du processus, feedback entre pairs en option)\n7. Courte remarque sur le cadre légal\n\nDonnées de base du format :\n- Description : {description}\n- Structure de base du déroulement : {steps}\n- Exemple pratique : {example}\n- Critères spécifiques au produit : {criteria}\n- Preuve & contrôle de couplage : {couplingEvidence} ({couplingMessage})\n\n{contextBlock}',
     remixTemplate:
-      'Travaille selon le modèle « remix de consigne 5×4 » (Hauke Pölert, v2.2, CC BY-SA 4.0, d’après Manuel Flick).\nNiveau 1 (cœur didactique) : POURQUOI, QUOI, COMMENT.\nNiveau 2 (couche IA) : AVEC QUOI comme cadrage obligatoire du rôle de l’IA et COMMENT PROUVER comme évidence de la contribution personnelle de l’élève.\nConstantes : transparence des critères à l’avance, transparence des sources et de l’IA dans le processus, contribution personnelle de l’élève sécurisée par une évidence adaptée.\nRègle de planification : un cadrage (AVEC QUOI), un mouvement au cœur, un mouvement dans COMMENT PROUVER ainsi qu’un contrôle de couplage (plus l’IA est ouverte, plus l’évidence est contraignante ; K 01 sans cadre supervisé n’est qu’une demande).\n\nModules :\n{overview}\n\nConsigne actuelle dans son texte original :\n{originalTask}\n\nPerformance clé (ce que les élèves doivent pouvoir faire eux-mêmes) : {corePerformance}\nCadrage prédéfini (AVEC QUOI) : {settingMove}\nMouvement choisi au cœur : {coreMoveCode}\nMouvement choisi dans COMMENT PROUVER : {evidenceMoveCode}\nCatalogue de formats pour le classement (name 1–3 formats adaptés de cette liste) : {catalogNames}\n\n{contextBlock}\n\nStructure ta réponse ainsi :\n1. Test de résistance (vulnérabilité à l’IA élevée/moyenne/faible + comment un modèle de langage résoudrait la consigne actuelle)\n2. Performance clé en une phrase\n3. Remix de consigne (cadrage, mouvement au cœur, mouvement dans COMMENT PROUVER + contrôle de couplage)\n4. Consigne reformulée pour le groupe d’apprentissage (y compris les trois constantes)\n5. Formats adaptés et critères d’évaluation',
+      'Travaille selon le modèle « remix de consigne 5×4 » (Hauke Pölert, v2.2, CC BY-SA 4.0, d’après Manuel Flick).\nNiveau 1 (cœur didactique) : POURQUOI, QUOI, COMMENT.\nNiveau 2 (couche IA) : AVEC QUOI comme cadrage obligatoire du rôle de l’IA et COMMENT PROUVER comme preuve de la contribution personnelle de l’élève.\nConstantes : transparence des critères à l’avance, transparence des sources et de l’IA dans le processus, contribution personnelle de l’élève sécurisée par une preuve adaptée.\nRègle de planification : un cadrage (AVEC QUOI), un mouvement au cœur, un mouvement dans COMMENT PROUVER ainsi qu’un contrôle de couplage (plus l’IA est ouverte, plus la preuve est contraignante ; K 01 sans cadre supervisé n’est qu’une demande).\n\nModules :\n{overview}\n\nConsigne actuelle dans son texte original :\n{originalTask}\n\nPerformance clé (ce que les élèves doivent pouvoir faire eux-mêmes) : {corePerformance}\nCadrage prédéfini (AVEC QUOI) : {settingMove}\nMouvement choisi au cœur : {coreMoveCode}\nMouvement choisi dans COMMENT PROUVER : {evidenceMoveCode}\nCatalogue de formats pour le classement (nomme 1 à 3 formats adaptés de cette liste) : {catalogNames}\n\n{contextBlock}\n\nStructure ta réponse ainsi :\n1. Test de résistance (vulnérabilité à l’IA élevée/moyenne/faible + comment un modèle de langage résoudrait la consigne actuelle)\n2. Performance clé en une phrase\n3. Remix de consigne (cadrage, mouvement au cœur, mouvement dans COMMENT PROUVER + contrôle de couplage)\n4. Consigne reformulée pour le groupe d’apprentissage (y compris les trois constantes)\n5. Formats adaptés et critères d’évaluation',
     newIdeasTemplate:
-      'Développe trois formats d’examen alternatifs différents et proches de la pratique, qui pourraient dans ce contexte remplacer une épreuve écrite ou servir de prestation spécifique à la matière.\nAu moins une idée doit aller au-delà de formats classiques comme l’exposé ou l’affiche.\nUtilise la systématique : réflexion sur l’objectif -> dimension du produit (texte, photo, audio, vidéo, projet, présentation) -> forme -> formulation de la consigne -> évaluation selon le kit d’évaluation -> évidence de la contribution personnelle de l’élève.\n\nNe propose aucun des formats déjà présents dans le catalogue : {knownFormats}.\n\n{contextBlock}\n\nIndique pour chaque idée : titre, dimension du produit, brève description, consigne concrète, lien avec le programme-cadre, critères d’évaluation centraux ainsi que la manière dont la contribution personnelle de l’élève devient visible.',
+      'Développe trois formats d’examen alternatifs différents et proches de la pratique, qui pourraient dans ce contexte remplacer une épreuve écrite ou servir de prestation spécifique à la matière.\nAu moins une idée doit aller au-delà de formats classiques comme l’exposé ou l’affiche.\nUtilise la systématique : réflexion sur l’objectif -> dimension du produit (texte, photo, audio, vidéo, projet, présentation) -> forme -> formulation de la consigne -> évaluation selon le kit d’évaluation -> preuve de la contribution personnelle de l’élève.\n\nNe propose aucun des formats déjà présents dans le catalogue : {knownFormats}.\n\n{contextBlock}\n\nIndique pour chaque idée : titre, dimension du produit, brève description, consigne concrète, lien avec le programme-cadre, critères d’évaluation centraux ainsi que la manière dont la contribution personnelle de l’élève devient visible.',
     taskPlaceholder: '[Colle ici ta consigne actuelle]',
     coreOpen: 'pas encore définie – propose une phrase claire',
     roleOpen: 'libre',
     coreAuto: 'choisis toi-même le mouvement le plus adapté parmi POURQUOI, QUOI ou COMMENT',
-    evidenceAuto: 'choisis toi-même le mouvement d’évidence le plus adapté',
+    evidenceAuto: 'choisis toi-même le mouvement de preuve le plus adapté',
   },
   fbg: {
     headerName: 'Nom',

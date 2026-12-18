@@ -279,7 +279,8 @@ export const curriculaOverlay: CurriculaOverlay = {
     gesch: {
       name: 'Histoire',
       sources: {
-        sek1: 'KC Geschichte Sekundarstufe I / Oberstufe (cuvo.nibis.de)',
+        sek1: 'KC Geschichte Sekundarstufe I (cuvo.nibis.de)',
+        go: 'KC Geschichte – gymnasiale Oberstufe, Einführungs- und Qualifikationsphase (cuvo.nibis.de)',
       },
       competencies: {
         'gesch:sek1:0': 'Compétence disciplinaire',
@@ -287,8 +288,13 @@ export const curriculaOverlay: CurriculaOverlay = {
           'Compétence méthodologique (travail sur les sources et les représentations historiques)',
         'gesch:sek1:2': 'Compétence d’interprétation et de réflexion',
         'gesch:sek1:3': 'Compétence de jugement',
+        'gesch:go:0': 'Compétence disciplinaire',
+        'gesch:go:1': 'Compétence méthodologique (travail sur les sources et les représentations historiques)',
+        'gesch:go:2': 'Compétence d’interprétation et de réflexion',
+        'gesch:go:3': 'Compétence de jugement',
       },
     },
+
 
     pol: {
       name: 'Politique',

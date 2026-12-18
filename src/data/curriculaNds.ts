@@ -635,7 +635,17 @@ export const SUBJECTS: Record<SubjectId, SubjectDef> = {
         { label: 'Deutungs- und Reflexionskompetenz', tags: ['ur', 're'] },
         { label: 'Urteilskompetenz', tags: ['ur', 'ko', 'sc'] },
       ],
-      source: 'KC Geschichte Sekundarstufe I / Oberstufe (cuvo.nibis.de)',
+      source: 'KC Geschichte Sekundarstufe I (cuvo.nibis.de)',
+    },
+    // Deutung und Reflexion konkretisieren die Methoden- und Urteilskompetenz.
+    go: {
+      competencies: [
+        { label: 'Sachkompetenz', tags: ['fw'] },
+        { label: 'Methodenkompetenz (Quellen- und Darstellungsarbeit)', tags: ['ek', 're'] },
+        { label: 'Deutungs- und Reflexionskompetenz', tags: ['ur', 're'] },
+        { label: 'Urteilskompetenz', tags: ['ur', 'ko', 'sc'] },
+      ],
+      source: 'KC Geschichte – gymnasiale Oberstufe, Einführungs- und Qualifikationsphase (cuvo.nibis.de)',
     },
   },
   pol: {

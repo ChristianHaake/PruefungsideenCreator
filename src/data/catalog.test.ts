@@ -283,7 +283,7 @@ describe('Kompetenz-IDs (#31)', () => {
     }
     // Snapshot: Reihenfolge und Menge sind stabil; Aenderungen am deutschen
     // Kanon (Einfuegen/Umsortieren) brechen diesen Test bewusst.
-    expect(ids.length).toBe(204);
+    expect(ids.length).toBe(208);
     expect(new Set(ids).size).toBe(ids.length);
     expect(ids.slice(0, 8)).toEqual([
       'de:sek1:0',

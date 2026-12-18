@@ -1,10 +1,28 @@
 # Entwicklung und Prüfstatus
 
+## Stand 2026-12-19 (UI/UX-Überarbeitung: vier Schritte, Karten, Defektkorrekturen)
+
+| Bereich | Stand |
+| --- | --- |
+| Arbeitsfläche | Vier Schritte (`Rahmen`, `Formate`, `Remix`, `Merkliste`) als `role="tablist"` mit Pfeiltasten, `Home`/`End`; aktiver Schritt in `?schritt=…` (`pushState`/`popstate`), reiner UI-Zustand ohne Undo und ohne `pic.project.v1` |
+| Kontextleiste | Sticky unter dem Header: Kontext, Trefferzahl, `Rückgängig`/`Wiederherstellen`, `Projekt`- und `Exportieren`-Menü. Ersetzt die Aktionsleiste am Seitenende |
+| Karten | Nur Entscheidungsrelevantes auf der Karte (Kurzbeschreibung, höchstens drei Gründe oder Warnungen, eine Kopplungszeile); Details im Dialog, drei Nebenaktionen im Überlaufmenü; Raster mit `align-items: start`; Glossarverweise nur beim ersten Vorkommen je Karte (maximal fünf) |
+| Entfernte Elemente | Mobiler Filter-Drawer samt Escape-Logik, `.filter-bar`, `.planner-sidebar-wrapper`, `.project-action-bar`, Glossarliste am Seitenende, PDCA im Hauptbereich |
+| Glossar | Panel mit Suche aus dem Header; Inline-Begriffe öffnen weiterhin den Definitionsdialog, „Im Glossar öffnen“ positioniert das Panel auf dem Begriff |
+| Defektkorrekturen | Zweistufiger Fokusring (`--focus` + `--focus-halo`), kein `overflow: hidden` mehr an `.seg-group`, `--accent-text` für `.deck-count`/`.pdca-card strong` im Dark Mode, Druck setzt Farbtoken auf helle Werte, `html { font-size: 100% }`, Ziele ≥ 44 px (Glossarbegriffe ≥ 24 px), ein Layout-Umbruchpunkt bei 960 px, `overflow-wrap: anywhere` für `pre`, `theme-color` und `color-scheme` in `index.html` |
+| Texte | Ein Verb fürs Merken („merken“/„gemerkt“), ein Name für den Arbeitsbereich („Arbeitsbereich“), „Wiederherstellen“ statt „Wiederholen“, „Kopplungs-Check“, „KI-Rolle (Setzung)“, keine Richtungsangaben, Speichern nur einmal, Bestätigung vor dem Überschreiben durch „Mit Beispiel starten“, Statusmeldungen für stille Pfade |
+| Prüfungen | `npm run verify` Exit `0` (`2026-12-19`): Lint `0` Warnungen, Typecheck Exit `0`, Unit-Tests `17` Dateien / `179` Tests, Build Exit `0` (größter Chunk `index` `326.87 kB` < `500 kB`), `test:contrast` `50` Prüfungen / `0` Abweichungen, `test:e2e` `41/41` Chromium-Tests (davon `9` in `tests/e2e/work-surface.spec.ts`) |
+| Sichtprüfung (Stage, live) | `https://stage.pic.haak3.de`, Commit `58b0b3e`, Version `a2c81f6a-686a-45d0-bc15-62ce68191bf3`, `2026-12-18`: `1280 × 800 px` und `390 × 844 px` gemessen. Kontextleiste nach dem Scrollen an `0 px`, Kartenraster `3`/`1` Spalten ohne Streckung (Höhenabweichung `22 px` in der ersten Reihe bei `1280 px`, Kartenhöhen `480`–`502 px`), Deckhöhe `1607 px` bei `1280 px`, keine horizontale Überlauf, `11` fokussierbare Elemente vor der ersten Karte (Grenzwert `15`), maximal `5` Glossarbegriffe je Karte. Lokale Preview-Messung am `2026-12-19` ergab dieselben Werte |
+| Stage-Deploy | `BUILD_COMMIT=$(git rev-parse HEAD) npm run build` Exit `0`; `npx wrangler deploy --env stage --domains stage.pic.haak3.de --tag 58b0b3e --message "Deploy stage 58b0b3e UI/UX-Arbeitsflaeche"` Exit `0`, Worker `pruefungsideencreator-stage`, Version `a2c81f6a-686a-45d0-bc15-62ce68191bf3`, 100 % Traffic. Build-Stempel live: `58b0b3e45ba1081b71f675eb4812d7a2f1562e80`. Smoke-Test `npm run smoke:production -- https://stage.pic.haak3.de` Exit `0` (18 Prüfungen). Chromium-E2E gegen den Stage-Stand `PLAYWRIGHT_BASE_URL=https://stage.pic.haak3.de npx playwright test --project=chromium`: `41/41` bestanden, Exit `0` |
+| CI | Push auf `stage` löst den Verify-Gate aus. Der Lauf zu `b179f27` war rot, weil der Test `Karten einer Zeile werden nicht gestreckt` die Karthöhen verglich und auf dem Runner zwei Karten mit `501,7 px` und `502,5 px` gleich hoch sind. Der Test prüft jetzt die Rasterausrichtung (`align-items: start`). Lauf `50249840970` zu `58b0b3e`: erfolgreich |
+| Geräteprüfungen | `B-1`–`B-7` am `2026-12-18` gegen `https://stage.pic.haak3.de` ausgeführt: Screenreader-Baum (Accessibility-Baum mit echten Tastaturereignissen), Fokusfalle und Fokusrückgabe, Live-Region, echter Firefox-Zoom `200 %` (`162.0.1`, `layout.css.devPixelsPerPx = 2`), Chromium-Bildschirmemulation (`640 x 400 px`, `390 x 844 px` mit Pinch-Zoom `200 %`), erzwungene Farben mit `prefers-contrast: more` (`21:1`), Dark Mode (`15.34:1` auf der Karte, Druckbild `16.01:1`). Offen bleiben die Sprachausgabe selbst sowie NVDA, VoiceOver auf iOS, Edge und die Betriebssystemebene. Die Prüfung auf echten Smartphones ist laut Betreiberentscheidung vom `2026-12-18` auf einen späteren Zeitpunkt verschoben. |
+| Offen | Merge nach `main`, Produktions-Deploy und Live-Verifikation bleiben Betreiber-Entscheidung |
+
 ## Stand 2026-12-17 (Wellen W0–W6 + M3 + M5 + Release-1.0.0-Vorbereitung; Commit `5816735` auf `main` & Stage deployt)
 
 | Bereich | Stand |
 | --- | --- |
-| Lokale Prüf-Runtime | Node.js `v26.8.1`, npm `11.19.0` (Ziel-Runtime `22.13.0`; CI nutzt Node `22`) |
+| Lokale Prüf-Runtime | Node.js `v26.8.1`, npm `11.19.0` (Ziel-Runtime jetzt `22.23.3`) |
 | W0 (`feat/m1-closeout`) | `npm run typecheck`, `npm run lint`, `npm run test` (`40/40`), `npm run test:contrast` (`44`, `0` Abweichungen), `npm run build`, `npm run test:e2e:chromium` (`18`) — alle Exit `0` |
 | W1 Export-Suite (`#10`–`#13`) | `markdownExport`, `docxExport`, `odtExport` mit `fflate@0.8.4` (MIT, dynamischer Import); Druckmodi `merkliste`/`gesamt` mit `@page` und `.print-header`; Merklisten-Kontext-Update mit `updatedAt`; 6 Menüeinträge; Tests: `13` Export-Tests, E2E `exports.spec.ts` (`3`) — Exit `0` |
 | W2 Remix (`#15`) | `REMIX_CONSTANTS` auf Issue-Fassung umgestellt (Kriterientransparenz, Quellen-/KI-Transparenz, Eigenleistung); tastaturbedienbare 5×4-Matrix mit `aria-pressed`, `role="grid"` und Live-Kopplungs-Ampel; `fbgExport.test.ts` deckt alle `33` Formate ab; `#16`-Prüfliste als Issue-Kommentar (Betreiber-Gate) |
@@ -25,7 +43,7 @@
 
 | Bereich | Stand (2026-12-16) |
 | --- | --- |
-| Ziel-Runtime (CI & `.node-version`) | Node.js `22.13.0` (`>=22.13.0 <23`), npm `>=10` |
+| Ziel-Runtime (CI & `.node-version`) | Node.js `22.23.3` (`>=22.19.0 <23`), npm `>=10` |
 | Lokale Prüf-Runtime in dieser Sitzung | Node.js `v26.8.1`, npm `11.19.0` (Abweichung zur Ziel-Runtime `22.x`; CI nutzt Node `22`) |
 | Installation (`npm install`) | In dieser Sitzung nicht erneut ausgeführt; Abhaengigkeiten unveraendert aus dem Bestand vom `2026-12-16` |
 | Creator-Referenz-Sync (`scripts/sync-creator.mjs`) | Erfolgreich (`node scripts/sync-creator.mjs /Users/christianhaake/Gitea/Agent-Memory 599dc4d59dfb52785d986decc53235a838a15af5`, Exit `0`, `Changed files including ledger: 0`) |

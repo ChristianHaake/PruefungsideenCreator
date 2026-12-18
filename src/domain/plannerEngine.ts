@@ -610,7 +610,7 @@ export function buildFormatSummaryText(
   const { texts } = catalog;
   const summary = texts.summary;
   const context = buildContextLabel(filters, catalog);
-  const task = formatStudentTask(format, filters.topic, filters.studentAddress);
+  const task = formatStudentTask(format, filters.topic, filters.studentAddress, texts.context);
   const sliderNotes = describeActiveSliders(filters.sliders, catalog);
   const agileNotes = filters.agileMethods.map(
     (id) => `${catalog.agileMethods[id].label}: ${catalog.agileMethods[id].description}`,

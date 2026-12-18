@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { CreatorLocale } from '../creator/creator-copy';
 import {
   LOCALE_STORAGE_KEY,
+  isSupportedLocale,
   persistLocale,
   resolveInitialLocale,
 } from './locales';
@@ -36,7 +37,7 @@ export function useLocale(): UseLocaleResult {
   }, [locale]);
 
   const setLocale = useCallback((next: CreatorLocale) => {
-    setLocaleState(next);
+    if (isSupportedLocale(next)) setLocaleState(next);
   }, []);
 
   const t = useCallback(

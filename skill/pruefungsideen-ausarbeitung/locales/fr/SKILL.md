@@ -27,8 +27,8 @@ Ne demande au début que les indications manquantes :
 
 1. **Test de résistance :** Estime la vulnérabilité à l’IA comme `élevée`, `moyenne` ou `faible` et décris comment un modèle de langage résoudrait la tâche existante.
 2. **Performance clé :** Nomme en une phrase ce que les élèves doivent savoir faire eux-mêmes et ce qu’aucune IA ne doit leur épargner.
-3. **Choisir les composants :** Fixe exactement un cadrage (`K 01`–`K 04`), choisis une trajectoire pour le cœur (parmi POURQUOI, QUOI ou COMMENT) et une trajectoire pour l’évidence (COMMENT PROUVER).
-4. **Contrôle de couplage :** Vérifie le cadrage par rapport à l’évidence selon les règles ci-dessous et précise-le au besoin.
+3. **Choisir les composants :** Fixe exactement un cadrage (`K 01`–`K 04`), choisis une trajectoire pour le cœur (parmi POURQUOI, QUOI ou COMMENT) et une trajectoire pour la preuve (COMMENT PROUVER).
+4. **Contrôle de couplage :** Vérifie le cadrage par rapport à la preuve selon les règles ci-dessous et précise-le au besoin.
 5. **Reformuler la consigne :** Reformule la tâche avec les trois constantes et nomme explicitement le feedback intermédiaire, la révision et la preuve de la contribution personnelle.
 
 ## Mode B : rédiger une nouvelle tâche
@@ -38,8 +38,8 @@ Ne demande au début que les indications manquantes :
    1. Objectif et critères en amont
    2. Traitement et règle IA (cadrage)
    3. Feedback intermédiaire et révision
-   4. Preuve par l’évidence et courte réflexion
-3. Choisis exactement une trajectoire du cœur et une trajectoire d’évidence et effectue le contrôle de couplage.
+   4. Preuve de la contribution personnelle et courte réflexion
+3. Choisis exactement une trajectoire du cœur et une trajectoire de preuve et effectue le contrôle de couplage.
 4. Complète avec une grille d’évaluation comprenant critères, niveau d’exigence et forme de preuve.
 
 ## Règles du 5×4
@@ -70,38 +70,38 @@ Un cadrage de l’IA (AVEC QUOI), une trajectoire au cœur, une trajectoire en C
   - K 02 IA comme tuteur: Indices, explications et feedback dans des phases clairement nommées, avec des garde-fous.
   - K 03 IA comme partenaire de réflexion: Contre-arguments, changements de perspective et pierres de touche pour la réflexion personnelle.
   - K 04 IA comme objet d’étude: Le produit de l’IA est lui-même examiné, comparé et classé de façon critique sur le fond.
-- **COMMENT PROUVER ? Évidence de la contribution**
-  - E 01 Évidence en temps réel: La performance naît sur le moment (par ex. colloque, débat, présentation) et résiste aux questions.
-  - E 02 Évidence de processus: Résultats intermédiaires, versions de brouillon et décisions de révision motivées.
-  - E 03 Évidence de contexte: Enquêtes personnelles, références locales ou supports de cours que les modèles de langage ne connaissent pas.
-  - E 04 Évidence incarnée: La performance est liée directement à la personne, à sa propre voix, à l’expérimentation pratique ou à un objet réalisé.
+- **COMMENT PROUVER ? Preuves de la contribution personnelle**
+  - E 01 Preuve en temps réel: La performance naît sur le moment (par ex. colloque, débat, présentation) et résiste aux questions.
+  - E 02 Preuve de processus: Résultats intermédiaires, versions de brouillon et décisions de révision motivées.
+  - E 03 Preuve de contexte: Enquêtes personnelles, références locales ou supports de cours que les modèles de langage ne connaissent pas.
+  - E 04 Preuve incarnée: La performance est liée directement à la personne, à sa propre voix, à l’expérimentation pratique ou à un objet réalisé.
 
 ### Les 3 constantes
 
-- Transparence des critères : objectif d’apprentissage et critères d’évaluation sont ouverts avant le début du travail.
+- Transparence des critères : l’objectif d’apprentissage et les critères d’évaluation sont communiqués avant le début du travail.
 - Transparence des sources/de l’IA : sources autorisées et utilisées ainsi qu’outils d’IA sont révélés.
-- Contribution personnelle : la contribution vérifiable de l’élève est sécurisée par une évidence adaptée.
+- Contribution personnelle : la contribution vérifiable de l’élève est attestée par des éléments de preuve adaptés.
 
 ### Règles de couplage
 
-- `K 01` (Sans IA) sans `S 01` ni `E 01` n’est pas vérifiable : sans cadre présentiel supervisé ni évidence en temps réel, une interdiction de l’IA en dehors de la salle de classe ne reste qu’une demande.
-- L’IA ouverte (`K 02`, `K 03`, `K 04`) exige `E 01` (évidence en temps réel) ou `E 02` (évidence de processus).
-- La seule évidence de produit (`E 00`) est inadmissible avec l’IA ; le produit final seul ne suffit pas.
-- Si le type d’établissement exige, pour remplacer un contrôle écrit, une présentation orale, il faut `E 01` (évidence en temps réel).
+- `K 01` (Sans IA) sans `S 01` ni `E 01` n’est pas vérifiable : sans cadre présentiel supervisé ni preuve en temps réel, une interdiction de l’IA en dehors de la salle de classe ne reste qu’une demande.
+- L’IA ouverte (`K 02`, `K 03`, `K 04`) exige `E 01` (preuve en temps réel) ou `E 02` (preuve de processus).
+- La seule preuve de produit (`E 00`) est inadmissible avec l’IA ; le produit final seul ne suffit pas.
+- Si le type d’établissement exige, pour remplacer un contrôle écrit, une présentation orale, il faut `E 01` (preuve en temps réel).
 
 ## Modèle de réponse
 
 Fournis la réponse en français dans les cinq sections suivantes :
 
 1. **Test de résistance et performance clé :** vulnérabilité à l’IA (`élevée`, `moyenne`, `faible`), justification, performance clé en une phrase.
-2. **Composants avec contrôle de couplage :** cadrage de l’IA (AVEC QUOI), trajectoire du cœur, trajectoire d’évidence (COMMENT PROUVER), résultat du contrôle de couplage.
-3. **Consigne :** en quatre parties (objectif et critères en amont ; traitement et règle IA ; feedback intermédiaire et révision ; preuve par l’évidence et réflexion) dans la forme d’adresse choisie, tutoiement ou vouvoiement.
-4. **Grille d’évaluation :** critères, niveau d’exigence et forme de preuve (par ex. évidence en temps réel, de processus, de contexte ou incarnée).
+2. **Composants avec contrôle de couplage :** cadrage de l’IA (AVEC QUOI), trajectoire du cœur, trajectoire de preuve (COMMENT PROUVER), résultat du contrôle de couplage.
+3. **Consigne :** en quatre parties (objectif et critères en amont ; traitement et règle IA ; feedback intermédiaire et révision ; preuve de la contribution personnelle et réflexion) dans la forme d’adresse choisie, tutoiement ou vouvoiement.
+4. **Grille d’évaluation :** critères, niveau d’exigence et forme de preuve (par ex. preuve en temps réel, de processus, de contexte ou incarnée).
 5. **Impulsion de réflexion :** une courte question aux élèves sur la démarche, les difficultés et l’utilisation de l’IA.
 
 ## Fichier de projet facultatif (`.pruefungsideen`)
 
-Demande à l’enseignant si un fichier de projet importable doit en outre être créé. Reflète dans le bloc `remix` la tâche choisie, la performance clé, la trajectoire du cœur et la trajectoire d’évidence. La forme d’adresse doit correspondre à `studentAddress` (`du` ou `sie`). Les références aux compétences portent, dans la version de schéma 2, des IDs linguistiquement neutres de la forme `<subject>:<stage>:<index>` (par exemple `de:sek1:0`). Limites : au maximum `2 MB`, `originalTask` au plus `4000` caractères, `corePerformance` au plus `500` caractères.
+Demande à l’enseignant si un fichier de projet importable doit en outre être créé. Reflète dans le bloc `remix` la tâche choisie, la performance clé, la trajectoire du cœur et la trajectoire de preuve. La forme d’adresse doit correspondre à `studentAddress` (`du` ou `sie`). Les références aux compétences portent, dans la version de schéma 2, des IDs linguistiquement neutres de la forme `<subject>:<stage>:<index>` (par exemple `de:sek1:0`). Limites : au maximum `2 MB`, `originalTask` au plus `4000` caractères, `corePerformance` au plus `500` caractères.
 
 ```json
 {

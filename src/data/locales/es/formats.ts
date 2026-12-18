@@ -1172,7 +1172,7 @@ export const formatsOverlay: FormatsOverlay = {
       'Breve y certera explicación de la propia estrategia',
     ],
     fbgCustomCriteria: [
-      { id: 'pic_chal_levels', label: 'superación disciplinaria y práctica exitosa de las tareas de reto graduadas' },
+      { id: 'pic_chal_levels', label: 'adecuación disciplinar de los enfoques y resolución comprensible de las tareas de reto graduadas' },
       { id: 'pic_chal_strategie', label: 'camino de solución comprensible y adaptación ingeniosa tras los intentos fallidos' },
       { id: 'pic_chal_eigene_aufgabe', label: 'calidad y resolubilidad del reto de transferencia desarrollado por el propio alumnado' },
       { id: 'pic_chal_kooperation', label: 'cooperación justa y colaborativa en el equipo' },

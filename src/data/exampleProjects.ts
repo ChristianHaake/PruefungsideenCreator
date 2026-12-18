@@ -151,7 +151,7 @@ export const EXAMPLE_PROJECTS: readonly ExampleProject[] = [
       subject: 'gesch',
       grade: 11,
       topic: 'Industrialisierung in Europa',
-      selectedCompetencyIds: [competencyId('gesch', 'sek1', 1), competencyId('gesch', 'sek1', 3)],
+      selectedCompetencyIds: [competencyId('gesch', 'go', 1), competencyId('gesch', 'go', 3)],
       selectedK4: ['k', 'r'],
       timeFrame: '3',
       socialForm: 'G',

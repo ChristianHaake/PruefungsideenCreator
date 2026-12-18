@@ -170,8 +170,8 @@ export function buildExportDocument(
         titel: entry.title,
         absaetze: [],
         bullets: [
-          `${exp.addressInformal}: ${formatStudentTask(format, cleanTopic, 'du')}`,
-          `${exp.addressFormal}: ${formatStudentTask(format, cleanTopic, 'sie')}`,
+          `${exp.addressInformal}: ${formatStudentTask(format, cleanTopic, 'du', texts.context)}`,
+          `${exp.addressFormal}: ${formatStudentTask(format, cleanTopic, 'sie', texts.context)}`,
         ],
       };
     }),

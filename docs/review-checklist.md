@@ -8,8 +8,8 @@ https://git.2p4.org/Christian/Agent-Memory/src/branch/main/25_Development/standa
 - **Version:** `0.1.0` (Release `1.0.0` vorbereitet; Bump erst nach Erfüllung der Betreiber-Gates)
 - **Prüfdatum:** `2026-12-17` (automatisierte Prüfung; Geräte- und Betreiber-Gates offen)
 - **Prüfende Person:** `Christian Haake`
-- **Stage-Revision / URL:** `https://stage.pic.haak3.de` (Commit `5816735`, Version `7e822841-081e-4c5f-9b38-56aa70d04800`, Build-Stempel `58167354acb223dbb0b97a05a76316a35e7fde53`, deployt und live verifiziert am `2026-12-17`)
-- **Rollback-Build / Datenpfad:** Produktionsstand `798d6f2` (Version `affa49f8-a33b-4beb-a84a-3e1b15e7bdd9`); Rollback-Build für `1.0.0` vor Release festlegen (Betreiber-Gate)
+- **Stage-Revision / URL:** `https://stage.pic.haak3.de` (Commit `9d91979e4c27e09ddb3c186e93f9ea2ffcd4843e`, Version `117f144f-0ede-4830-abfb-dfbd9bf447fa`, live verifiziert am `2026-12-17`)
+- **Rollback-Build / Datenpfad:** Produktionsstand `798d6f2` (Version `affa49f8-a33b-4beb-a84a-3e1b15e7bdd9`); ausgewählter Rollback-Build für `1.0.0`, Build-Stempel erneut geprüft am `2026-12-17`
 
 ## Produkt
 
@@ -21,22 +21,32 @@ https://git.2p4.org/Christian/Agent-Memory/src/branch/main/25_Development/standa
 ## Design und Responsivität
 
 - [x] Semantische Design-Tokens aus dem Standard werden genutzt. (`src/styles/tokens.css`, geprüft am `2026-12-16`)
-- [x] Orange Aktions- und Markenrollen wahren sicheren Kontrast (`--on-brand` auf `--brand`, Weiß auf `--primary`). (44 Paarungen gemessen, 0 Abweichungen, siehe `docs/contrast-dark-mode.md`; erneut `npm run test:contrast` am `2026-12-17`)
+- [x] Orange Aktions- und Markenrollen wahren sicheren Kontrast (`--on-brand` auf `--brand`, Weiß auf `--primary`). (50 Paarungen gemessen, 0 Abweichungen, siehe `docs/contrast-dark-mode.md`; erneut `npm run test:contrast` am `2026-12-17`)
+- [x] Fokusring ist zweistufig und erreicht mindestens 3:1 gegen Primär- und Gefahrenfläche (helle und dunkle Mode). (`--focus` als äußerer Ring, `--focus-halo` als Innenlinie; `npm run test:contrast` prüft die neuen Paare)
 - [x] App-Name/Logo führt im Header; Identitätslink erhält die aktuelle Arbeit. (`src/App.tsx` Brand-Link auf `/`; Zustand auf Inhaltsseiten erhalten in `src/App.test.tsx`)
 - [x] Header, Footer und Inhaltsseiten folgen den gemeinsamen Mustern (`1.2.0-draft`). (`tests/e2e/shell.spec.ts`, `tests/e2e/locale.spec.ts`, Creator-Footer-Vertrag)
 - [x] Kernablauf funktioniert bei `320px`, `360px`, `390px`, `768px` und `1440px` sowie bei `200%` Zoom ohne horizontalen Seitenüberlauf. (automatisiert geprüft am `2026-12-17`, `tests/e2e/responsive.spec.ts` und `tests/e2e/a11y.spec.ts`; Geräteprüfung bleibt offen)
 - [x] Header-Informationsmenü (`≥ 44×44` px) exponiert `aria-expanded`, schließt mit `Escape` (inkl. Fokusrückgabe) sowie Außenklick und bündelt Informations- und Rechtsseiten. (`tests/e2e/shell.spec.ts`, `tests/e2e/a11y.spec.ts`)
 - [x] Kompakter Footer enthält `haak3`-Attribution, wahre Lokal-Verarbeitungsnotiz, aktiv-orangen `Unterstützen`-Link (`≥ 44×44` px) und `Weitere Apps` (`≥ 44×44` px). (automatisiert geprüft am `2026-12-16`, erneut durch `tests/e2e/shell.spec.ts` am `2026-12-17`)
-- [x] Sprachauswahl zeigt ausschließlich vollständig übersetzte Sprachen. (UI-Chrome und sieben Inhaltsseiten vollständig seit W5; Katalog-Fachinhalte seit M5/#31–#36 als Overlays für `en`, `fr`, `es`, `nl` vollständig und test-erzwungen; `tests/e2e/locale.spec.ts`, `src/data/catalog.test.ts`; Übersetzungsqualität als KI-Entwurf offen in #39, siehe `docs/standard-conformance.md`)
+- [x] Die Freigabeliste begrenzt öffentliche Hosts auf freigegebene Sprachen (`APPROVED_LOCALES`, derzeit `de`). Stage und lokale Vorschauen markieren Sprachentwürfe. Unit-Tests prüfen die Freigabe und die Locale-Auflösung.
 - [ ] Fachliche Betreiberprüfung der Katalog-Übersetzungen je Sprache (#39): Terminologie (`docs/terminology-en|fr|es|nl.md`), 33 Formate, Curricula, Glossar und KI-Skills gegen die deutsche Fassung prüfen und freigeben.
+- [ ] Fachliche Betreiberprüfung der 33 deutschen Formate und Bewertungskriterien (#16).
+- [ ] `en` fachlich geprüft und freigegeben (#39).
+- [ ] `fr` fachlich geprüft und freigegeben (#39).
+- [ ] `es` fachlich geprüft und freigegeben (#39).
+- [ ] `nl` fachlich geprüft und freigegeben (#39).
+
+Erzeuge die vollständige Prüfsynopse mit `npm run review:tables -- --out <Datei>`. Der Generator liest standardmäßig den FBG-Tag `2.2.0` aus dem benachbarten Checkout. Mit `--fbg <Datei>` ist ein expliziter Referenzabzug möglich. Dokumentiere Prüfer, Datum und Korrekturen je Freigabe.
 
 ## Barrierefreiheit
 
 - [x] Primärer Arbeitsablauf ist vollständig per Tastatur bedienbar. (automatisiert geprüft am `2026-12-17`, siehe `docs/accessibility-pruefung.md` und `tests/e2e/a11y.spec.ts`)
-- [x] Fokus ist jederzeit sichtbar und kehrt nach Dialogen/Menüs zum Auslöser zurück. (automatisiert geprüft am `2026-12-17`; Befund F-1 behoben, Menu-/Drawer-Escape in `tests/e2e/shell.spec.ts` und `tests/e2e/workshop.spec.ts`)
+- [x] Fokus ist jederzeit sichtbar und kehrt nach Dialogen/Menüs zum Auslöser zurück. (automatisiert geprüft am `2026-12-17`; Befund F-1 behoben, Menu-Escape in `tests/e2e/shell.spec.ts`, Dialog-Fokusrückgabe in `tests/e2e/work-surface.spec.ts`; der mobile Filter-Drawer entfällt mit dem Umbau auf vier Schritte)
 - [x] Alle Formularfelder haben dauerhaft sichtbare Labels und verknüpfte Fehlermeldungen. (`PlannerSidebar.tsx`/`RemixWorkshop.tsx`: Labels und `aria-describedby`/`role="alert"`; am `2026-12-17` geprüft)
 - [x] Zentrale Interaktionsziele messen mindestens `44×44` CSS-Pixel. (automatisiert geprüft am `2026-12-16`; Sprachumschalter zusätzlich in `tests/e2e/locale.spec.ts` am `2026-12-17`, zentrale Ziele in `tests/e2e/a11y.spec.ts`)
-- [x] Projekt-Aktionsleiste bietet Icon-only `Undo`/`Redo` (`44×44` px, `aria-label`, Tooltip, Tastenkürzel), `Projekt`-Menü (`Laden`, `Speichern`, getrenntes bestätigtes `Zurücksetzen`) und primäres `Exportieren`-Menü (`print:hidden`). (`tests/e2e/shell.spec.ts`, `tests/e2e/exports.spec.ts`, `src/App.test.tsx`)
+- [x] Mitlaufende Kontextleiste bietet Icon-only `Rückgängig`/`Wiederherstellen` (`44×44` px, `aria-label`, Tooltip, Tastenkürzel), `Projekt`-Menü (`Laden`, `Speichern`, getrenntes bestätigtes `Zurücksetzen`) und primäres `Exportieren`-Menü (`print:hidden`). Die Leiste ersetzt die Aktionsleiste am Seitenende und bleibt an jedem Scrollstand sichtbar. (`tests/e2e/shell.spec.ts`, `tests/e2e/exports.spec.ts`, `tests/e2e/work-surface.spec.ts`, `src/App.test.tsx`)
+- [x] Arbeitsbereich ist in vier Schritte gegliedert (`Rahmen`, `Formate`, `Remix`, `Merkliste`), per Tastatur bedienbar und über `?schritt=…` verlinkbar (Vor/Zurück funktionieren). (`tests/e2e/work-surface.spec.ts`, `src/components/StepNav.tsx`)
+- [x] Ergebniskarten zeigen nur Entscheidungsrelevantes; Details liegen im Dialog, Nebenaktionen im Überlaufmenü, keine gestreckten Kartenreihen. (`tests/e2e/work-surface.spec.ts`, `src/components/FormatDeck.tsx`)
 - [x] Statusmeldungen (`role="status"` / `role="alert"`) verschieben den Fokus nicht. (automatisiert geprüft am `2026-12-16`, `tests/e2e/a11y.spec.ts`)
 
 ## Daten und Datenschutz
@@ -60,18 +70,24 @@ https://git.2p4.org/Christian/Agent-Memory/src/branch/main/25_Development/standa
 
 Die automatisierten Screenreader- und Zoom-Pruefungen sind in `docs/accessibility-pruefung.md` dokumentiert. Die folgenden Punkte bleiben offen:
 
-- [ ] Screenreader-Durchlauf des Hauptworkflows (VoiceOver macOS und iOS, NVDA Windows) — `B-1` bis `B-3`
-- [ ] `200 %` Zoom im echten Browser (Firefox, Edge, Safari) und auf dem Smartphone — `B-4` und `B-5`
-- [ ] Hochkontrastmodus und `prefers-contrast` — `B-6`
-- [ ] Dark Mode mit Screenreader durchlaufen — `B-7`
-- [x] Stage-DNS und Stage-Deploy für `https://stage.pic.haak3.de` (deployt am `2026-12-17`, Commit `5816735`, Version `7e822841-081e-4c5f-9b38-56aa70d04800`; Stage-Smoke Exit `0`, Live-Playwright `5/5`)
-- [ ] Cloudflare-„Workers Builds: pruefungsideencreator“-Check im Dashboard prüfen
-- [ ] Rollback-Build für `1.0.0` festlegen und Produktions-Deploy mit anschließender Live-Verifikation freigeben
+- [ ] Screenreader-Durchlauf des Hauptworkflows (VoiceOver macOS und iOS, NVDA Windows) — `B-1` bis `B-3`. Am `2026-12-18` gegen `https://stage.pic.haak3.de` über den Accessibility-Baum geprüft: Bedienelemente, Live-Region, Dialogfokusfalle und Fokusrückgabe sind belegt, der vollständige Workflow läuft per Tastatur. Die Sprachausgabe selbst und die Geräte ohne Chromium-Baum (NVDA, VoiceOver auf iOS) bleiben offen.
+- [ ] `200 %` Zoom im echten Browser (Firefox, Edge, Safari) und auf dem Smartphone — `B-4` und `B-5`. Am `2026-12-18` mit echtem Firefox-Zoom (`162.0.1`) und mit Chromium-Bildschirmemulation (`640 x 400 px`, `390 x 844 px` mit Pinch-Zoom `200 %`) geprüft: kein horizontaler Überlauf. Edge bleibt offen. Die Prüfung auf echten Smartphones ist laut Betreiberentscheidung vom `2026-12-18` auf einen späteren Zeitpunkt verschoben und blockiert das Release `1.0.0` nicht.
+- [ ] Hochkontrastmodus und `prefers-contrast` — `B-6`. Am `2026-12-18` mit `forced-colors: active` und `prefers-contrast: more` geprüft: Verhältnis `21:1`, kein Überlauf. Die Betriebssystemebene bleibt offen.
+- [ ] Dark Mode mit Screenreader durchlaufen — `B-7`. Am `2026-12-18` mit `prefers-color-scheme: dark` und Accessibility-Baum geprüft: Verhältnis `15.34:1` auf der Karte, Reiter benannt, Druckbild `16.01:1`. Die Geräteprüfungen mit VoiceOver und NVDA bleiben offen.
+- [x] Stage-DNS und Stage-Deploy der Änderungen aus #16 und #39 prüfen. Commit `9d91979` läuft auf Version `117f144f-0ede-4830-abfb-dfbd9bf447fa` mit `100 %` Traffic. `npm run smoke:production -- https://stage.pic.haak3.de 9d91979e4c27e09ddb3c186e93f9ea2ffcd4843e` besteht auf macOS mit Node `22.23.3` und Exit `0`. Der zweite Lauf von `PLAYWRIGHT_BASE_URL=https://stage.pic.haak3.de npx playwright test tests/e2e/locale.spec.ts tests/e2e/shell.spec.ts tests/e2e/workshop.spec.ts` besteht mit Exit `0` und `9/9` Chromium-Tests. Der erste Lauf meldete zwei Fehler; beide Tests bestanden bei gezielter Wiederholung. Die Ursache ist nicht abschließend geklärt.
+- [x] Cloudflare Workers Build für `9d91979` prüfen. Der [Preview-Build `edef5218`](https://dash.cloudflare.com/61b8f620d91231592cb7cded73f0dc46/workers/services/view/pruefungsideencreator/production/previews/stage/builds/edef5218-79ae-4d18-8913-94d7911bb290) ist `Ready`. Der Preview-Build hat keine aktive URL. Der separate Wrangler-Deploy bedient die Stage-Domain.
+- Wiederholungsprüfung am `2026-12-17`: `PLAYWRIGHT_BASE_URL=https://stage.pic.haak3.de npx playwright test tests/e2e/locale.spec.ts tests/e2e/shell.spec.ts tests/e2e/workshop.spec.ts --repeat-each=5` auf macOS mit Node `26.8.1` und npm `11.19.0`: `44/45` Chromium-Tests bestanden, Exit `1`. Ein Shell-Test fand das Menü nicht. Der Trace meldet beim Laden mehrerer Dateien `net::ERR_NETWORK_CHANGED`; der Screenshot zeigt eine leere Seite. Der Zusammenhang mit den früheren Fehlern ist nicht belegt. Node `26` liegt außerhalb der unterstützten Projektversion `22`. Der ergänzende Aufruf `npm run smoke:production -- https://stage.pic.haak3.de` bestand in derselben Umgebung mit Exit `0`; ein Commit-Stempel wurde dabei nicht geprüft.
+- Wiederholung desselben Playwright-Aufrufs auf macOS mit Node `22.23.3` und npm `10.9.9`: `44/45` Tests bestanden, Exit `1`. Ein Aufruf der Stage-Startseite scheiterte mit `net::ERR_NETWORK_CHANGED`; die vier anderen Wiederholungen des betroffenen Tests bestanden. Am `2026-12-17` um `22:48:16` CET meldete macOS auf WLAN-Interface `en0` eine erneute automatische IPv6- und DNS-Konfiguration sowie eine Netzwerkänderung, kurz vor dem Fehler im Playwright-Trace. Weitere Aktualisierungen traten im selben Zeitraum auf. Der Auslöser der Konfigurationsänderungen ist nicht nachgewiesen; ein Zusammenhang mit früheren Fehlern ist nicht belegt.
+- Wiederholung am `2026-12-18`: Derselbe Playwright-Aufruf besteht auf macOS mit Node `22.23.3` und npm `10.9.9`. Alle `45/45` Chromium-Tests bestehen, Exit `0`. Der Testlauf zeigt keinen `ERR_NETWORK_CHANGED`-Fehler. Bei der Momentaufnahme vor dem Lauf gehören die IPv4-Adresse und die IPv6-Router-Ankündigung beide zu `MainNetwork`. Die Beobachtung belegt die Stabilität während des Testlaufs. Sie belegt nicht die Ursache der früheren Fehler oder die dauerhafte Netzwerktrennung.
+- [x] Rollback-Build für `1.0.0` festlegen: bisheriger Produktionsstand `798d6f20a2ccd0f2cafdc02c95365802cf1a51cd`. Der Smoke-Test mit erwartetem Build-Stempel besteht am `2026-12-17` (macOS, Node `22.23.3`, Exit `0`). `wrangler deployments list` (Wrangler `4.174.0`, Exit `0`) bestätigt Version `affa49f8-a33b-4beb-a84a-3e1b15e7bdd9` mit 100 % Traffic.
+- [ ] Produktions-Deploy mit anschließender Live-Verifikation freigeben.
 - [ ] KI-Übersetzungen der Katalog-Fachinhalte und Skills fachlich freigeben (#39; vier Sprachen, siehe oben)
 
 ## Engineering und Creator-Sync
 
-- [x] `npm run lint`, `npm run typecheck`, `npm run test` und `npm run build` bestehen. (`npm run verify` am `2026-12-17` Exit `0`: `80` Unit-Tests, `29` E2E-Tests, Kontrast `44`/`0`, Build ohne Chunk-Warnung über `500 kB`)
+- [x] `npm run verify` besteht für den Prüfstand von `9d91979` lokal (macOS, Node `22.23.3`, npm `10.9.9`, `2026-12-17`, Exit `0`). Unit-Tests: `176/176`. Chromium-E2E: `31/31`. Kontrast: `44/44`.
+- [x] `npm run verify` besteht nach der UI/UX-Überarbeitung (Branch `stage`, `2026-12-19`, Exit `0`). Unit-Tests: `179/179` (17 Dateien). Chromium-E2E: `41/41`. Kontrast: `50/50`, 0 Abweichungen. Größter Chunk `index` `326.87 kB` < `500 kB`.
+- [x] Stage-Deploy und Live-Verifikation der UI/UX-Überarbeitung (`2026-12-18`): Commit `58b0b3e`, Stage `https://stage.pic.haak3.de`, Version `a2c81f6a-686a-45d0-bc15-62ce68191bf3`, 100 % Traffic. Build-Stempel live bestätigt. Smoke-Test Exit `0` (18 Prüfungen). Chromium-E2E gegen den Stage-Stand `41/41` bestanden, Exit `0`. CI-Lauf `50249840970` auf `stage` erfolgreich. Sichtprüfung live bei `1280 px` und `390 px`: Kontextleiste an `0 px`, Kartenreihe nicht gestreckt, keine horizontale Überlauf, `11` fokussierbare Elemente vor der ersten Karte, maximal `5` Glossarbegriffe je Karte.
 - [x] Erneuter Aufruf von `node scripts/sync-creator.mjs` auf denselben Commit ergibt ein leeres Diff. (`2026-12-17`, Exit `0`, `Changed files including ledger: 0`)
 - [x] `LICENSE`, `README.md` und `package.json` deklarieren einheitlich `GPL-3.0-only`. (`LICENSE` vorhanden, `README.md` und `package.json` geprüft)
 - [x] Produktions-Header (`public/_headers`) und Cache-Regeln wurden gegen den gebauten Stand geprüft. (`dist/_headers` identisch mit `public/_headers`; `npm run smoke:production -- https://pic.haak3.de` am `2026-12-17` Exit `0` inklusive HSTS, CORP und `connect-src 'none'`)
