@@ -1,4 +1,4 @@
-import type { RefObject } from 'react';
+import { useEffect, type RefObject } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { ArrowLeft } from 'lucide-react';
@@ -24,6 +24,13 @@ export function ContentPageView({
   onDownloadFile,
 }: ContentPageViewProps) {
   const t = useT();
+
+  useEffect(() => {
+    // Die Seite traegt den Fokus auf ihrer Ueberschrift, sobald sie
+    // montiert ist; das deckt auch den nachgeladenen Lazy-Chunk ab.
+    headingRef.current?.focus();
+  }, [headingRef, page.slug]);
+
   return (
     <div className="content-shell">
       <a

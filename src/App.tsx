@@ -299,30 +299,34 @@ function Workspace() {
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
-  const navigate = useCallback((nextPath: string) => {
-    if (window.location.pathname !== nextPath) {
-      window.history.pushState(null, '', nextPath);
-    }
-    setPathname(nextPath);
-    // Der erste Fokusversuch kann ins Leere greifen, weil der Lazy-Chunk der
-    // Inhaltsseite noch laedt (Suspense-Fallback); ein zweiter Versuch nach
-    // kurzer Wartezeit deckt lokale Ladezeiten ab.
-    const focusHeading = () =>
-      nextPath === '/'
-        ? // Ohne Intro fehlt die h1; dann traegt die Ueberschrift des
-          // sichtbaren Schritts den Fokus.
-          (workspaceHeadingRef.current ??
-          document.querySelector<HTMLElement>(
-            '.step-panel:not([hidden]) .step-heading',
-          ))
-        : contentHeadingRef.current;
-    requestAnimationFrame(() => {
-      if (window.location.pathname === nextPath) focusHeading()?.focus();
-    });
-    window.setTimeout(() => {
-      if (window.location.pathname === nextPath) focusHeading()?.focus();
-    }, 300);
-  }, []);
+  const navigate = useCallback(
+    (nextPath: string) => {
+      if (window.location.pathname !== nextPath) {
+        window.history.pushState(null, '', nextPath);
+      }
+      setPathname(nextPath);
+      // `/` und die unbekannte Route rendern synchron; ein Fokusversuch im
+      // naechsten Frame genuegt. Inhaltsseiten fokussiert `ContentPageView`
+      // selbst nach dem Mount ihres Lazy-Chunks; ein Timer waere ein
+      // Wettlauf gegen das Nachladen.
+      const isContentRoute =
+        nextPath !== '/' && Boolean(resolveRoute(nextPath, locale));
+      if (isContentRoute) return;
+      requestAnimationFrame(() => {
+        if (window.location.pathname !== nextPath) return;
+        // Ohne Intro fehlt die h1; dann traegt die Ueberschrift des
+        // sichtbaren Schritts den Fokus.
+        (nextPath === '/'
+          ? (workspaceHeadingRef.current ??
+            document.querySelector<HTMLElement>(
+              '.step-panel:not([hidden]) .step-heading',
+            ))
+          : contentHeadingRef.current
+        )?.focus();
+      });
+    },
+    [locale],
+  );
 
   const handleInternalLink = useCallback(
     (event: MouseEvent<HTMLAnchorElement>, targetPath: string) => {
