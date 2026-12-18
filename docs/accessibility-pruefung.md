@@ -92,7 +92,7 @@ Die Tests belegen Struktur, Namen, Zustaende und Fokusverhalten. Sie belegen nic
 | B-2 | Ansage der Live-Region nach Aktionen pruefen (Statusmeldungen, Fehlerdialog) | derselbe AX-Baum | geprueft, Geraetevarianten offen |
 | B-3 | Dialog `Beispielprojekt laden` mit Screenreader oeffnen, schliessen und den Fokus verfolgen | derselbe AX-Baum | geprueft, Geraetevarianten offen |
 | B-4 | `200 %` Zoom ueber `Strg + Plus` im Browser testen | Firefox `162.0.1` mit echtem Zoom, Chromium ueber Bildschirmemulation | geprueft, Edge offen |
-| B-5 | `200 %` Zoom auf dem Smartphone testen | Chromium mit `390 x 844 px`, Touch und Pinch-Zoom `200 %` | geprueft, echte Geraete offen |
+| B-5 | `200 %` Zoom auf dem Smartphone testen | Chromium mit `390 x 844 px`, Touch und Pinch-Zoom `200 %` | geprueft; Geraetepruefung vom Betreiber auf einen spaeteren Zeitpunkt verschoben |
 | B-6 | Hochkontrastmodus und `prefers-contrast` pruefen | Chromium mit `forced-colors: active` und `prefers-contrast: more` | geprueft, Betriebssystemebene offen |
 | B-7 | Dark Mode mit Screenreader durchlaufen | Chromium mit `prefers-color-scheme: dark` und AX-Baum | geprueft, Geraetevarianten offen |
 
