@@ -11,17 +11,6 @@ Last reviewed: `2026-12-17`
 
 ## Exceptions
 
-### Catalogue and skill translations are AI drafts pending operator subject-matter review (#39)
-
-```text
-Rule: Language migration record (docs/app-adoption.md, docs/ui-patterns.md) — family target locale set comprises Deutsch, English, Français, Español, and Nederlands; a language may only be offered when UI, errors, status messages and required content pages are complete.
-Reason: The catalogue-localisation epic (M5, #31–#36) ships text overlays for the 33-format catalogue, curricula (incl. competency labels and decree notes), remix/glossary/PDCA data, example projects, engine/prompt/export texts and both AI skill documents in de|en|fr|es|nl; German remains the canonical structure source and fallback. All non-German catalogue and skill texts are AI-generated drafts. They are complete and test-enforced (catalogue completeness, 5×4 skill parity, placeholder parity), but the operator subject-matter review per language (#39, including the terminology lists in docs/terminology-*.md) is completed for de|en|fr|es as of 2026-12-19; nl remains open.
-Scope: Overlay content under `src/data/locales/{nl}/` and `skill/*/locales/{nl}/SKILL.md`; the German canonical modules remain the source. Their final subject-matter review was completed on 2026-12-19 (#16).
-Availability: Production and other public hosts offer only locales in `APPROVED_LOCALES` (`src/i18n/locales.ts`, currently `de|en|fr|es`). The exact Stage hostname and local preview hosts offer drafts for review. Draft options have an asterisk and a localized accessible draft label. URL parameters, browser preferences and stored locale values follow the same availability rule. Add a locale to `APPROVED_LOCALES` after documenting the subject-matter and legal sign-off.
-Temporary or permanent: Temporary until operator sign-off of nl (#39).
-Review date: Before the next 1.0.0 follow-up step; operator schedules the #39 language review.
-```
-
 ### AI-translated legal texts remain drafts pending operator approval
 
 ```text
@@ -44,7 +33,7 @@ Temporary or permanent: Resolved: operator approval granted on 2026-12-19 (#24).
 - **Dual licensing:** Application source code is licensed under `GPL-3.0-only`; adapted OER model content (5×4 Aufgaben-Remix, Haake & Hegermann 2025 references) is licensed under `CC BY-SA 4.0` with attribution on `/ueber`.
 - **Direct AI avoidance:** No AI vendor APIs are called. Vendor-neutral prompts for school-approved AI tools and two portable AI skills (`skill/pruefungsideen-ausarbeitung/SKILL.md`, `skill/pruefungsideen-config/SKILL.md`) are provided instead.
 - **KI-Skill library (`/hilfe`):** Both skills are bundled statically at build time via Vite `?raw` imports in `src/content/skills.ts`. `src/components/SkillLibrary.tsx` offers copy, markdown download and a collapsed preview; no network request is triggered and `connect-src 'none'` in `public/_headers` stays unchanged. Download file names use the `<id>-SKILL.md` pattern so both files can share one folder in an external AI tool.
-- **Skill content and language:** Both skills ship in `de|en|fr|es|nl` (via `skill/<id>/SKILL.md` and `skill/<id>/locales/<locale>/SKILL.md`, subject to operator review #39), stay provider-neutral (tools are described by tool type, no vendor binding) and contain the data-protection rule against personal student data. Adapted OER parts of the `pruefungsideen-ausarbeitung` skill (Aufgaben-Remix 5×4) remain `CC BY-SA 4.0`; app source code remains `GPL-3.0-only`.
+- **Skill content and language:** Both skills ship in `de|en|fr|es|nl` (via `skill/<id>/SKILL.md` and `skill/<id>/locales/<locale>/SKILL.md`, operator-reviewed 2026-12-19), stay provider-neutral (tools are described by tool type, no vendor binding) and contain the data-protection rule against personal student data. Adapted OER parts of the `pruefungsideen-ausarbeitung` skill (Aufgaben-Remix 5×4) remain `CC BY-SA 4.0`; app source code remains `GPL-3.0-only`.
 - **Address convention:** Teacher-facing UI uses `du` (and localized equivalents); student-facing task prompts provide an explicit informal/formal toggle with localized labels (`de` `du/ihr` vs. `Sie`, `en` neutral/informal vs. formal, `fr` `tu/vous` vs. `vous`, `es` `tú/vosotros` vs. `usted/ustedes`, `nl` `je/jullie` vs. `u`) and localized task texts from the active catalogue.
 - **Contact and feedback destinations:** Uses `apps@haak3.de`, the confirmed Creator brand profiles (`Christian Haake` on LinkedIn, `@_haake` on Instagram and Threads), and the assigned Creator Atlassian forms for bug reports and feature suggestions.
 - **Analytics:** Disabled by default; `public/_headers` enforces `connect-src 'none'`. An alternative header template for Cloudflare Web Analytics is stored inactive under `variants/cloudflare-web-analytics/_headers`.
