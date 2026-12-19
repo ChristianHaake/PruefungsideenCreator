@@ -1,6 +1,21 @@
 # Agent Handoff: `PruefungsideenCreator`
 
-Stand: `2026-12-18` (Epik `#40` als Pull Request `#49` nach `main` gemergt: Merge-Commit `09e4a91` / `09e4a9138649561178fadd8d9ded2e98967a3564`. Produktion `https://pic.haak3.de`, Version `1915be24-82a8-4524-bd92-1bc9ca9184a4`, live verifiziert mit Stempel `09e4a91`, Smoke Exit `0` und Chromium-E2E `48/48`; Betreiber-Gates `#16`, `#24`, `#39` offen)
+Stand: `2026-12-19` (Release `1.0.0`: Merge `27f0c42`, Produktion `https://pic.haak3.de` auf Commit `96766ec` / Version `541a67eb-c71c-4c40-816d-96a4e4e9f7e4`, Nachweis Smoke Exit `0` und Chromium-E2E `47/47`; Gates `#16`, `#24`, `#39` und Epics `#14`, `#30`, `#21` geschlossen)
+
+## Release 1.0.0 (2026-12-19)
+
+Release `1.0.0` ist freigegeben, gemergt und in Produktion live verifiziert.
+
+| Feld | Wert |
+| --- | --- |
+| Betreiber-Freigaben | `#16` (33 Formate), `#39` (vier Sprachkataloge) und `#24` (Rechtstexte) am `2026-12-19` per Anweisung erteilt; Grundlage: `docs/abnahme-fazit-gates-16-39.md` |
+| Sprachfreigaben | `b5c1edd` (`en`), `5ba654d` (`fr`), `cf3955f` (`es`), `398a985` (`nl`); je `npm run verify` Exit `0` auf Node `22.23.3` |
+| Versions-Bump | `e3f1a22` setzt `package.json` auf `1.0.0` |
+| Merge und Deploy | Merge `27f0c42` auf `main`; der Cloudflare-Workers-Build deployt Version `541a67eb-c71c-4c40-816d-96a4e4e9f7e4` am `2026-12-19T00:14:32Z` |
+| Erster Live-E2E | `43/48` Tests bestanden; vier Sprachspezifikationen und die Größenprüfung des Sprachumschalters setzten den früheren hostabhängigen Stand voraus |
+| Spec-Fix | `96766ec` passt `tests/e2e/locale.spec.ts` an die Freigabe aller Sprachen an |
+| Finale Live-Verifikation | Build-Stempel `96766ecb816eb9547940527c598250ddc6b1c0a4`; `npm run smoke:production -- https://pic.haak3.de 96766ecb816eb9547940527c598250ddc6b1c0a4` Exit `0`; Chromium-E2E `47/47` |
+| Issue-Schlüsse | `#16`, `#24`, `#39` sowie die Epics `#14`, `#30`, `#21` sind mit Nachweis-Kommentaren geschlossen; keine offenen Issues |
 
 ## 0. Stand nach den Umsetzungswellen (2026-12-17)
 
@@ -28,15 +43,15 @@ Abweichung zu `#24`: keine. Befund Cloudflare-Integration: Der Check „Workers 
 | --- | --- |
 | Arbeitsverzeichnis | `/Users/christianhaake/Git-Repos/PruefungsideenCreator` |
 | GitHub-Repository | `https://github.com/ChristianHaake/PruefungsideenCreator` (`PUBLIC`) |
-| Live-URL | `https://pic.haak3.de` (automatischer Deploy aus `main`, Stand `09e4a91` am `2026-12-18`) |
+| Live-URL | `https://pic.haak3.de` (automatischer Deploy aus `main`, Stand `96766ec` am `2026-12-19`) |
 | Stage-URL | `https://stage.pic.haak3.de` (Commit `58b0b3e`, Version `a2c81f6a-686a-45d0-bc15-62ce68191bf3`, deployt `2026-12-18`) |
 | Cloudflare Worker | `pruefungsideencreator` |
-| Aktive Produktionsversion | `1915be24-82a8-4524-bd92-1bc9ca9184a4` (Auto-Deploy aus `09e4a91`, 100 % Traffic, `2026-12-18T17:09:18Z`) |
+| Aktive Produktionsversion | `541a67eb-c71c-4c40-816d-96a4e4e9f7e4` (Auto-Deploy aus `96766ec`, 100 % Traffic, `2026-12-19T00:14:32Z`) |
 | Build-Commit | `meta name="build-commit"` im Live-HTML; Auflösung über `BUILD_COMMIT`, `CF_GIT_COMMIT_SHA`, `GITHUB_SHA` oder `git rev-parse HEAD` (`vite.config.ts`) |
-| Rollback-Version für `1.0.0` | `affa49f8-a33b-4beb-a84a-3e1b15e7bdd9`, Tag `798d6f2` |
+| Rückfallversion nach `1.0.0` | Vor-Release-Stand `f260b62`, Version `1c5f4e99-e45c-4031-8a32-9b920a9f309a` |
 | Standard-Referenz | `/Users/christianhaake/Gitea/Agent-Memory/25_Development/standards/haak3-webapps` (`1.2.0-draft`) |
 | Creator-Lock-Commit | `599dc4d59dfb52785d986decc53235a838a15af5` (`creator-source.lock.json`) |
-| Git-Arbeitszustand | `origin/main` auf `09e4a91` (Merge `#49`); `fix/audit-folgearbeit` ist gepusht und bleibt erhalten; `1.0.0`-Bump braucht ausdrückliche Freigabe |
+| Git-Arbeitszustand | `origin/main` auf `9b5e0a1` (`1.0.0` ausgeliefert); `fix/audit-folgearbeit` ist gepusht und bleibt erhalten |
 
 ## 2. Verbindliche Leitplanken
 
@@ -72,7 +87,7 @@ Das MVP der Anwendung läuft vollständig lokal im Browser und umfasst folgende 
 | `skill/pruefungsideen-ausarbeitung/SKILL.md` | Zweiter KI-Skill für Aufgaben-Remix 5×4, neue Aufgaben, Bewertungsraster und optionalen `.pruefungsideen`-Entwurf |
 
 Die Anwendung ist unter `https://pic.haak3.de` veröffentlicht.
-Der Worker `pruefungsideencreator` liefert Version `c29a9fec-e719-49fc-b8ff-07a4696028b0` mit Tag `689d2f8` zu `100 %` Traffic aus.
+Der Worker `pruefungsideencreator` liefert Version `541a67eb-c71c-4c40-816d-96a4e4e9f7e4` (Auto-Deploy aus `96766ec`) zu `100 %` Traffic aus.
 Die Custom Domain `pic.haak3.de` wurde beim Deploy angehängt.
 
 ### Zuletzt ausgeführte Prüfungen (Stand `2026-12-18`)
@@ -137,7 +152,7 @@ Die Issues `#6`, `#7` und `#8` sind geschlossen.
 ## 6. Empfohlener Start für den übernehmenden Agenten
 
 Epic `#1` und Epic `#6` sind abgeschlossen, gemergt und auf `main` geprüft.
-Der Produktionsstand `81606b9` ist unter `https://pic.haak3.de` veröffentlicht und live verifiziert.
+Der Produktionsstand `96766ec` (Release `1.0.0`) ist unter `https://pic.haak3.de` veröffentlicht und live verifiziert.
 Weitere Deploys benötigen eine ausdrückliche Freigabe.
 
 1. Prüfe den offenen Git-Stand mit `git status` und die offenen Betreiber-Gates aus Abschnitt 7.
@@ -151,15 +166,15 @@ Weitere Deploys benötigen eine ausdrückliche Freigabe.
 
 ## 7. Offene Punkte nach Epic #1 und #6
 
-- Epik `#40` (`#41` bis `#48`) ist über Pull Request `#49` gemergt (Merge-Commit `09e4a91`) und in Produktion (Version `1915be24-82a8-4524-bd92-1bc9ca9184a4`) live verifiziert. Die Issues `#41` bis `#48` wurden nicht geschlossen.
+- Epik `#40` (`#41` bis `#48`) ist über Pull Request `#49` gemergt (Merge-Commit `09e4a91`) und in Produktion live verifiziert; die Issues `#41` bis `#48` sind geschlossen.
 - Screenreader und 200-%-Zoom sind automatisiert geprüft. Das Protokoll liegt in `docs/accessibility-pruefung.md`. Die Geräteprüfungen `B-1` bis `B-7` sind am `2026-12-18` gegen Stage dokumentiert; die Prüfung auf echten Smartphones ist laut Betreiberentscheidung verschoben. Sprachausgabe, NVDA, VoiceOver auf iOS und Edge bleiben offen.
-- Der Produktions-Host zeigt nur Deutsch. Die Freigabe der Katalog-Übersetzungen für `en`, `fr`, `es` und `nl` (#39) ist weiterhin offen; erst danach liefert `APPROVED_LOCALES` mehrere Sprachen.
+- Die Katalog-Übersetzungen für `en`, `fr`, `es` und `nl` sind am `2026-12-19` freigegeben (#39); Release `1.0.0` liefert die freigegebenen Sprachen aus.
 - Der Dark Mode ist gemessen, aber visuell am echten Gerät noch nicht abgenommen (OLED-Kontrast).
 - Die Beispieldaten sind fachliche Inhalte. Der Betreiber prüft die Curricula-Zuordnung der fünf Beispiele vor der Veröffentlichung.
 - Der Bundle-Baustein ist mit W5/W6 unter `500 kB` je Chunk (`index` `281.97 kB`, `vendor` `229.81 kB`, `formats` `110.58 kB`, `ContentPageView` lazy `179.45 kB`).
 - Die Produktionsroute `pic.haak3.de` ist seit `235a21f` in `wrangler.jsonc` eingetragen und wurde zusätzlich per CLI-Option `--domains` gesetzt. Die frühere gegenteilige Aussage ist überholt.
 - Stage unter `https://stage.pic.haak3.de` ist mit Commit `58b0b3e` deployt und live verifiziert (Version `a2c81f6a-686a-45d0-bc15-62ce68191bf3`, Build-Stempel `58b0b3e45ba1081b71f675eb4812d7a2f1562e80`, Smoke Exit `0`, Chromium-E2E `41/41`). Der Stand ist in `main` enthalten und in Produktion veröffentlicht.
 - Der Smoke-Lauf gegen Produktion besteht lokal (Exit `0`); die frühere DNS-Failure-Angabe ist nicht reproduzierbar.
-- Ob eine konkrete Schul-KI (telli, Fobizz, ChatGPT, Claude, lokales Modell) die beiden Skills ohne Nacharbeit einbindet, prüft der Betreiber. Die Oberfläche ist in allen fünf Zielsprachen verfügbar; Formatkatalog, Curricula, Glossar und Skill-Texte bleiben deutsch (dokumentierte Ausnahme in `docs/standard-conformance.md`).
-- Die KI-übersetzten Rechtstexte (`en`, `fr`, `es`, `nl`) tragen den exakten Verbindlichkeitshinweis und bleiben bis zur Prüfung von Original und Übersetzungen durch den Betreiber Entwürfe.
-- Version `0.1.0` bleibt bis zur Erfüllung der Betreiber-Gates bestehen; die 1.0.0-Einträge in `CHANGELOG.md` und der Checkliste sind vorbereitet, aber nicht als Release freigegeben. Ein Commit, Push, Merge oder Produktions-Deploy von W5/W6 braucht ausdrückliche Betreiber-Freigabe.
+- Ob eine konkrete Schul-KI (telli, Fobizz, ChatGPT, Claude, lokales Modell) die beiden Skills ohne Nacharbeit einbindet, prüft der Betreiber. Oberfläche und Kataloginhalte sind in allen fünf Zielsprachen freigegeben (#39).
+- Die KI-übersetzten Rechtstexte (`en`, `fr`, `es`, `nl`) tragen den exakten Verbindlichkeitshinweis und sind am `2026-12-19` durch den Betreiber freigegeben (#24).
+- Release `1.0.0` ist auf `main` gemergt (`27f0c42`) und in Produktion live verifiziert (`96766ec`); weitere Commits, Pushes, Merges und Deployments brauchen eine ausdrückliche Betreiber-Freigabe.
