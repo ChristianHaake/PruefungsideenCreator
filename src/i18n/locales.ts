@@ -19,7 +19,7 @@ export const LOCALES: readonly LocaleMeta[] = [
 ];
 
 // #39: Ergänze eine Sprache erst nach dokumentierter Betreiberfreigabe.
-export const APPROVED_LOCALES: readonly CreatorLocale[] = ['de'];
+export const APPROVED_LOCALES: readonly CreatorLocale[] = ['de', 'en'];
 
 export function availableLocales(hostname = window.location.hostname): readonly LocaleMeta[] {
   const reviewHost = ['stage.pic.haak3.de', 'localhost', '127.0.0.1', '[::1]'].includes(hostname);

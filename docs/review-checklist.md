@@ -33,7 +33,7 @@ https://git.2p4.org/Christian/Agent-Memory/src/branch/main/25_Development/standa
 - [ ] Fachliche Betreiberprüfung der Katalog-Übersetzungen je Sprache (#39): Terminologie (`docs/terminology-en|fr|es|nl.md`), 33 Formate, Curricula, Glossar und KI-Skills gegen die deutsche Fassung prüfen und freigeben. Arbeitsgrundlage: `docs/review-synopsis-2026-12.md` (Abschnitte 2–8). Vorbereitet liegt das Abnahme-Fazit mit neun Spot-Checks in `docs/abnahme-fazit-gates-16-39.md`.
 - [x] Fachliche Betreiberprüfung der 33 deutschen Formate und Bewertungskriterien (#16). Arbeitsgrundlage: `docs/review-synopsis-2026-12.md` (Abschnitte 1, 3 und 4). Vorbereitet liegt das Abnahme-Fazit mit neun Spot-Checks in `docs/abnahme-fazit-gates-16-39.md`. Freigabe durch Christian Haake am 2026-12-19 per Anweisung.
 - [x] Betreiber hat die deutsche Formulierung für `score.fitHigh` am `2026-12-18` freigegeben: „Passt laut Katalog sehr gut zu {subject}“. Die übrige fachliche Prüfung der 33 Formate (#16) wurde am 2026-12-19 abgeschlossen.
-- [ ] `en` fachlich geprüft und freigegeben (#39; `docs/review-synopsis-2026-12.md`, Terminologie `docs/terminology-en.md`).
+- [x] `en` fachlich geprüft und freigegeben (#39; `docs/review-synopsis-2026-12.md`, Terminologie `docs/terminology-en.md`). Freigabe: Christian Haake, 2026-12-19 (per Anweisung; Grundlage: `docs/abnahme-fazit-gates-16-39.md`).
 - [ ] `fr` fachlich geprüft und freigegeben (#39; `docs/review-synopsis-2026-12.md`, Terminologie `docs/terminology-fr.md`).
 - [ ] `es` fachlich geprüft und freigegeben (#39; `docs/review-synopsis-2026-12.md`, Terminologie `docs/terminology-es.md`).
 - [ ] `nl` fachlich geprüft und freigegeben (#39; `docs/review-synopsis-2026-12.md`, Terminologie `docs/terminology-nl.md`).

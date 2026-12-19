@@ -254,7 +254,7 @@ test.describe('Katalog-Lokalisierung (M5, #31-#36)', () => {
   });
 });
 
-test('Produktions-Host sperrt Sprachentwürfe auch über URL und Speicher (#39)', async ({ page, baseURL }) => {
+test('Produktions-Host bietet freigegebene Sprachen über URL und Speicher (#39)', async ({ page, baseURL }) => {
   // Prüft den gebauten Stand unter der Produktions-Hostname-Regel. Alle
   // Anfragen gehen an den konfigurierten Testserver, kein Live-Deployment.
   const testOrigin = new URL(baseURL!).origin;
@@ -264,13 +264,12 @@ test('Produktions-Host sperrt Sprachentwürfe auch über URL und Speicher (#39)'
     await route.fulfill({ response: await route.fetch({ url: testUrl }) });
   });
   await page.addInitScript(() => {
-    window.localStorage.setItem('pic.locale.v1', 'fr');
+    window.localStorage.setItem('pic.locale.v1', 'en');
   });
-  await page.goto(`${productionOrigin}/hilfe?lang=es`);
-  await expect(page.locator('html')).toHaveAttribute('lang', 'de');
-  await expect(page.locator('main h1')).toHaveText('Hilfe');
-  await expect(page.locator('.lang-switch')).toHaveCount(0);
-  await expect.poll(() => page.evaluate(() => window.localStorage.getItem('pic.locale.v1'))).toBe('de');
+  await page.goto(`${productionOrigin}/hilfe?lang=en`);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page.locator('.lang-switch')).toHaveCount(1);
+  await expect.poll(() => page.evaluate(() => window.localStorage.getItem('pic.locale.v1'))).toBe('en');
   await expect(page).toHaveURL(`${productionOrigin}/hilfe`);
 });
 
