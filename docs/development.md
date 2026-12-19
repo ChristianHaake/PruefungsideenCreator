@@ -1,5 +1,16 @@
 # Entwicklung und Prüfstatus
 
+## Stand 2026-12-19 (Header, Menü und Footer; Produktion)
+
+| Bereich | Stand |
+| --- | --- |
+| Umsetzung | `8acff91`: Der Knopf `So geht's` zeigt nur das Fragezeichen ohne Rahmen. Der Glossar-Knopf wandert aus dem Header in das Burgermenü. Der Sprachumschalter zeigt nur die Fahne. `Unterstützen` und `Weitere Apps` sind 44 px hoch und bündig zum GitHub-Knopf. |
+| Prüfungen | `npm run verify` am `2026-12-19` vor dem Commit, Exit `0`: Lint `0` Warnungen, Creator-Lock aktuell, Typecheck Exit `0`, Unit-Tests `25` Dateien / `232` Tests, Build Exit `0`, Kontrast `50` Prüfungen / `0` Abweichungen, Chromium-E2E `50/50`. |
+| Commit und Push | `8acff91df016bdc4b4093dee430d8a52ab267c6e` auf `main`; `git push origin main` Exit `0` (`64a08b1..8acff91`). |
+| Produktions-Deploy | Auto-Deploy der Cloudflare-Workers-Builds-Integration nach dem Push. Der Live-Stempel `8acff91df016bdc4b4093dee430d8a52ab267c6e` erschien nach etwa 60 s; der vorherige Stempel war `64a08b1a29ad913a6ad4d54deb526f6b46d43575`. |
+| Live-Verifikation Produktion | `npm run smoke:production -- https://pic.haak3.de 8acff91df016bdc4b4093dee430d8a52ab267c6e` Exit `0`, alle Produktionsprüfungen bestanden. Browserprüfung in Chromium mit `?lang=de`: `So geht's` 44×44 px ohne Rahmen, kein Icon im Sprachumschalter, `Glossar` als Menüzeile mit 44 px, Fokus nach dem Schließen am Menüknopf, Footer-Ziele auf gleicher Kante (1437–1481 px). |
+| Offen | Firefox, WebKit und echte Geräte sind nicht geprüft. `docs/development.md` führt diesen Deploy erst mit diesem Eintrag. |
+
 ## Stand 2026-12-19 (Release `1.0.0`: Freigaben, Sprachfreischaltung, Produktion)
 
 - Betreiber-Freigaben zu `#16`, `#24` und `#39` (alle vier Sprachen) am `2026-12-19` per Anweisung; Grundlage: `docs/review-synopsis-2026-12.md`, `docs/abnahme-fazit-gates-16-39.md`.
