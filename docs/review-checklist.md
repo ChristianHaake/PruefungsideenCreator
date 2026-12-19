@@ -35,7 +35,7 @@ https://git.2p4.org/Christian/Agent-Memory/src/branch/main/25_Development/standa
 - [x] Betreiber hat die deutsche Formulierung für `score.fitHigh` am `2026-12-18` freigegeben: „Passt laut Katalog sehr gut zu {subject}“. Die übrige fachliche Prüfung der 33 Formate (#16) wurde am 2026-12-19 abgeschlossen.
 - [x] `en` fachlich geprüft und freigegeben (#39; `docs/review-synopsis-2026-12.md`, Terminologie `docs/terminology-en.md`). Freigabe: Christian Haake, 2026-12-19 (per Anweisung; Grundlage: `docs/abnahme-fazit-gates-16-39.md`).
 - [x] `fr` fachlich geprüft und freigegeben (#39; `docs/review-synopsis-2026-12.md`, Terminologie `docs/terminology-fr.md`). Freigabe: Christian Haake, 2026-12-19 (per Anweisung; Grundlage: `docs/abnahme-fazit-gates-16-39.md`).
-- [ ] `es` fachlich geprüft und freigegeben (#39; `docs/review-synopsis-2026-12.md`, Terminologie `docs/terminology-es.md`).
+- [x] `es` fachlich geprüft und freigegeben (#39; `docs/review-synopsis-2026-12.md`, Terminologie `docs/terminology-es.md`). Freigabe: Christian Haake, 2026-12-19 (per Anweisung; Grundlage: `docs/abnahme-fazit-gates-16-39.md`).
 - [ ] `nl` fachlich geprüft und freigegeben (#39; `docs/review-synopsis-2026-12.md`, Terminologie `docs/terminology-nl.md`).
 
 Die committete Prüfsynopse liegt unter `docs/review-synopsis-2026-12.md` (Erzeugung: `npm run review:tables -- --out docs/review-synopsis-2026-12.md`, 33/33 Formate, 0 fehlende Format-IDs, 0 ungültige Kriterien-IDs). Der Generator liest standardmäßig den FBG-Tag `2.2.0` aus dem benachbarten Checkout. Mit `--fbg <Datei>` ist ein expliziter Referenzabzug möglich. Dokumentiere Prüfer, Datum und Korrekturen je Freigabe.
