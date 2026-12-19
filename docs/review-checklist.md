@@ -5,8 +5,8 @@ https://git.2p4.org/Christian/Agent-Memory/src/branch/main/25_Development/standa
 
 ## Release-Metadaten
 
-- **Version:** `0.1.0` (Release `1.0.0` vorbereitet; Bump erst nach Erfüllung der Betreiber-Gates)
-- **Prüfdatum:** `2026-12-18` (automatisierte Prüfung; Geräte- und Betreiber-Gates offen)
+- **Version:** `1.0.0`
+- **Prüfdatum:** `2026-12-19` (Release `1.0.0`; automatisierte Prüfung; Geräte-Checks bleiben offen)
 - **Prüfende Person:** `Christian Haake`
 - **Stage-Revision / URL:** `https://stage.pic.haak3.de` (Commit `9d91979e4c27e09ddb3c186e93f9ea2ffcd4843e`, Version `117f144f-0ede-4830-abfb-dfbd9bf447fa`, live verifiziert am `2026-12-17`)
 - **Produktions-Revision / URL:** `https://pic.haak3.de`; die Produktion wird von der Cloudflare-Workers-Builds-Integration bei jedem Push auf `main` automatisch deployt. Stand der Live-Verifikation am `2026-12-18`: Commit `81606b9be9a4575af637d89feff0c5f8143ef75e`, Version `5021bb27-a62e-41af-9e90-2d8a73a1ed1e`, 100 % Traffic. Der ausgelieferte Commit steht jederzeit im Live-HTML als `meta name="build-commit"`.

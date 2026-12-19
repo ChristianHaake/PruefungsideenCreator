@@ -1,7 +1,7 @@
 {
   "name": "pruefungsideen-creator",
   "private": true,
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Lokale browserbasierte Creator-Webapp zum Entwickeln und Strukturieren zeitgemaesser Pruefungsideen und Pruefungsformate.",
   "homepage": "https://pic.haak3.de",
   "repository": {
