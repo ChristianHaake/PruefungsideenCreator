@@ -1,5 +1,14 @@
 # Entwicklung und Prüfstatus
 
+## Stand 2026-12-19 (Release `1.0.0`: Freigaben, Sprachfreischaltung, Produktion)
+
+- Betreiber-Freigaben zu `#16`, `#24` und `#39` (alle vier Sprachen) am `2026-12-19` per Anweisung; Grundlage: `docs/review-synopsis-2026-12.md`, `docs/abnahme-fazit-gates-16-39.md`.
+- Release-Zweig `release/1.0.0-prep`: Freischaltung `en` (`b5c1edd`), `fr` (`5ba654d`), `es` (`cf3955f`), `nl` (`398a985`); je `npm run verify` auf Node `22.23.3` mit npm `10.9.9`, Exit `0`. Die Konformitäts-Ausnahme zu `#39` entfällt.
+- Bump (`e3f1a22`): `package.json` auf `1.0.0`, `CHANGELOG.md` mit `[1.0.0] – 2026-12-19`, Release-Metadaten in der Checkliste; der Build weist `1.0.0` aus.
+- Merge nach `main` als `27f0c42`, Push löst den Auto-Deploy aus; Live-Stempel nach ca. 60 s, Smoke-Test Exit `0`.
+- Erster Live-E2E-Lauf `43/48`: fünf Spezifikationen in `tests/e2e/locale.spec.ts` bildeten die alte Entwurfs-Sperre ab; angepasst in `96766ec` (lokal Verify Exit `0`, `47` E2E).
+- Finaler Live-Stand `96766ec`: Stempel nach ca. 45 s, Smoke Exit `0`, Chromium-E2E `47/47` Exit `0`, Cloudflare-Version `541a67eb-c71c-4c40-816d-96a4e4e9f7e4` mit 100 % Traffic.
+- Produktion `https://pic.haak3.de` bietet `de|en|fr|es|nl` an. Schritt 4 (Schließen von `#16`, `#24`, `#39` und `#14`, `#30`, `#21`) bleibt auf Anweisung.
 ## Stand 2026-12-18 (Epik #40: Audit-Folgearbeit #41 bis #48 gemerged und in Produktion)
 
 | Bereich | Stand |

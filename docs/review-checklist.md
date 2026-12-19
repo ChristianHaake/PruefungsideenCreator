@@ -9,7 +9,7 @@ https://git.2p4.org/Christian/Agent-Memory/src/branch/main/25_Development/standa
 - **Prüfdatum:** `2026-12-19` (Release `1.0.0`; automatisierte Prüfung; Geräte-Checks bleiben offen)
 - **Prüfende Person:** `Christian Haake`
 - **Stage-Revision / URL:** `https://stage.pic.haak3.de` (Commit `9d91979e4c27e09ddb3c186e93f9ea2ffcd4843e`, Version `117f144f-0ede-4830-abfb-dfbd9bf447fa`, live verifiziert am `2026-12-17`)
-- **Produktions-Revision / URL:** `https://pic.haak3.de`; die Produktion wird von der Cloudflare-Workers-Builds-Integration bei jedem Push auf `main` automatisch deployt. Stand der Live-Verifikation am `2026-12-18`: Commit `81606b9be9a4575af637d89feff0c5f8143ef75e`, Version `5021bb27-a62e-41af-9e90-2d8a73a1ed1e`, 100 % Traffic. Der ausgelieferte Commit steht jederzeit im Live-HTML als `meta name="build-commit"`.
+- **Produktions-Revision / URL:** `https://pic.haak3.de`; die Produktion wird von der Cloudflare-Workers-Builds-Integration bei jedem Push auf `main` automatisch deployt. Stand der Live-Verifikation am `2026-12-19` (Release `1.0.0`): Commit `96766ecb816eb9547940527c598250ddc6b1c0a4`, Version `541a67eb-c71c-4c40-816d-96a4e4e9f7e4`, 100 % Traffic. Der ausgelieferte Commit steht jederzeit im Live-HTML als `meta name="build-commit"`.
 - **Rollback-Build / Datenpfad:** Produktionsstand `798d6f2` (Version `affa49f8-a33b-4beb-a84a-3e1b15e7bdd9`); ausgewählter Rollback-Build für `1.0.0`, Build-Stempel erneut geprüft am `2026-12-17`
 
 ## Produkt
