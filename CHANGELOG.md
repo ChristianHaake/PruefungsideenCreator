@@ -2,6 +2,12 @@
 
 Alle wesentlichen Änderungen an `PruefungsideenCreator`.
 
+## [Nicht veröffentlicht]
+
+### Hinzugefügt
+
+- **Darstellungsumschalter:** Das Burgermenü bietet `Hell` und `Dunkel` als manuelle Wahl (`aria-pressed`, Gruppenname mit aktivem Modus, je mindestens `44` CSS px). Die Wahl setzt `data-theme` auf `<html>`, bleibt unter `pic.theme.v1` lokal gespeichert und wird von einem Vorab-Skript in `index.html` vor dem ersten Paint angewendet (Hash in `public/_headers`, `script-src`). Ohne gespeicherte Wahl folgt die App weiterhin der Systemvorgabe. `npm run test:contrast` vergleicht den manuellen Dunkelblock mit dem System-Dunkelblock und meldet Abweichungen.
+
 ## [1.0.0] – 2026-12-19
 
 > Status: Betreiber-Freigaben `#16`, `#24` und `#39` am `2026-12-19` (per Anweisung); Sprachfreischaltung `en|fr|es|nl`, Versions-Bump auf `1.0.0`, Merge und Produktion live verifiziert.

@@ -43,7 +43,7 @@ Die Anwendung nutzt die gemeinsame Creator-Oberfläche aus dem `haak3 Web App St
 - Header-Informationsmenü (`44×44` px, `Escape`-Fokusrückgabe) für `Hilfe`, `Über die App`, `Kontakt`, `Unterstützen`, `AGB`, `Datenschutz` und `Impressum`,
 - Projekt-Aktionsleiste (`Projekt`-Menü mit `Laden`, `Speichern`, getrenntem `Zurücksetzen`, Icon-only `Rückgängig`/`Wiederholen` sowie primärem `Exportieren`-Menü),
 - kompakter Footer mit `haak3`-Hinweis, lokaler Verarbeitungsnotiz, aktiv-orangem internem `Unterstützen`-Link, lokalisiertem Link `Weitere Apps` und Link zum öffentlichen Quellcode-Repository,
-- Dark Mode nach der Systemvorgabe des Browsers (`prefers-color-scheme`).
+- Dark Mode nach der Systemvorgabe des Browsers (`prefers-color-scheme`); im Burgermenü lässt sich `Hell` oder `Dunkel` manuell wählen (lokal gespeichert unter `pic.theme.v1`).
 - Die Arbeitsfläche führt mit einer sichtbaren Weiter-Schaltfläche durch die Schritte.
 - Die Kontextleiste zeigt die vier immer gesetzten Bedingungen und bleibt an jedem Scrollstand sichtbar.
 

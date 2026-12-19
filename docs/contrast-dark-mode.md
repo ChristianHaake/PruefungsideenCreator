@@ -65,5 +65,6 @@ Ergebnis: 44 Pruefungen, 0 Abweichungen.
 ## Hinweise
 
 - Die Dark-Mode-Werte stehen unter `@media (prefers-color-scheme: dark)` in `src/styles/tokens.css`.
-- Die App bietet keinen manuellen Umschalter. Die Systemvorgabe des Browsers steuert den Modus.
+- Der manuelle Umschalter im Burgermenü (`Hell`/`Dunkel`) setzt `data-theme` auf `<html>`. `:root:where([data-theme='dark'])` trägt dieselben Werte wie der System-Block; `npm run test:contrast` vergleicht beide Blöcke und meldet jede Abweichung. `:where()` hält die Spezifität auf `:root`, damit der Druckblock in `app.css` weiterhin gewinnt.
+- Ohne gespeicherte Wahl (`pic.theme.v1`) steuert die Systemvorgabe des Browsers den Modus.
 - `src/creator/creator.css` nutzt Systemfarben und folgt der Vorgabe des Browsers automatisch.

@@ -37,9 +37,12 @@
     'Helvetica Neue', Arial, sans-serif;
 }
 
-/* Dark Mode nach Systemvorgabe. Werte sind gegen die jeweilige Flaeche gemessen. */
+/* Dark Mode nach Systemvorgabe. Werte sind gegen die jeweilige Flaeche gemessen.
+   Eine manuelle helle Wahl (data-theme="light") schliesst diesen Block aus.
+   :where() haelt die Spezifitaet auf :root, damit der Druckblock in app.css
+   (spaeter geladen, gleiche Spezifitaet) weiterhin gewinnt. */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:where(:not([data-theme='light'])) {
     --app-bg: #14110f;
     --surface: #1e1a17;
     --surface-subtle: #262120;
@@ -70,4 +73,45 @@
     --backdrop: rgb(0 0 0 / 60%);
     --shadow-soft: 0 14px 36px rgb(0 0 0 / 45%);
   }
+}
+
+/* Manuelle dunkle Wahl aus dem Burgermenue. Die Werte stimmen mit dem
+   System-Dunkelmodus ueberein; scripts/contrast-check.mjs vergleicht beide
+   Bloecke und meldet jede Abweichung. */
+:root:where([data-theme='dark']) {
+  color-scheme: dark;
+  --app-bg: #14110f;
+  --surface: #1e1a17;
+  --surface-subtle: #262120;
+  --surface-warm: #2b2521;
+  --text: #f4f1ec;
+  --text-muted: #c9c0b6;
+  --border: #4a423c;
+  --control-border: #8f8378;
+  --brand: #ff9000;
+  --on-brand: #241d12;
+  --primary: #b84a00;
+  --primary-hover: #c05200;
+  --primary-soft: #33200f;
+  --link: #ffb36b;
+  --accent-text: #ffb36b;
+  --success: #7ddba4;
+  --success-soft: #16281d;
+  --warning: #ffcf6b;
+  --warning-soft: #332a10;
+  --danger: #ff8f85;
+  --danger-soft: #3a1512;
+  --focus: #ffb36b;
+  /* Innenlinie des Fokusrahmens: kontrastiert gegen gefuellte Flaechen. */
+  --focus-halo: #0b0908;
+  --on-primary: #ffffff;
+  --on-danger: #2b0f0c;
+  --on-inverse: #14110f;
+  --backdrop: rgb(0 0 0 / 60%);
+  --shadow-soft: 0 14px 36px rgb(0 0 0 / 45%);
+}
+
+/* Manuelle helle Wahl: der System-Dunkelmodus greift dann nicht. */
+:root:where([data-theme='light']) {
+  color-scheme: light;
 }

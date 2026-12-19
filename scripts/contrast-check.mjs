@@ -23,6 +23,16 @@ const light = parseTokens(css.split('@media')[0]);
 const darkBlock = css.slice(css.indexOf('@media (prefers-color-scheme: dark)'));
 const dark = { ...light, ...parseTokens(darkBlock) };
 
+// Die manuelle Wahl (data-theme="dark") muss dieselben Werte tragen wie der
+// System-Dunkelmodus; sonst laufen die beiden Wege sichtbar auseinander.
+const manualDarkBlock = css.slice(css.indexOf(":root:where([data-theme='dark'])"));
+const manualDark = parseTokens(manualDarkBlock);
+const drift = [];
+for (const key of new Set([...Object.keys(dark), ...Object.keys(manualDark)])) {
+  if (key.startsWith('--radius') || key.startsWith('--font') || key === '--shadow-soft') continue;
+  if (dark[key] !== manualDark[key]) drift.push(`${key}: System ${dark[key]} / manuell ${manualDark[key]}`);
+}
+
 function parseColor(value) {
   const hex = value.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
   if (hex) {
@@ -118,5 +128,10 @@ for (const row of rows) {
   );
 }
 
-console.log(`\nSumme: ${rows.length} Pruefungen, ${failures} Abweichungen.`);
-process.exit(failures > 0 ? 1 : 0);
+if (drift.length > 0) {
+  console.log('\n== Abweichung System- gegen manuellen Dunkelmodus ==');
+  for (const entry of drift) console.log(`FAIL  ${entry}`);
+}
+
+console.log(`\nSumme: ${rows.length} Pruefungen, ${failures + drift.length} Abweichungen.`);
+process.exit(failures + drift.length > 0 ? 1 : 0);

@@ -9,6 +9,19 @@
       name="description"
       content="Lokale browserbasierte Creator-Webapp zum Entwickeln, Strukturieren und Exportieren zeitgemäßer Prüfungsideen und Prüfungsformate."
     />
+    <script>
+      // Vorab-Skript gegen den Theme-Flash: wendet eine gespeicherte
+      // Darstellungswahl an, bevor die App zeichnet. Der Hash steht in
+      // public/_headers (script-src).
+      try {
+        var mode = localStorage.getItem('pic.theme.v1');
+        if (mode === 'light' || mode === 'dark') {
+          document.documentElement.dataset.theme = mode;
+          var scheme = document.querySelector('meta[name="color-scheme"]');
+          if (scheme) scheme.setAttribute('content', mode);
+        }
+      } catch (error) {}
+    </script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>PruefungsideenCreator — Prüfungsideen lokal im Browser entwickeln</title>
   </head>

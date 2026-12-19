@@ -76,6 +76,7 @@ import type { CreatorLocale } from './creator/creator-copy';
 import type { StatusDescriptor, UiKey } from './i18n/ui';
 import { useLocale } from './i18n/useLocale';
 import { AppDialog } from './components/AppDialog';
+import { AppearanceSwitch } from './components/AppearanceSwitch';
 import { BookmarkSection } from './components/BookmarkSection';
 import { ContextBar } from './components/ContextBar';
 import { FormatDeck } from './components/FormatDeck';
@@ -87,6 +88,7 @@ import { RemixWorkshop } from './components/RemixWorkshop';
 import { StepFooter } from './components/StepFooter';
 import { StepNav, type StepId } from './components/StepNav';
 import { useProjectState } from './state/useProjectState';
+import { useTheme } from './state/useTheme';
 
 const INTRO_STORAGE_KEY = 'pic.intro-seen.v1';
 const STEP_PARAM = 'schritt';
@@ -171,6 +173,7 @@ export function App() {
 
 function Workspace() {
   const { locale, setLocale, t } = useLocaleContext();
+  const { mode: themeMode, setMode: setThemeMode } = useTheme();
   const { catalog, status: catalogStatus } = useCatalogContext();
   const {
     project,
@@ -962,7 +965,21 @@ function Workspace() {
                   ))}
                 </>
               }
-            />
+            >
+              <hr className="menu-divider" />
+              <AppearanceSwitch
+                mode={themeMode}
+                onChange={setThemeMode}
+                groupLabel={t('appearanceGroup', {
+                  mode:
+                    themeMode === 'dark'
+                      ? t('appearanceDark')
+                      : t('appearanceLight'),
+                })}
+                lightLabel={t('appearanceLight')}
+                darkLabel={t('appearanceDark')}
+              />
+            </CreatorInfoMenu>
           </>
         }
       />
