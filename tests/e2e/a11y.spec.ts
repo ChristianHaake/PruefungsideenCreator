@@ -121,6 +121,7 @@ test.describe('Barrierefreiheit: Screenreader-Baum und 200-Prozent-Zoom', () => 
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
 
+    await page.getByRole('button', { name: 'Menü' }).click();
     await page.getByRole('button', { name: 'Glossar' }).click();
 
     const dialog = page.getByRole('dialog');
@@ -232,6 +233,9 @@ test.describe('Barrierefreiheit: Screenreader-Baum und 200-Prozent-Zoom', () => 
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
 
+    // Der Glossar-Eintrag liegt im Burgermenue.
+    await page.getByRole('button', { name: 'Menü' }).click();
+
     const targets = [
       page.getByRole('button', { name: 'Glossar' }),
       page.getByRole('button', { name: 'Menü' }),
@@ -239,9 +243,10 @@ test.describe('Barrierefreiheit: Screenreader-Baum und 200-Prozent-Zoom', () => 
       page.getByRole('button', { name: 'Exportieren' }),
       page.getByRole('button', { name: 'Rückgängig', exact: true }),
       page.getByRole('button', { name: 'Wiederherstellen', exact: true }),
-      page.getByRole('link', { name: /Quellcode auf GitHub/i }),
-      page.getByRole('link', { name: 'Weitere Apps' }),
-      page.getByRole('link', { name: 'Unterstützen' }),
+      // Bei offenem Menue traegt auch das Menue einen Link "Unterstützen".
+      page.locator('.app-footer').getByRole('link', { name: /Quellcode auf GitHub/i }),
+      page.locator('.app-footer').getByRole('link', { name: 'Weitere Apps' }),
+      page.locator('.app-footer').getByRole('link', { name: 'Unterstützen' }),
     ];
 
     for (const target of targets) {
@@ -260,9 +265,13 @@ test.describe('Barrierefreiheit: Screenreader-Baum und 200-Prozent-Zoom', () => 
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
 
+    await page.getByRole('button', { name: 'Menü' }).click();
+
     const durations = await page.evaluate(() => {
       const buttons = Array.from(
-        document.querySelectorAll<HTMLElement>('.header-howto-btn'),
+        document.querySelectorAll<HTMLElement>(
+          '.app-header [data-creator-menu-panel] > button',
+        ),
       );
       const element = buttons.find((button) =>
         (button.textContent ?? '').includes('Glossar'),

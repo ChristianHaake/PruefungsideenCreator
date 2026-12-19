@@ -130,19 +130,18 @@ textarea {
   line-height: 1.25;
 }
 
+/* Icon-Schaltflaeche ohne Rahmen; der zugängliche Name steht in aria-label. */
 .header-howto-btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
+  justify-content: center;
   min-block-size: 44px;
   min-inline-size: 44px;
-  padding: 0 0.75rem;
-  border: 1px solid var(--control-border);
+  padding: 0;
+  border: 0;
   border-radius: var(--radius-sm);
-  background: var(--surface);
+  background: transparent;
   color: var(--text);
-  font-size: 0.9rem;
-  font-weight: 600;
   cursor: pointer;
 }
 
@@ -192,6 +191,23 @@ textarea {
 
 .app-header [data-creator-menu-panel] a:hover,
 .app-header [data-creator-menu-panel] a[aria-current='page'] {
+  background: var(--primary-soft);
+  color: var(--accent-text);
+}
+
+/* Werkzeuge im Burgermenue (z. B. Glossar) als eigene Zeile ohne Rahmen. */
+.app-header [data-creator-menu-panel] > button {
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.95rem;
+  text-align: start;
+  cursor: pointer;
+}
+
+.app-header [data-creator-menu-panel] > button:hover {
   background: var(--primary-soft);
   color: var(--accent-text);
 }
@@ -473,14 +489,8 @@ textarea {
 /* Einziger Layout-Umbruchpunkt der Arbeitsflaeche. */
 @media (max-width: 960px) {
   .app-brand__tagline,
-  .app-local-badge,
-  .header-howto-btn__label,
-  .lang-switch > svg {
+  .app-local-badge {
     display: none;
-  }
-
-  .header-howto-btn {
-    padding: 0 0.5rem;
   }
 }
 
@@ -1996,11 +2006,13 @@ textarea {
   padding: 0 0.25rem;
 }
 
+/* Alle drei Footer-Ziele sind 44 px hoch und damit buendig zum GitHub-Knopf. */
 .footer-support-btn {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  padding: 0.4rem 0.85rem;
+  min-block-size: 44px;
+  padding: 0 0.85rem;
   border-radius: var(--radius-sm);
   background: var(--primary);
   color: var(--on-primary) !important;
@@ -2013,7 +2025,10 @@ textarea {
 }
 
 .creator-more-apps {
-  padding: 0.35rem 0.55rem;
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  padding: 0 0.55rem;
   border-radius: var(--radius-sm);
   color: var(--link);
   font-weight: 600;

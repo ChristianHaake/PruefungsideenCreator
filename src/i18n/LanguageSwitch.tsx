@@ -1,4 +1,3 @@
-import { Globe } from 'lucide-react';
 import type { CreatorLocale } from '../creator/creator-copy';
 import { APPROVED_LOCALES, availableLocales } from './locales';
 
@@ -23,7 +22,6 @@ export function LanguageSwitch({ locale, onChange, label }: LanguageSwitchProps)
 
   return (
     <label className="lang-switch">
-      <Globe size={15} aria-hidden="true" />
       <span className="lang-switch__label">{label}</span>
       <select
         aria-label={label}

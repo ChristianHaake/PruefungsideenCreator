@@ -4,6 +4,11 @@ Alle wesentlichen Änderungen an `PruefungsideenCreator`.
 
 ## [Nicht veröffentlicht]
 
+### Geändert
+
+- **Header:** Der Knopf `So geht's` zeigt nur noch das Fragezeichen ohne Rahmen. Der Glossar-Knopf ist aus dem Header in das Burgermenü gewandert. Der Sprachumschalter zeigt nur noch die Fahne, ohne zusätzliches Globus-Icon.
+- **Footer:** `Unterstützen` und `Weitere Apps` sind 44 px hoch und damit bündig zum GitHub-Knopf.
+
 ### Hinzugefügt
 
 - **Darstellungsumschalter:** Das Burgermenü bietet `Hell` und `Dunkel` als manuelle Wahl (`aria-pressed`, Gruppenname mit aktivem Modus, je mindestens `44` CSS px). Die Wahl setzt `data-theme` auf `<html>`, bleibt unter `pic.theme.v1` lokal gespeichert und wird von einem Vorab-Skript in `index.html` vor dem ersten Paint angewendet (Hash in `public/_headers`, `script-src`). Ohne gespeicherte Wahl folgt die App weiterhin der Systemvorgabe. `npm run test:contrast` vergleicht den manuellen Dunkelblock mit dem System-Dunkelblock und meldet Abweichungen.

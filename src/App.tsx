@@ -241,7 +241,7 @@ function Workspace() {
   const workspaceHeadingRef = useRef<HTMLHeadingElement>(null);
   const contentHeadingRef = useRef<HTMLHeadingElement>(null);
   const dialogReturnRef = useRef<HTMLElement | null>(null);
-  const glossaryTriggerRef = useRef<HTMLButtonElement>(null);
+  const glossaryReturnRef = useRef<HTMLElement | null>(null);
   const stepHeadingRefs = useRef(new Map<StepId, HTMLHeadingElement>());
 
   const activeContentPage = resolveRoute(pathname, locale);
@@ -774,29 +774,32 @@ function Workspace() {
     [],
   );
 
+  // Der Ausloeser im Burgermenue verschwindet mit dem Panel; der Menueknopf
+  // bleibt bestehen und nimmt den Fokus nach dem Schliessen wieder auf.
+  const rememberGlossaryReturn = useCallback(() => {
+    glossaryReturnRef.current = document.querySelector<HTMLElement>(
+      '[data-creator-menu-trigger]',
+    );
+  }, []);
+
+  const handleOpenGlossary = useCallback(() => {
+    rememberGlossaryReturn();
+    // Genau ein modaler Dialog: ein offener Definitionsdialog weicht.
+    setPendingDialog(null);
+    setGlossaryTargetId(null);
+    setGlossaryOpen(true);
+  }, [rememberGlossaryReturn]);
+
   // Das Glossar-Panel oeffnet am gewaehlten Begriff; die Definition selbst
   // bleibt im Dialog, damit der Textfluss nicht unterbrochen wird.
   const openGlossaryAt = useCallback((entryId: string | null) => {
+    rememberGlossaryReturn();
     setGlossaryTargetId(entryId);
     setPendingDialog(null);
     requestAnimationFrame(() => {
       setGlossaryOpen(true);
     });
-  }, []);
-
-  const handleToggleGlossary = useCallback(() => {
-    if (glossaryOpen) {
-      setGlossaryOpen(false);
-      return;
-    }
-    if (document.activeElement instanceof HTMLElement) {
-      dialogReturnRef.current = document.activeElement;
-    }
-    // Genau ein modaler Dialog: ein offener Definitionsdialog weicht.
-    setPendingDialog(null);
-    setGlossaryTargetId(null);
-    setGlossaryOpen(true);
-  }, [glossaryOpen]);
+  }, [rememberGlossaryReturn]);
 
   const handleStepSelect = useCallback(
     (next: StepId, source: 'keyboard' | 'pointer') => {
@@ -908,21 +911,6 @@ function Workspace() {
                 onClick={() => dismissIntro(!introOpen)}
               >
                 <HelpCircle size={17} aria-hidden="true" />
-                <span className="header-howto-btn__label">{t('howto')}</span>
-              </button>
-            )}
-            {!activeContentPage && !isUnknownRoute && (
-              <button
-                ref={glossaryTriggerRef}
-                type="button"
-                className="header-howto-btn"
-                aria-label={t('glossaryOpen')}
-                title={t('glossaryOpen')}
-                aria-expanded={glossaryOpen}
-                onClick={handleToggleGlossary}
-              >
-                <BookOpen size={17} aria-hidden="true" />
-                <span className="header-howto-btn__label">{t('glossaryOpen')}</span>
               </button>
             )}
             <LanguageSwitch locale={locale} onChange={setLocale} label={t('language')} />
@@ -966,6 +954,11 @@ function Workspace() {
                 </>
               }
             >
+              <hr className="menu-divider" />
+              <button type="button" onClick={handleOpenGlossary}>
+                <BookOpen size={17} aria-hidden="true" />
+                <span>{t('glossaryOpen')}</span>
+              </button>
               <hr className="menu-divider" />
               <AppearanceSwitch
                 mode={themeMode}
@@ -1364,7 +1357,7 @@ function Workspace() {
         open={glossaryOpen}
         onClose={() => setGlossaryOpen(false)}
         targetEntryId={glossaryTargetId}
-        returnFocus={glossaryTriggerRef}
+        returnFocus={glossaryReturnRef}
       />
 
       {/* key: ein Wechsel der Dialogart (Beispiele -> Ueberschreiben) muss den

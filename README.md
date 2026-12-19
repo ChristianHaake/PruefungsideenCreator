@@ -40,7 +40,7 @@ Der gesamte Kernablauf läuft ohne Anmeldung lokal im Browser:
 Die Anwendung nutzt die gemeinsame Creator-Oberfläche aus dem `haak3 Web App Standard` (`1.2.0-draft`, verwaltet über `creator-source.lock.json`):
 
 - App-eigene Identität im Header mit sicherem Rückweg in den Arbeitsbereich,
-- Header-Informationsmenü (`44×44` px, `Escape`-Fokusrückgabe) für `Hilfe`, `Über die App`, `Kontakt`, `Unterstützen`, `AGB`, `Datenschutz` und `Impressum`,
+- Header-Informationsmenü (`44×44` px, `Escape`-Fokusrückgabe) für `Hilfe`, `Über die App`, `Kontakt`, `Unterstützen`, `AGB`, `Datenschutz` und `Impressum`, dazu der Glossar-Eintrag und der Darstellungsumschalter,
 - Projekt-Aktionsleiste (`Projekt`-Menü mit `Laden`, `Speichern`, getrenntem `Zurücksetzen`, Icon-only `Rückgängig`/`Wiederholen` sowie primärem `Exportieren`-Menü),
 - kompakter Footer mit `haak3`-Hinweis, lokaler Verarbeitungsnotiz, aktiv-orangem internem `Unterstützen`-Link, lokalisiertem Link `Weitere Apps` und Link zum öffentlichen Quellcode-Repository,
 - Dark Mode nach der Systemvorgabe des Browsers (`prefers-color-scheme`); im Burgermenü lässt sich `Hell` oder `Dunkel` manuell wählen (lokal gespeichert unter `pic.theme.v1`).

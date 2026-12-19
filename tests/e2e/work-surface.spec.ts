@@ -175,6 +175,7 @@ test.describe('Arbeitsflaeche: Schrittnavigation, Detaildialog und Kontextleiste
     await expect.poll(() => dialog.evaluate((element) => element.scrollTop)).toBe(0);
     await page.keyboard.press('Escape');
 
+    await page.getByRole('button', { name: 'Menü' }).click();
     await page.getByRole('button', { name: 'Glossar' }).click();
     const glossary = page.getByRole('dialog');
     await expect(glossary).toBeVisible();

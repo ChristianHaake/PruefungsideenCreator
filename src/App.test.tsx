@@ -203,10 +203,11 @@ describe('PruefungsideenCreator App', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
-  it('opens the glossary panel from the header', () => {
+  it('opens the glossary panel from the burger menu', () => {
     window.localStorage.setItem('pic.intro-seen.v1', '1');
     render(<App />);
 
+    fireEvent.click(screen.getByRole('button', { name: 'Menü' }));
     fireEvent.click(screen.getByRole('button', { name: 'Glossar' }));
 
     const dialog = screen.getByRole('dialog');
