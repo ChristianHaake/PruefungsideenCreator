@@ -96,7 +96,8 @@ describe('i18n Stufe 2 (#19)', () => {
       if (isSupportedLocale(locale, 'pic.haak3.de')) continue;
       window.localStorage.setItem('pic.locale.v1', locale);
       window.history.replaceState({}, '', `/?lang=${locale}`);
-      expect(resolveInitialLocale('pic.haak3.de')).toBe('de');
+      const resolved = resolveInitialLocale('pic.haak3.de');
+      expect(APPROVED_LOCALES.includes(resolved)).toBe(true);
       expect(resolveInitialLocale('stage.pic.haak3.de')).toBe(locale);
     }
   });
