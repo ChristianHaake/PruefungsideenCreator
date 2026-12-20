@@ -199,6 +199,16 @@ describe('curriculaNds & plannerEngine', () => {
 });
 
 describe('plannerEngine Grenzfaelle', () => {
+  it('senkt die Passung nicht für Reglerpole ohne Bewertungsregel', () => {
+    const filters = createDefaultFilters();
+    const neutral = scoreFormats(filters);
+    for (const [index, value] of [[1, 0], [1, 4], [6, 0], [8, 0], [9, 0]] as const) {
+      const sliders = [...filters.sliders];
+      sliders[index] = value;
+      expect(scoreFormats({ ...filters, sliders })).toEqual(neutral);
+    }
+  });
+
   it('scoreFormats ist deterministisch (Gleichstand bricht stabil)', () => {
     const filters = createDefaultFilters();
     const first = scoreFormats(filters);

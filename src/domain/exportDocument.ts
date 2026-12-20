@@ -73,6 +73,12 @@ function findFormatBookmarkFormat(catalog: Catalog, entry: BookmarkEntry) {
   return catalog.formats.find((format) => format.id === entry.formatId) ?? null;
 }
 
+export function exportTitle(filters: PlannerFilters, catalog: Catalog): string {
+  return filters.topic.trim() || fill(catalog.texts.export.titleFallback, {
+    subject: catalog.subjects[filters.subject].name,
+  });
+}
+
 /**
  * Erzeugt das Dokumentmodell aus dem Projektzustand in der Sprache des
  * Katalogs (#37). Alle Renderer (Markdown, DOCX, ODT, Druckkopfzeile) bauen
@@ -226,7 +232,7 @@ export function buildExportDocument(
 
   return {
     meta: {
-      titel: cleanTopic || fill(exp.titleFallback, { subject: sub.name }),
+      titel: exportTitle(filters, catalog),
       schulform: sf.name,
       fach: sub.name,
       jahrgang: filters.grade,

@@ -357,7 +357,11 @@ export function scoreFormats(
   );
 
   // Dynamic normalization ceiling so active filters don't saturate multiple cards at 100%
-  const activeSliderCount = filters.sliders.filter((v) => v <= 1 || v >= 3).length;
+  // Nur Pole mit einer Bewertungsregel erhöhen den erreichbaren Höchstwert.
+  // Arbeitsumgebung (1) beschreibt den Kontext. 6, 8 und 9 werten nur den rechten Pol.
+  const activeSliderCount = filters.sliders.filter((value, index) =>
+    index !== 1 && (value >= 3 || (value <= 1 && ![6, 8, 9].includes(index))),
+  ).length;
   const maxPossibleScore =
     30 + // subjectFit 3 * 10
     3 + // AI affinity

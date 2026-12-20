@@ -50,6 +50,44 @@ async function expectNoHorizontalOverflow(page: Page) {
   ).toBeLessThanOrEqual(metrics.clientWidth);
 }
 
+test('Startseite liefert benannte Bedienelemente und Landmarken', async ({ page, browserName }) => {
+  // Ohne Intro-Banner gibt es keine erste Ueberschrift; der Test prueft
+  // deshalb den Zustand mit sichtbarem Intro.
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+
+  for (const role of ['banner', 'main', 'navigation', 'contentinfo'] as const) {
+    await expect(page.getByRole(role).first()).toBeVisible();
+  }
+  await expect(page.getByRole('button', { name: '', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
+  if (browserName !== 'chromium') return;
+  const nodes = await axNodes(page);
+  const roles = nodes.map(roleOf);
+
+  expect(roles).toContain('banner');
+  expect(roles).toContain('main');
+  expect(roles).toContain('navigation');
+  expect(roles).toContain('contentinfo');
+
+  const unnamedButtons = nodes.filter(
+    (node) => roleOf(node) === 'button' && nameOf(node).trim() === '',
+  );
+  expect(
+    unnamedButtons,
+    'jede Schaltflaeche braucht einen programmatischen Namen',
+  ).toHaveLength(0);
+
+  const firstLevelHeadings = nodes.filter(
+    (node) =>
+      roleOf(node) === 'heading' &&
+      propertyOf(node, 'level') !== undefined &&
+      Number(propertyOf(node, 'level')) === 1,
+  );
+  expect(firstLevelHeadings.length).toBeGreaterThanOrEqual(1);
+});
+
 test.describe('Barrierefreiheit: Screenreader-Baum und 200-Prozent-Zoom', () => {
   test.beforeEach(async ({ page }) => {
     await page.addInitScript(() => {
@@ -57,41 +95,7 @@ test.describe('Barrierefreiheit: Screenreader-Baum und 200-Prozent-Zoom', () => 
     });
   });
 
-  test('Startseite liefert benannte Bedienelemente und Landmarken', async ({ page }) => {
-    // Ohne Intro-Banner gibt es keine erste Ueberschrift; der Test prueft
-    // deshalb den Zustand mit sichtbarem Intro.
-    await page.addInitScript(() => {
-      window.localStorage.removeItem('pic.intro-seen.v1');
-    });
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto('/');
-
-    const nodes = await axNodes(page);
-    const roles = nodes.map(roleOf);
-
-    expect(roles).toContain('banner');
-    expect(roles).toContain('main');
-    expect(roles).toContain('navigation');
-    expect(roles).toContain('contentinfo');
-
-    const unnamedButtons = nodes.filter(
-      (node) => roleOf(node) === 'button' && nameOf(node).trim() === '',
-    );
-    expect(
-      unnamedButtons,
-      'jede Schaltflaeche braucht einen programmatischen Namen',
-    ).toHaveLength(0);
-
-    const firstLevelHeadings = nodes.filter(
-      (node) =>
-        roleOf(node) === 'heading' &&
-        propertyOf(node, 'level') !== undefined &&
-        Number(propertyOf(node, 'level')) === 1,
-    );
-    expect(firstLevelHeadings.length).toBeGreaterThanOrEqual(1);
-  });
-
-  test('Schrittnavigation meldet den aktiven Schritt', async ({ page }) => {
+  test('Schrittnavigation meldet den aktiven Schritt', async ({ page, browserName }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
 
@@ -107,16 +111,19 @@ test.describe('Barrierefreiheit: Screenreader-Baum und 200-Prozent-Zoom', () => 
     await expect(active).toHaveAttribute('aria-controls', 'panel-rahmen');
     await expect(page.locator('#tab-formate')).toHaveAttribute('tabindex', '-1');
 
-    const nodes = await axNodes(page);
-    const tabNode = nodes.find(
-      (node) => roleOf(node) === 'tab' && nameOf(node).startsWith('Rahmen'),
-    );
-    expect(tabNode).toBeDefined();
-    expect(propertyOf(tabNode!, 'selected')).toBe(true);
+    await expect(page.getByRole('tab', { selected: true, name: /^Rahmen/ })).toHaveCount(1);
+    if (browserName === 'chromium') {
+      const nodes = await axNodes(page);
+      const tabNode = nodes.find(
+        (node) => roleOf(node) === 'tab' && nameOf(node).startsWith('Rahmen'),
+      );
+      expect(tabNode).toBeDefined();
+      expect(propertyOf(tabNode!, 'selected')).toBe(true);
+    }
   });
 
   test('Glossar-Panel liefert die Suche als Landmarke und Suchfeld', async ({
-    page,
+    page, browserName,
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
@@ -128,20 +135,23 @@ test.describe('Barrierefreiheit: Screenreader-Baum und 200-Prozent-Zoom', () => 
     await expect(dialog).toBeVisible();
     await expect(dialog.getByRole('heading', { name: 'Glossar A–Z' })).toBeVisible();
 
-    const nodes = await axNodes(page);
-    const roles = nodes.map(roleOf);
-    expect(roles.filter((role) => role === 'search')).toHaveLength(1);
+    await expect(dialog.getByRole('search')).toHaveCount(1);
+    await expect(dialog.getByRole('searchbox', { name: /Begriff suchen/ })).toBeVisible();
+    if (browserName === 'chromium') {
+      const nodes = await axNodes(page);
+      const roles = nodes.map(roleOf);
+      expect(roles.filter((role) => role === 'search')).toHaveLength(1);
 
-    const searchBox = nodes.find((node) => roleOf(node) === 'searchbox');
-    expect(searchBox).toBeDefined();
-    expect(nameOf(searchBox!)).toContain('Begriff suchen');
-
+      const searchBox = nodes.find((node) => roleOf(node) === 'searchbox');
+      expect(searchBox).toBeDefined();
+      expect(nameOf(searchBox!)).toContain('Begriff suchen');
+    }
     await page.keyboard.press('Escape');
     await expect(page.getByRole('dialog')).toBeHidden();
   });
 
   test('Statusmeldungen stehen in einer Live-Region ohne Fokuswechsel', async ({
-    page,
+    page, browserName,
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
@@ -162,18 +172,21 @@ test.describe('Barrierefreiheit: Screenreader-Baum und 200-Prozent-Zoom', () => 
     });
     expect(focusedInsideStatus).toBe(false);
 
-    const nodes = await axNodes(page);
-    const statusNode = nodes.find((node) => roleOf(node) === 'status');
-    expect(statusNode).toBeDefined();
-    const announced = nodes.some(
-      (node) =>
-        roleOf(node) === 'StaticText' && nameOf(node).includes('Beispiel geladen'),
-    );
-    expect(announced, 'die Live-Region meldet den Text').toBe(true);
+    await expect(page.getByRole('status')).toContainText('Beispiel geladen');
+    if (browserName === 'chromium') {
+      const nodes = await axNodes(page);
+      const statusNode = nodes.find((node) => roleOf(node) === 'status');
+      expect(statusNode).toBeDefined();
+      const announced = nodes.some(
+        (node) =>
+          roleOf(node) === 'StaticText' && nameOf(node).includes('Beispiel geladen'),
+      );
+      expect(announced, 'die Live-Region meldet den Text').toBe(true);
+    }
   });
 
   test('Dialog Beispielbibliothek ist benannt, eingeschlossen und schliessbar', async ({
-    page,
+    page, browserName,
   }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/');
@@ -184,11 +197,13 @@ test.describe('Barrierefreiheit: Screenreader-Baum und 200-Prozent-Zoom', () => 
     const dialog = page.getByRole('dialog');
     await expect(dialog).toBeVisible();
 
-    const nodes = await axNodes(page);
-    const dialogNode = nodes.find((node) => roleOf(node) === 'dialog');
-    expect(dialogNode).toBeDefined();
-    expect(nameOf(dialogNode!)).toContain('Beispielprojekt laden');
-
+    await expect(dialog).toHaveAccessibleName(/Beispielprojekt laden/);
+    if (browserName === 'chromium') {
+      const nodes = await axNodes(page);
+      const dialogNode = nodes.find((node) => roleOf(node) === 'dialog');
+      expect(dialogNode).toBeDefined();
+      expect(nameOf(dialogNode!)).toContain('Beispielprojekt laden');
+    }
     const focusInside = await page.evaluate(() => {
       const element = document.querySelector('dialog[open]');
       return element ? element.contains(document.activeElement) : false;

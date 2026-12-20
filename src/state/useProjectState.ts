@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { getSubjectsForSchoolForm } from '../data/curriculaNds';
 import { deCatalog, type Catalog } from '../data/catalog';
 import type { PlannerFilters, RemixDraftInput } from '../domain/plannerEngine';
 import {
+  FIELD_LIMITS,
   createEmptyProject,
   parseProjectJson,
   serializeProject,
@@ -44,6 +45,8 @@ function tryQuarantineCorruptRaw(raw: string): boolean {
 }
 
 interface HistoryState extends ProjectHistory {
+  persist: boolean;
+  projectRevision: number;
   recoveredFromCorruptStorage: boolean;
   storageAvailable: boolean;
   /** Beschaedigter Rohwert, der erst ins Backup muss, bevor STORAGE_KEY neu geschrieben werden darf. */
@@ -84,65 +87,44 @@ function normalizeFilters(
   };
 }
 
+function initialHistory(): HistoryState {
+  return {
+    past: [],
+    present: createEmptyProject(),
+    future: [],
+    persist: true,
+    projectRevision: 0,
+    recoveredFromCorruptStorage: false,
+    storageAvailable: true,
+    quarantineRaw: null,
+    storageWriteFailed: false,
+    migratedDroppedLabels: [],
+  };
+}
+
 function readInitialState(catalog: Catalog): HistoryState {
+  const state = initialHistory();
+  let raw: string | null;
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) {
-      return {
-        past: [],
-        present: createEmptyProject(),
-        future: [],
-        recoveredFromCorruptStorage: false,
-        storageAvailable: true,
-        quarantineRaw: null,
-        storageWriteFailed: false,
-        migratedDroppedLabels: [],
-      };
-    }
-
-    const parsed = parseProjectJson(raw);
-    if (parsed.ok) {
-      return {
-        past: [],
-        present: {
-          ...parsed.project,
-          filters: normalizeFilters(parsed.project.filters, catalog),
-        },
-        future: [],
-        recoveredFromCorruptStorage: false,
-        storageAvailable: true,
-        quarantineRaw: null,
-        storageWriteFailed: false,
-        migratedDroppedLabels: parsed.migration?.droppedCompetencyLabels ?? [],
-      };
-    }
-
-    // Beschaedigt: erst sichern, sonst bleibt der Rohwert die einzige Kopie
-    // und darf von STORAGE_KEY nicht ueberschrieben werden.
-    const quarantined = tryQuarantineCorruptRaw(raw);
-
-    return {
-      past: [],
-      present: createEmptyProject(),
-      future: [],
-      recoveredFromCorruptStorage: true,
-      storageAvailable: quarantined,
-      quarantineRaw: quarantined ? null : raw,
-      storageWriteFailed: false,
-      migratedDroppedLabels: [],
-    };
+    raw = window.localStorage.getItem(STORAGE_KEY);
   } catch {
-    return {
-      past: [],
-      present: createEmptyProject(),
-      future: [],
-      recoveredFromCorruptStorage: false,
-      storageAvailable: false,
-      quarantineRaw: null,
-      storageWriteFailed: false,
-      migratedDroppedLabels: [],
-    };
+    return { ...state, storageAvailable: false };
   }
+  if (raw === null) return state;
+
+  const parsed = parseProjectJson(raw);
+  if (!parsed.ok) {
+    // Erst der Effekt darf den Speicher ändern. React kann den Initialisierer mehrfach aufrufen.
+    return { ...state, recoveredFromCorruptStorage: true, storageAvailable: false, quarantineRaw: raw };
+  }
+  return {
+    ...state,
+    present: {
+      ...parsed.project,
+      filters: normalizeFilters(parsed.project.filters, catalog),
+    },
+    migratedDroppedLabels: parsed.migration?.droppedCompetencyLabels ?? [],
+  };
 }
 
 export function useProjectState(catalog: Catalog = deCatalog) {
@@ -150,24 +132,15 @@ export function useProjectState(catalog: Catalog = deCatalog) {
     readInitialState(catalog),
   );
 
-  // Ein frisch uebernommener storage-Fremdstand darf nicht zurueckgeschrieben
-  // werden: der Persist-Effekt ueberspringt genau den naechsten Schreibvorgang
-  // und setzt das Flag zurueck.
-  const skipPersistRef = useRef(false);
-
   useEffect(() => {
-    if (skipPersistRef.current) {
-      skipPersistRef.current = false;
-      return;
-    }
+    if (!state.persist) return;
     // Solange ein beschaedigter Rohwert nicht gesichert ist, darf STORAGE_KEY
     // nicht beschrieben werden: der Rohwert waere sonst unwiederbringlich weg.
     if (state.quarantineRaw !== null) {
       if (tryQuarantineCorruptRaw(state.quarantineRaw)) {
-        // Guard verhindert Schleifen: gesetzt wird nur beim Wechsel null -> Wert.
         // eslint-disable-next-line react-hooks/set-state-in-effect
         setState((current) =>
-          current.quarantineRaw === null
+          current.quarantineRaw !== state.quarantineRaw
             ? current
             : { ...current, quarantineRaw: null, storageAvailable: true },
         );
@@ -178,65 +151,45 @@ export function useProjectState(catalog: Catalog = deCatalog) {
     // Schreiben wuerde ein vorhandenes Projekt mit dem Leerprojekt
     // ueberschreiben, ohne dass eine Sicherung existiert.
     if (!state.storageAvailable) return;
+    let failed = false;
     try {
       window.localStorage.setItem(STORAGE_KEY, serializeProject(state.present));
-      if (state.storageWriteFailed) {
-        // Guard verhindert Schleifen: Flag-Wechsel nur bei tatsaechlichem
-        // Unterschied. eslint-disable-next-line react-hooks/set-state-in-effect
-        setState((current) =>
-          current.storageWriteFailed
-            ? { ...current, storageWriteFailed: false }
-            : current,
-        );
-      }
     } catch {
-      // Blocked storage must not break in-memory editing; die UI warnt
-      // dauerhaft ueber storageWriteFailed.
-      if (!state.storageWriteFailed) {
-        setState((current) =>
-          current.storageWriteFailed
-            ? current
-            : { ...current, storageWriteFailed: true },
-        );
-      }
+      failed = true;
     }
-  }, [state.present, state.quarantineRaw, state.storageAvailable, state.storageWriteFailed]);
+    setState((current) =>
+      current.present !== state.present || current.storageWriteFailed === failed
+        ? current
+        : { ...current, storageWriteFailed: failed },
+    );
+  }, [state.persist, state.present, state.quarantineRaw, state.storageAvailable]);
+
   // Projektzustand ueber offene Tabs synchronisieren: Ein zweiter Tab kann
   // denselben lokalen Speicher schreiben oder leeren. Der uebernommene Stand
   // beginnt mit leerem Verlauf, damit kein Undo dieses Tabs einen veralteten
   // eigenen Stand ueber den fremderen Stand zurueckschreibt.
   useEffect(() => {
     const onStorage = (event: StorageEvent) => {
-      if (event.key !== STORAGE_KEY) return;
+      if (event.key !== STORAGE_KEY && event.key !== null) return;
+      if (event.storageArea && event.storageArea !== window.localStorage) return;
+      const parsed = event.newValue === null ? null : parseProjectJson(event.newValue);
+      if (parsed && !parsed.ok) return;
+      const present = parsed
+        ? { ...parsed.project, filters: normalizeFilters(parsed.project.filters, catalog) }
+        : createEmptyProject();
       setState((current) => {
-        // Die Quarantaene des schreibenden Tabs bleibt zustaendig.
-        if (current.quarantineRaw !== null) return current;
-        if (event.newValue === null) {
-          // Ein anderer Tab hat zurueckgesetzt.
-          skipPersistRef.current = true;
-          return {
-            ...current,
-            past: [],
-            present: createEmptyProject(),
-            future: [],
-            recoveredFromCorruptStorage: false,
-            migratedDroppedLabels: [],
-          };
-        }
-        const parsed = parseProjectJson(event.newValue);
-        // Ein ungueltiger fremder Stand wird ignoriert.
-        if (!parsed.ok) return current;
-        skipPersistRef.current = true;
+        // Ein anderer Tab darf ungesicherte lokale Änderungen nicht verwerfen.
+        if (!current.storageAvailable || current.storageWriteFailed) return current;
         return {
           ...current,
           past: [],
-          present: {
-            ...parsed.project,
-            filters: normalizeFilters(parsed.project.filters, catalog),
-          },
+          present,
           future: [],
+          persist: false,
+          storageWriteFailed: false,
+          projectRevision: current.projectRevision + (parsed ? 0 : 1),
           recoveredFromCorruptStorage: false,
-          migratedDroppedLabels: parsed.migration?.droppedCompetencyLabels ?? [],
+          migratedDroppedLabels: parsed?.migration?.droppedCompetencyLabels ?? [],
         };
       });
     };
@@ -250,7 +203,7 @@ export function useProjectState(catalog: Catalog = deCatalog) {
       setState((current) => {
         const nextProject = updater(current.present);
         if (nextProject === current.present) return current;
-        return { ...current, ...commitProject(current, nextProject) };
+        return { ...current, ...commitProject(current, nextProject), persist: true };
       });
     },
     [],
@@ -276,36 +229,20 @@ export function useProjectState(catalog: Catalog = deCatalog) {
     [commitChange],
   );
 
-  const toggleFormatBookmark = useCallback(
-    (entry: Omit<BookmarkEntry, 'savedAt'>) => {
-      commitChange((present) => {
-        const exists = present.bookmarks.some(
-          (b) => b.kind === 'format' && b.formatId === entry.formatId,
-        );
-        const bookmarks = exists
-          ? present.bookmarks.filter(
-              (b) => !(b.kind === 'format' && b.formatId === entry.formatId),
-            )
-          : [
-              ...present.bookmarks,
-              { ...entry, savedAt: new Date().toISOString() },
-            ];
-        return { ...present, bookmarks };
-      });
-    },
-    [commitChange],
-  );
-
   const addBookmark = useCallback(
     (entry: Omit<BookmarkEntry, 'savedAt'>) => {
+      const savedAt = new Date().toISOString();
       commitChange((present) => {
-        const filtered = present.bookmarks.filter((b) => b.id !== entry.id);
+        if (present.bookmarks.length >= FIELD_LIMITS.maxBookmarks) return present;
+        // Auch importierte IDs dürfen keinen vorhandenen Eintrag ersetzen.
+        let id = entry.id;
+        let suffix = 0;
+        while (present.bookmarks.some((item) => item.id === id)) {
+          id = `${entry.id.slice(0, 75)}-${++suffix}`;
+        }
         return {
           ...present,
-          bookmarks: [
-            ...filtered,
-            { ...entry, savedAt: new Date().toISOString() },
-          ],
+          bookmarks: [...present.bookmarks, { ...entry, id, savedAt }],
         };
       });
     },
@@ -346,6 +283,8 @@ export function useProjectState(catalog: Catalog = deCatalog) {
     (project: ExamIdeaProject) => {
       setState((current) => ({
         ...current,
+        persist: true,
+        projectRevision: current.projectRevision + 1,
         ...commitProject(current, {
           ...project,
           filters: normalizeFilters(project.filters, catalog),
@@ -358,43 +297,53 @@ export function useProjectState(catalog: Catalog = deCatalog) {
   );
 
   const resetProject = useCallback(() => {
-    // Der Persist-Effekt darf das Leerprojekt nicht sofort zurueckschreiben:
-    // der Reset entfernt den Schluessel und hinterlaesst keinen Eintrag.
-    skipPersistRef.current = true;
-    try {
-      window.localStorage.removeItem(STORAGE_KEY);
-    } catch {
-      // Ignore blocked storage.
+    // Bei fehlender Sicherung oder Lesefehler bleibt der einzige Rohwert erhalten.
+    let failed = false;
+    if (state.storageAvailable) {
+      try {
+        window.localStorage.removeItem(STORAGE_KEY);
+      } catch {
+        failed = true;
+      }
     }
     setState((current) => ({
       ...current,
       past: [],
       present: createEmptyProject(),
       future: [],
+      persist: false,
+      storageWriteFailed: failed,
+      projectRevision: current.projectRevision + 1,
       recoveredFromCorruptStorage: false,
       migratedDroppedLabels: [],
     }));
-  }, []);
+    return state.storageAvailable && !failed;
+  }, [state.storageAvailable]);
 
   const undo = useCallback(() => {
-    setState((current) => ({ ...current, ...undoProject(current) }));
+    setState((current) => current.past.length
+      ? { ...current, ...undoProject(current), persist: true }
+      : current);
   }, []);
 
   const redo = useCallback(() => {
-    setState((current) => ({ ...current, ...redoProject(current) }));
+    setState((current) => current.future.length
+      ? { ...current, ...redoProject(current), persist: true }
+      : current);
   }, []);
 
   return {
     project: state.present,
+    projectRevision: state.projectRevision,
     canUndo: state.past.length > 0,
     canRedo: state.future.length > 0,
     recoveredFromCorruptStorage: state.recoveredFromCorruptStorage,
+    backupPending: state.quarantineRaw !== null,
     storageAvailable: state.storageAvailable,
     storageWriteFailed: state.storageWriteFailed,
     migratedDroppedLabels: state.migratedDroppedLabels,
     updateFilters,
     updateRemix,
-    toggleFormatBookmark,
     addBookmark,
     updateBookmark,
     removeBookmark,

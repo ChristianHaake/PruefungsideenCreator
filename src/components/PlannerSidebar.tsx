@@ -1,3 +1,4 @@
+import { FIELD_LIMITS } from '../domain/projectCodec';
 import { useRef, type KeyboardEvent } from 'react';
 import { RotateCcw } from 'lucide-react';
 import type { SchoolFormId, SubjectId } from '../data/curriculaNds';
@@ -232,7 +233,7 @@ export function PlannerSidebar({
               id="pic-topic"
               className="text-input"
               type="text"
-              maxLength={200}
+              maxLength={FIELD_LIMITS.topic}
               placeholder={t('plannerTopicPlaceholder')}
               value={filters.topic}
               onChange={(event) =>

@@ -297,6 +297,14 @@ textarea {
   padding: 0 clamp(0.75rem, 3vw, 1.75rem);
 }
 
+.status-banner,
+.bookmark-item,
+.remix-result,
+.print-header,
+[data-creator-dialog] {
+  overflow-wrap: anywhere;
+}
+
 .status-banner {
   margin-block-start: 0.75rem;
   padding: 0.65rem 0.9rem;
@@ -377,6 +385,11 @@ textarea {
 }
 
 .context-bar__value {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
   font-weight: 700;
 }
 
@@ -525,7 +538,8 @@ textarea {
 
 .planner-fieldset legend {
   float: left;
-  inline-size: 100%;
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
   margin: 0 0 0.25rem;
   padding: 0;
   font-size: 1.05rem;
@@ -742,6 +756,8 @@ textarea {
 
 .legal-banner__summary-row {
   display: flex;
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
   align-items: center;
   gap: 0.75rem;
   min-block-size: 44px;
@@ -753,6 +769,10 @@ textarea {
   align-items: center;
   gap: 0.5rem;
   min-inline-size: 0;
+}
+
+.legal-banner__head svg {
+  flex: none;
 }
 
 .legal-banner__title {
@@ -1570,6 +1590,9 @@ textarea {
 }
 
 .app-dialog [data-creator-dialog-actions] {
+  position: sticky;
+  inset-block-end: 0;
+  background: var(--surface);
   margin-block-start: 1.25rem;
 }
 
@@ -1843,10 +1866,23 @@ textarea {
 
 /* Sprachumschalter im Header (#19) */
 .lang-switch {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
   color: var(--text-muted);
+}
+
+.lang-switch::after {
+  content: '';
+  position: absolute;
+  inset-inline-end: 0.6rem;
+  inline-size: 0.4rem;
+  block-size: 0.4rem;
+  border-inline-end: 2px solid currentColor;
+  border-block-end: 2px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+  pointer-events: none;
 }
 
 .lang-switch__label {
@@ -1862,9 +1898,10 @@ textarea {
 }
 
 .lang-switch select {
+  appearance: none;
   min-block-size: 44px;
   min-inline-size: 44px;
-  padding: 0.25rem 0.4rem;
+  padding: 0.25rem 1.5rem 0.25rem 0.5rem;
   border: 1px solid var(--control-border);
   border-radius: var(--radius-sm);
   background: var(--surface);

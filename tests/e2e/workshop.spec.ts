@@ -119,3 +119,59 @@ test('Arbeitsbereich bleibt bei 320 px ohne horizontalen Ueberlauf', async ({
   );
   expect(overflow).toBeLessThanOrEqual(0);
 });
+
+test('Bei voller Merkliste bleibt die KI-Eingabe erhalten', async ({ page }) => {
+  await page.goto('/?schritt=remix');
+  await page.evaluate(() => {
+    const project = JSON.parse(localStorage.getItem('pic.project.v1')!);
+    project.bookmarks = Array.from({ length: 50 }, (_, i) => ({
+      id: String(i), kind: 'ai-import', title: 'Beispiel', text: 'Text',
+    }));
+    localStorage.setItem('pic.project.v1', JSON.stringify(project));
+  });
+  await page.reload();
+  await page.locator('#rm-task').fill('x'.repeat(4001));
+  await expect(page.locator('#rm-task')).toHaveValue('x'.repeat(4000));
+  await page.getByRole('button', { name: 'KI-Ergebnis auf Merkliste übernehmen' }).click();
+  const draft = page.locator('#rm-ai-paste');
+  await draft.fill('y'.repeat(12001));
+  await page.getByRole('button', { name: 'Auf Merkliste speichern' }).click();
+  await expect(page.getByRole('alert')).toContainText('Merkliste ist voll');
+  await expect(draft).toHaveValue('y'.repeat(12000));
+  await page.reload();
+  await expect(page.locator('#rm-task')).toHaveValue('x'.repeat(4000));
+  await expect(page.locator('.bookmark-item')).toHaveCount(50);
+});
+
+test('Bestätigter Import meldet nicht zuordenbare Kompetenzen', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#pic-topic').fill('Bisheriger Stand');
+  const project = await page.evaluate(() => JSON.parse(localStorage.getItem('pic.project.v1')!));
+  project.schemaVersion = 1;
+  project.filters.selectedCompetencies = ['Unbekannte Kompetenz'];
+  await page.setInputFiles('input[type="file"]', {
+    name: 'alt.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(project)),
+  });
+  await page.getByRole('button', { name: 'Planung ersetzen' }).click();
+  await expect(page.getByRole('status')).toContainText('1 Kompetenzbereiche');
+});
+
+test('Reset schützt auch einen einzelnen ungespeicherten KI-Entwurf', async ({ page }) => {
+  await page.goto('/?schritt=remix');
+  await page.getByRole('button', { name: 'KI-Ergebnis auf Merkliste übernehmen' }).click();
+  const draft = page.locator('#rm-ai-paste');
+  await draft.fill('Entwurf');
+  const requestReset = async () => {
+    await page.getByRole('button', { name: 'Projekt' }).click();
+    await page.getByRole('button', { name: 'Zurücksetzen', exact: true }).click();
+  };
+  await requestReset();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(draft).toHaveValue('Entwurf');
+  await requestReset();
+  await page.getByRole('dialog').getByRole('button', { name: 'Zurücksetzen' }).click();
+  await expect(draft).toHaveCount(0);
+  await page.getByRole('button', { name: 'KI-Ergebnis auf Merkliste übernehmen' }).click();
+  await expect(draft).toHaveValue('');
+});

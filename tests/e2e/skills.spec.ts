@@ -3,9 +3,11 @@ import { expect, test } from '@playwright/test';
 test.describe('KI-Skills im Hilfe-Bereich', () => {
   test('zeigt Skill-Sektion mit Kopieren, Download und Vorschau', async ({
     page,
-    context,
+    context, browserName,
   }) => {
-    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    if (browserName === 'chromium') {
+      await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    }
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/hilfe');
 

@@ -3,11 +3,11 @@ import {
   Suspense,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
   type ChangeEvent,
-  type MouseEvent,
 } from 'react';
 import {
   BookOpen,
@@ -33,11 +33,11 @@ import {
   CreatorInfoMenu,
   CreatorStatus,
 } from './creator/CreatorShell';
+import { downloadDocument, downloadFile, type DocumentFormat } from './downloads';
 import { APP_CONFIG } from './config/appConfig';
 import {
   CONTENT_PAGES,
   CONTENT_PAGE_LABEL_KEYS,
-  resolveRoute,
 } from './content/pages';
 import type { ExampleProject } from './data/exampleProjects';
 import type { ExamFormat } from './data/formatsCatalog';
@@ -51,6 +51,7 @@ import {
 import {
   buildExportDocument,
   formatExportDate,
+  exportTitle,
 } from './domain/exportDocument';
 import {
   buildContextLabel,
@@ -62,6 +63,8 @@ import {
 } from './domain/plannerEngine';
 import type { LocalRemixOutput } from './domain/remixEngine';
 import {
+  FIELD_LIMITS,
+  MAX_IMPORT_BYTES,
   buildProjectFilename,
   isProjectNonEmpty,
   parseProjectJson,
@@ -88,18 +91,10 @@ import { RemixWorkshop } from './components/RemixWorkshop';
 import { StepFooter } from './components/StepFooter';
 import { StepNav, type StepId } from './components/StepNav';
 import { useProjectState } from './state/useProjectState';
+import { useWorkspaceNavigation } from './state/useWorkspaceNavigation';
 import { useTheme } from './state/useTheme';
 
 const INTRO_STORAGE_KEY = 'pic.intro-seen.v1';
-const STEP_PARAM = 'schritt';
-const STEP_IDS: readonly StepId[] = ['rahmen', 'formate', 'remix', 'merkliste'];
-
-function readStepFromUrl(): StepId {
-  const value = new URLSearchParams(window.location.search).get(STEP_PARAM);
-  return value && (STEP_IDS as readonly string[]).includes(value)
-    ? (value as StepId)
-    : 'rahmen';
-}
 // react-markdown laedt erst beim Besuch einer Inhaltsseite (#22).
 const ContentPageView = lazy(() =>
   import('./components/ContentPageView').then((module) => ({
@@ -107,30 +102,19 @@ const ContentPageView = lazy(() =>
   })),
 );
 
+interface ProjectImport {
+  nextProject: ExamIdeaProject;
+  filename: string;
+  droppedCount: number;
+}
+
 type PendingDialog =
   | { kind: 'reset' }
-  | { kind: 'overwrite-import'; nextProject: ExamIdeaProject; filename: string }
+  | ({ kind: 'overwrite-import' } & ProjectImport)
   | { kind: 'glossary'; entry: GlossaryEntry }
   | { kind: 'examples' }
   | { kind: 'overwrite-example'; example: ExampleProject }
   | null;
-
-function downloadFile(filename: string, data: string | Uint8Array, mimeType: string) {
-  // fflate-Bytes sind zur Laufzeit ArrayBuffer-gestuetzt; der Cast brueckt
-  // nur die BlobPart-Typ-Schere (Uint8Array<ArrayBufferLike>).
-  const blob = new Blob([data as BlobPart], { type: mimeType });
-  const objectUrl = URL.createObjectURL(blob);
-  try {
-    const anchor = document.createElement('a');
-    anchor.href = objectUrl;
-    anchor.download = filename;
-    document.body.appendChild(anchor);
-    anchor.click();
-    anchor.remove();
-  } finally {
-    URL.revokeObjectURL(objectUrl);
-  }
-}
 
 /** Uebersetzt einen Statusdeskriptor in der aktiven Sprache. */
 function renderStatusDescriptor(
@@ -144,10 +128,11 @@ function renderStatusDescriptor(
   return descriptor.textLocale === locale ? descriptor.text : '';
 }
 
-const textMimeType = (filename: string) =>
-  filename.toLowerCase().endsWith('.md')
-    ? 'text/markdown;charset=utf-8'
-    : 'application/json';
+const downloadStatus = {
+  md: 'statusMdDownloaded',
+  docx: 'statusDocxDownloaded',
+  odt: 'statusOdtDownloaded',
+} as const;
 
 type PrintMode = 'merkliste' | 'gesamt';
 
@@ -177,15 +162,16 @@ function Workspace() {
   const { catalog, status: catalogStatus } = useCatalogContext();
   const {
     project,
+    projectRevision,
     canUndo,
     canRedo,
     recoveredFromCorruptStorage,
+    backupPending,
     storageAvailable,
     storageWriteFailed,
     migratedDroppedLabels,
     updateFilters,
     updateRemix,
-    toggleFormatBookmark,
     addBookmark,
     updateBookmark,
     removeBookmark,
@@ -195,8 +181,18 @@ function Workspace() {
     redo,
   } = useProjectState(catalog);
 
-  const [pathname, setPathname] = useState(() => window.location.pathname);
-  const [step, setStep] = useState<StepId>(() => readStepFromUrl());
+  const {
+    step, activeContentPage, isUnknownRoute, navigate, handleInternalLink,
+    focusStep, handleStepSelect, workspaceHeadingRef, contentHeadingRef, stepHeadingRefs,
+  } = useWorkspaceNavigation();
+  // Der nicht gespeicherte KI-Text bleibt beim Besuch einer Inhaltsseite erhalten.
+  const [aiPasteText, setAiPasteText] = useState('');
+  const hasWork = isProjectNonEmpty(project) || aiPasteText.trim() !== '';
+  const hasWorkRef = useRef(hasWork);
+  useLayoutEffect(() => {
+    hasWorkRef.current = hasWork;
+  }, [hasWork]);
+
   const [introOpen, setIntroOpen] = useState(readInitialIntroOpen);
   const [glossaryOpen, setGlossaryOpen] = useState(false);
   const [glossaryTargetId, setGlossaryTargetId] = useState<string | null>(null);
@@ -209,7 +205,7 @@ function Workspace() {
   const initialStatusKey:
     | 'statusCorruptStorage'
     | 'statusMigrationDropped'
-    | null = recoveredFromCorruptStorage
+    | null = recoveredFromCorruptStorage && !backupPending
     ? 'statusCorruptStorage'
     : migratedDroppedLabels.length > 0
       ? 'statusMigrationDropped'
@@ -231,6 +227,7 @@ function Workspace() {
       .padStart(2, '0')}`;
   }, []);
   const [statusUrgent, setStatusUrgent] = useState(recoveredFromCorruptStorage);
+  const [isExporting, setIsExporting] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [pendingDialog, setPendingDialog] = useState<PendingDialog>(null);
   const [printMode, setPrintMode] = useState<PrintMode>('gesamt');
@@ -238,16 +235,8 @@ function Workspace() {
   const [printRequested, setPrintRequested] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const workspaceHeadingRef = useRef<HTMLHeadingElement>(null);
-  const contentHeadingRef = useRef<HTMLHeadingElement>(null);
   const dialogReturnRef = useRef<HTMLElement | null>(null);
   const glossaryReturnRef = useRef<HTMLElement | null>(null);
-  const stepHeadingRefs = useRef(new Map<StepId, HTMLHeadingElement>());
-
-  const activeContentPage = resolveRoute(pathname, locale);
-  const isUnknownRoute =
-    (pathname.replace(/\/+$/, '') || '/') !== '/' && !activeContentPage;
-
   const scoredFormats = useMemo(
     () => scoreFormats(project.filters, catalog),
     [project.filters, catalog],
@@ -268,8 +257,6 @@ function Workspace() {
     [project.filters, catalog],
   );
 
-  // Dauerhafte Speicher-Warnung: gewinnt gegen transiente Aktionsmeldungen,
-  // damit ein Quota-/Speicherfehler nicht unbemerkt Daten verlieren laesst.
   const storageWarningMessage =
     storageWriteFailed || !storageAvailable
       ? t(storageWriteFailed ? 'statusStorageWriteFailed' : 'statusNoStorage')
@@ -278,11 +265,6 @@ function Workspace() {
   const currentContext = useMemo(
     () => buildContextLabel(project.filters, catalog),
     [project.filters, catalog],
-  );
-
-  const exportDoc = useMemo(
-    () => buildExportDocument(project, catalog),
-    [project, catalog],
   );
 
   // Katalog-Fallback: schlug das Nachladen fehl, weist die angezeigte
@@ -294,72 +276,6 @@ function Workspace() {
           LOCALES.find((meta) => meta.code === locale)?.label ?? locale,
       })
     : '';
-
-  useEffect(() => {
-    const titleSuffix = APP_CONFIG.appName;
-    if (activeContentPage) {
-      document.title = `${t(CONTENT_PAGE_LABEL_KEYS[activeContentPage.slug])} | ${titleSuffix}`;
-    } else if (isUnknownRoute) {
-      document.title = `${t('notFoundTitle')} | ${titleSuffix}`;
-    } else {
-      document.title = `${titleSuffix} — ${t('homeTitleSuffix')}`;
-    }
-  }, [activeContentPage, isUnknownRoute, t]);
-
-  // Der aktive Schritt steht in der URL und reagiert auf Vor und Zurueck.
-  useEffect(() => {
-    const onPopState = () => {
-      setPathname(window.location.pathname);
-      setStep(readStepFromUrl());
-    };
-    window.addEventListener('popstate', onPopState);
-    return () => window.removeEventListener('popstate', onPopState);
-  }, []);
-
-  const navigate = useCallback(
-    (nextPath: string) => {
-      if (window.location.pathname !== nextPath) {
-        window.history.pushState(null, '', nextPath);
-      }
-      setPathname(nextPath);
-      // `/` und die unbekannte Route rendern synchron; ein Fokusversuch im
-      // naechsten Frame genuegt. Inhaltsseiten fokussiert `ContentPageView`
-      // selbst nach dem Mount ihres Lazy-Chunks; ein Timer waere ein
-      // Wettlauf gegen das Nachladen.
-      const isContentRoute =
-        nextPath !== '/' && Boolean(resolveRoute(nextPath, locale));
-      if (isContentRoute) return;
-      requestAnimationFrame(() => {
-        if (window.location.pathname !== nextPath) return;
-        // Ohne Intro fehlt die h1; dann traegt die Ueberschrift des
-        // sichtbaren Schritts den Fokus.
-        (nextPath === '/'
-          ? (workspaceHeadingRef.current ??
-            document.querySelector<HTMLElement>(
-              '.step-panel:not([hidden]) .step-heading',
-            ))
-          : contentHeadingRef.current
-        )?.focus();
-      });
-    },
-    [locale],
-  );
-
-  const handleInternalLink = useCallback(
-    (event: MouseEvent<HTMLAnchorElement>, targetPath: string) => {
-      if (
-        event.button === 0 &&
-        !event.metaKey &&
-        !event.ctrlKey &&
-        !event.shiftKey &&
-        !event.altKey
-      ) {
-        event.preventDefault();
-        navigate(targetPath);
-      }
-    },
-    [navigate],
-  );
 
   // Global keyboard shortcuts for Undo / Redo outside active text inputs
   useEffect(() => {
@@ -415,17 +331,16 @@ function Workspace() {
 
   const applyExampleProject = useCallback(
     (example: ExampleProject) => {
+      setAiPasteText('');
       replaceProject(example.project);
       setPendingDialog(null);
       setStatusUrgent(false);
       setStatusDescriptor({ key: 'statusExampleLoaded', vars: { label: example.label } });
       // Der aktive Schritt ist sichtbar und fokussierbar; die Deck-Ueberschrift
       // liegt im Schritt "formate" und waere in anderen Schritten verborgen.
-      requestAnimationFrame(() => {
-        stepHeadingRefs.current.get(step)?.focus({ preventScroll: true });
-      });
+      focusStep(step, { preventScroll: true });
     },
-    [replaceProject, step],
+    [replaceProject, step, focusStep],
   );
 
   // Der Menuepunkt "Beispiel laden ..." verschwindet beim Oeffnen des Dialogs.
@@ -441,7 +356,7 @@ function Workspace() {
     const example = catalog.examples[0];
     if (!example) return;
     // Eine bestehende Planung wird nicht ohne Rueckfrage ueberschrieben.
-    if (isProjectNonEmpty(project)) {
+    if (hasWork) {
       const trigger = findProjectTrigger();
       if (trigger) {
         dialogReturnRef.current = trigger;
@@ -453,7 +368,7 @@ function Workspace() {
     }
     applyExampleProject(example);
     dismissIntro(false);
-  }, [applyExampleProject, catalog.examples, dismissIntro, findProjectTrigger, project]);
+  }, [applyExampleProject, catalog.examples, dismissIntro, findProjectTrigger, hasWork]);
 
   const handleOpenExamples = useCallback(() => {
     const trigger = findProjectTrigger();
@@ -467,7 +382,7 @@ function Workspace() {
 
   const handleLoadExample = useCallback(
     (example: ExampleProject) => {
-      if (isProjectNonEmpty(project)) {
+      if (hasWork) {
         const trigger = findProjectTrigger();
         if (trigger) {
           dialogReturnRef.current = trigger;
@@ -477,7 +392,7 @@ function Workspace() {
       }
       applyExampleProject(example);
     },
-    [applyExampleProject, findProjectTrigger, project],
+    [applyExampleProject, findProjectTrigger, hasWork],
   );
 
   const handleSaveProjectFile = useCallback(() => {
@@ -488,9 +403,12 @@ function Workspace() {
         project.filters.topic,
         catalog.subjects[project.filters.subject].name,
       );
-      downloadFile(filename, serialized, textMimeType(filename));
+      downloadFile(filename, serialized);
       setStatusUrgent(false);
       setStatusDescriptor({ key: 'statusProjectSaved', vars: { name: filename } });
+    } catch {
+      setStatusUrgent(true);
+      setStatusDescriptor({ key: 'statusExportFailed' });
     } finally {
       setIsSaving(false);
     }
@@ -498,7 +416,7 @@ function Workspace() {
 
   const handleDownloadFile = useCallback(
     (filename: string, content: string) => {
-      downloadFile(filename, content, textMimeType(filename));
+      downloadFile(filename, content);
       setStatusUrgent(false);
       setStatusDescriptor({ key: 'statusFileDownloaded', vars: { name: filename } });
     },
@@ -515,13 +433,26 @@ function Workspace() {
     fileInputRef.current?.click();
   }, [findProjectTrigger]);
 
+  const applyImport = useCallback(
+    ({ nextProject, filename, droppedCount }: ProjectImport) => {
+      setPendingDialog(null);
+      setAiPasteText('');
+      replaceProject(nextProject);
+      setStatusUrgent(false);
+      setStatusDescriptor(droppedCount
+        ? { key: 'statusMigrationDropped', vars: { n: droppedCount } }
+        : { key: 'statusProjectLoaded', vars: { name: filename } });
+    },
+    [replaceProject],
+  );
+
   const handleFileSelected = useCallback(
     async (event: ChangeEvent<HTMLInputElement>) => {
       const file = event.target.files?.[0];
       event.target.value = '';
       if (!file) return;
 
-      if (file.size > 2 * 1024 * 1024) {
+      if (file.size > MAX_IMPORT_BYTES) {
         setStatusUrgent(true);
         setStatusDescriptor({ key: 'statusImportTooLarge' });
         return;
@@ -542,25 +473,19 @@ function Workspace() {
         return;
       }
 
-      const dropped = validation.migration?.droppedCompetencyLabels ?? [];
-      if (isProjectNonEmpty(project)) {
-        setPendingDialog({
-          kind: 'overwrite-import',
-          nextProject: validation.project,
-          filename: file.name,
-        });
-        return;
+      const incoming = {
+        nextProject: validation.project,
+        filename: file.name,
+        droppedCount: validation.migration?.droppedCompetencyLabels.length ?? 0,
+      };
+      // Während file.text() kann sich die Planung ändern.
+      if (hasWorkRef.current) {
+        setPendingDialog({ kind: 'overwrite-import', ...incoming });
+      } else {
+        applyImport(incoming);
       }
-
-      replaceProject(validation.project);
-      setStatusUrgent(false);
-      setStatusDescriptor(
-        dropped.length > 0
-          ? { key: 'statusMigrationDropped', vars: { n: dropped.length } }
-          : { key: 'statusProjectLoaded', vars: { name: file.name } },
-      );
     },
-    [locale, project, replaceProject, catalog],
+    [locale, applyImport, catalog],
   );
 
   const handleRequestReset = useCallback(() => {
@@ -568,32 +493,26 @@ function Workspace() {
     dialogReturnRef.current =
       trigger ??
       (document.activeElement instanceof HTMLElement ? document.activeElement : null);
-    if (!isProjectNonEmpty(project)) {
-      resetProject();
+    if (!hasWork) {
+      const cleared = resetProject();
       setStatusUrgent(false);
-      setStatusDescriptor({ key: 'statusAlreadyReset' });
+      setStatusDescriptor(cleared ? { key: 'statusAlreadyReset' } : null);
       return;
     }
     setPendingDialog({ kind: 'reset' });
-  }, [findProjectTrigger, project, resetProject]);
+  }, [findProjectTrigger, hasWork, resetProject]);
 
   // window.print() erst nach dem naechsten Render aufrufen, damit
   // data-print-mode und die Druck-Kopfzeile im Druckbild stehen.
   useEffect(() => {
     if (printTick === 0) return;
-    const scrollX = window.scrollX;
-    const scrollY = window.scrollY;
+    const { scrollX, scrollY } = window;
+    const onAfterPrint = () => setPrintRequested(false);
+    window.addEventListener('afterprint', onAfterPrint, { once: true });
     window.print();
     window.scrollTo(scrollX, scrollY);
-  }, [printTick]);
-
-  // Nach dem Druckdialog die Druckhalterung wieder loesen.
-  useEffect(() => {
-    if (!printRequested) return;
-    const onAfterPrint = () => setPrintRequested(false);
-    window.addEventListener('afterprint', onAfterPrint);
     return () => window.removeEventListener('afterprint', onAfterPrint);
-  }, [printRequested]);
+  }, [printTick]);
 
   const handlePrint = useCallback((mode: PrintMode) => {
     setPrintMode(mode);
@@ -617,119 +536,101 @@ function Workspace() {
     [],
   );
 
+  const canAddBookmark = useCallback(() => {
+    if (project.bookmarks.length < FIELD_LIMITS.maxBookmarks) return true;
+    setStatusUrgent(true);
+    setStatusDescriptor({ key: 'statusBookmarksFull', vars: { n: FIELD_LIMITS.maxBookmarks } });
+    return false;
+  }, [project.bookmarks.length]);
+
   const handleToggleFormatBookmark = useCallback(
     (scored: ScoredFormat) => {
       const { format } = scored;
-      const alreadySaved = project.bookmarks.some(
+      const saved = project.bookmarks.find(
         (b) => b.kind === 'format' && b.formatId === format.id,
       );
-      toggleFormatBookmark({
-        id: `format-${format.id}`,
-        kind: 'format',
-        formatId: format.id,
-        title: format.title,
-        locale,
-        contextLocale: locale,
-        context: buildContextLabel(project.filters, catalog),
-        text: buildFormatSummaryText(scored, project.filters, catalog),
-      });
+      if (saved) {
+        removeBookmark(saved.id);
+      } else {
+        if (!canAddBookmark()) return;
+        addBookmark({
+          id: `format-${format.id}`,
+          kind: 'format',
+          formatId: format.id,
+          title: format.title,
+          locale: catalog.locale,
+          contextLocale: catalog.locale,
+          context: currentContext,
+          text: buildFormatSummaryText(scored, project.filters, catalog),
+        });
+      }
       setStatusUrgent(false);
-      setStatusDescriptor(
-        alreadySaved
-          ? { key: 'bookmarkRemoved', vars: { title: format.title } }
-          : { key: 'bookmarkAdded', vars: { title: format.title } },
-      );
+      setStatusDescriptor({
+        key: saved ? 'bookmarkRemoved' : 'bookmarkAdded',
+        vars: { title: format.title },
+      });
     },
-    [locale, project.bookmarks, project.filters, toggleFormatBookmark, catalog],
+    [addBookmark, canAddBookmark, currentContext, project.bookmarks, project.filters, removeBookmark, catalog],
   );
 
   const handleSaveRemixBookmark = useCallback(
     (remixResult: LocalRemixOutput) => {
+      if (!canAddBookmark()) return;
       addBookmark({
         id: nextBookmarkId('remix'),
         kind: 'remix',
         title: remixResult.title,
-        locale,
-        contextLocale: locale,
-        context: buildContextLabel(project.filters, catalog),
+        locale: catalog.locale,
+        contextLocale: catalog.locale,
+        context: currentContext,
         text: remixResult.summaryText,
       });
       setStatusUrgent(false);
       setStatusDescriptor({ key: 'statusRemixBookmarked' });
     },
-    [addBookmark, locale, nextBookmarkId, project.filters, catalog],
+    [addBookmark, canAddBookmark, currentContext, nextBookmarkId, catalog.locale],
   );
 
   const handleSaveAiImportBookmark = useCallback(
     (title: string, text: string) => {
+      if (!canAddBookmark()) return false;
       addBookmark({
         id: nextBookmarkId('ai'),
         kind: 'ai-import',
         title,
         locale,
-        contextLocale: locale,
-        context: buildContextLabel(project.filters, catalog),
+        contextLocale: catalog.locale,
+        context: currentContext,
         text,
       });
       setStatusUrgent(false);
       setStatusDescriptor({ key: 'statusAiBookmarked', vars: { title } });
+      return true;
     },
-    [addBookmark, locale, nextBookmarkId, project.filters, catalog],
+    [addBookmark, canAddBookmark, currentContext, locale, nextBookmarkId, catalog.locale],
   );
 
-  const handleExportMarkdown = useCallback(async () => {
+  const handleExport = async (format: DocumentFormat) => {
+    if (isExporting) return;
+    setIsExporting(true);
     try {
-      const { renderMarkdown, buildMarkdownFilename } = await import(
-        './domain/markdownExport',
-      );
-      const doc = exportDoc;
-      const filename = buildMarkdownFilename(
-        project.filters.topic,
-        catalog.subjects[project.filters.subject].name,
-      );
-      downloadFile(filename, renderMarkdown(doc), textMimeType(filename));
+      const filename = await downloadDocument(format, buildExportDocument(project, catalog));
       setStatusUrgent(false);
-      setStatusDescriptor({ key: 'statusMdDownloaded', vars: { name: filename } });
+      setStatusDescriptor({ key: downloadStatus[format], vars: { name: filename } });
     } catch {
       setStatusUrgent(true);
       setStatusDescriptor({ key: 'statusExportFailed' });
+    } finally {
+      setIsExporting(false);
     }
-  }, [catalog, exportDoc, project.filters]);
-
-  const handleExportOffice = useCallback(
-    async (format: 'docx' | 'odt') => {
-      try {
-        const doc = exportDoc;
-        const subjectName = catalog.subjects[project.filters.subject].name;
-        if (format === 'docx') {
-          const { renderDocx, buildDocxFilename, DOCX_CONTENT_TYPE } =
-            await import('./domain/docxExport');
-          const filename = buildDocxFilename(project.filters.topic, subjectName);
-          downloadFile(filename, await renderDocx(doc), DOCX_CONTENT_TYPE);
-          setStatusUrgent(false);
-          setStatusDescriptor({ key: 'statusDocxDownloaded', vars: { name: filename } });
-        } else {
-          const { renderOdt, buildOdtFilename, ODT_CONTENT_TYPE } =
-            await import('./domain/odtExport');
-          const filename = buildOdtFilename(project.filters.topic, subjectName);
-          downloadFile(filename, await renderOdt(doc), ODT_CONTENT_TYPE);
-          setStatusUrgent(false);
-          setStatusDescriptor({ key: 'statusOdtDownloaded', vars: { name: filename } });
-        }
-      } catch {
-        setStatusUrgent(true);
-        setStatusDescriptor({ key: 'statusExportFailed' });
-      }
-    },
-    [catalog, exportDoc, project.filters],
-  );
+  };
 
   const handleUpdateBookmarkContext = useCallback(
     (id: string) => {
       const entry = project.bookmarks.find((b) => b.id === id);
       updateBookmark(id, {
         context: currentContext,
-        contextLocale: locale,
+        contextLocale: catalog.locale,
         updatedAt: new Date().toISOString(),
       });
       setStatusUrgent(false);
@@ -739,7 +640,7 @@ function Workspace() {
           : { key: 'statusContextUpdatedGeneric' },
       );
     },
-    [currentContext, locale, project.bookmarks, updateBookmark],
+    [currentContext, catalog.locale, project.bookmarks, updateBookmark],
   );
 
   const handleDownloadFbgConfig = useCallback(
@@ -749,7 +650,6 @@ function Workspace() {
       downloadFile(
         filename,
         JSON.stringify(config, null, 2) + '\n',
-        textMimeType(filename),
       );
       setStatusUrgent(false);
       setStatusDescriptor({ key: 'statusFbgDownload', vars: { name: filename } });
@@ -782,13 +682,16 @@ function Workspace() {
     );
   }, []);
 
-  const handleOpenGlossary = useCallback(() => {
+  const handleOpenGlossary = (event: React.MouseEvent<HTMLButtonElement>) => {
+    // WebKit fokussiert Schaltflächen bei einem Klick nicht automatisch.
+    // Der Fokuswechsel zum Dialog schließt das Menü über dessen onBlur.
+    event.currentTarget.focus({ preventScroll: true });
     rememberGlossaryReturn();
     // Genau ein modaler Dialog: ein offener Definitionsdialog weicht.
     setPendingDialog(null);
     setGlossaryTargetId(null);
     setGlossaryOpen(true);
-  }, [rememberGlossaryReturn]);
+  };
 
   // Das Glossar-Panel oeffnet am gewaehlten Begriff; die Definition selbst
   // bleibt im Dialog, damit der Textfluss nicht unterbrochen wird.
@@ -801,24 +704,15 @@ function Workspace() {
     });
   }, [rememberGlossaryReturn]);
 
-  const handleStepSelect = useCallback(
-    (next: StepId, source: 'keyboard' | 'pointer') => {
-      if (next === step) return;
-      setStep(next);
-      const url = new URL(window.location.href);
-      url.searchParams.set(STEP_PARAM, next);
-      window.history.pushState(null, '', url.toString());
-      if (source === 'pointer') {
-        requestAnimationFrame(() => {
-          stepHeadingRefs.current.get(next)?.focus();
-        });
-      }
-    },
-    [step],
-  );
-
   const infoRoutes = CONTENT_PAGES.filter((page) => page.group === 'info');
   const legalRoutes = CONTENT_PAGES.filter((page) => page.group === 'legal');
+
+  const bookmarkCount = project.bookmarks.length;
+  const bookmarkStatus = bookmarkCount === 0
+    ? t('stepStatusBookmarksEmpty')
+    : bookmarkCount === 1
+      ? t('stepStatusBookmarkOne')
+      : t('stepStatusBookmarks', { n: bookmarkCount });
 
   const steps = useMemo(
     () => [
@@ -845,16 +739,13 @@ function Workspace() {
       {
         id: 'merkliste' as StepId,
         label: t('stepBookmarks'),
-        status:
-          project.bookmarks.length > 0
-            ? t('stepStatusBookmarks', { n: project.bookmarks.length })
-            : t('stepStatusBookmarksEmpty'),
+        status: bookmarkStatus,
       },
     ],
     [
       setFilterCount,
       catalog.formats.length,
-      project.bookmarks.length,
+      bookmarkStatus,
       project.remix.originalTask,
       scoredFormats.length,
       t,
@@ -1029,9 +920,7 @@ function Workspace() {
                   handleStepSelect('rahmen', 'pointer');
                   // Der Button verschwindet; ohne Fokusuebergabe landet der
                   // Fokus auf dem Body.
-                  requestAnimationFrame(() => {
-                    stepHeadingRefs.current.get('rahmen')?.focus();
-                  });
+                  focusStep(step);
                 }}
               >
                 {t('startDirect')}
@@ -1042,17 +931,16 @@ function Workspace() {
       )}
 
       <div className="status-slot">
+        {(storageWarningMessage || catalogFallbackMessage) && (
+          <CreatorStatus urgent className="status-banner status-banner--urgent">
+            {[storageWarningMessage, catalogFallbackMessage].filter(Boolean).join(' ')}
+          </CreatorStatus>
+        )}
         <CreatorStatus
-          urgent={statusUrgent || catalogFallbackActive || storageWarningMessage !== ''}
-          className={`status-banner${statusUrgent || catalogFallbackActive || storageWarningMessage !== '' ? ' status-banner--urgent' : ''}`}
+          urgent={statusUrgent}
+          className={statusUrgent ? 'status-banner status-banner--urgent' : 'status-banner'}
         >
-          {catalogFallbackActive
-            ? catalogFallbackMessage
-            : storageWarningMessage ||
-              (statusDescriptor !== null
-                ? renderStatusDescriptor(statusDescriptor, locale, t)
-                : '') ||
-              initialStatusMessage}
+          {(statusDescriptor && renderStatusDescriptor(statusDescriptor, locale, t)) || initialStatusMessage}
         </CreatorStatus>
       </div>
 
@@ -1093,10 +981,10 @@ function Workspace() {
         ) : (
           <div className="workshop-layout" data-print-mode={printMode}>
             <div className="print-header" aria-hidden="true">
-              <p className="print-header__title">{exportDoc.meta.titel}</p>
+              <p className="print-header__title">{exportTitle(project.filters, catalog)}</p>
               <p className="print-header__meta">
-                {exportDoc.rahmenLabel} · {t('printStand')}{' '}
-                {formatExportDate(exportDoc.meta.datum, locale)}
+                {currentContext} · {t('printStand')}{' '}
+                {formatExportDate(new Date().toISOString(), locale)}
               </p>
             </div>
 
@@ -1177,6 +1065,8 @@ function Workspace() {
 
               <CreatorActionMenu
                 label={t('exportMenu')}
+                busy={isExporting}
+                disabled={isExporting}
                 icon={<Download size={18} aria-hidden="true" />}
                 primary
                 direction="down"
@@ -1195,20 +1085,20 @@ function Workspace() {
                   <Printer size={17} aria-hidden="true" />
                   <span>{t('printGesamt')}</span>
                 </button>
-                <button type="button" onClick={handleExportMarkdown}>
+                <button type="button" onClick={() => handleExport('md')}>
                   <FileText size={17} aria-hidden="true" />
                   <span>{t('exportMd')}</span>
                 </button>
                 <button
                   type="button"
-                  onClick={() => handleExportOffice('docx')}
+                  onClick={() => handleExport('docx')}
                 >
                   <FileDown size={17} aria-hidden="true" />
                   <span>{t('exportDocx')}</span>
                 </button>
                 <button
                   type="button"
-                  onClick={() => handleExportOffice('odt')}
+                  onClick={() => handleExport('odt')}
                 >
                   <File size={17} aria-hidden="true" />
                   <span>{t('exportOdt')}</span>
@@ -1297,6 +1187,9 @@ function Workspace() {
             >
               {stepHeading('remix', t('stepRemix'))}
               <RemixWorkshop
+                key={projectRevision}
+                aiPasteText={aiPasteText}
+                onAiPasteChange={setAiPasteText}
                 filters={project.filters}
                 remix={project.remix}
                 onUpdateRemix={updateRemix}
@@ -1312,11 +1205,7 @@ function Workspace() {
               />
               <StepFooter
                 nextLabel={t('stepNextBookmarks')}
-                nextStatus={
-                  project.bookmarks.length > 0
-                    ? t('stepStatusBookmarks', { n: project.bookmarks.length })
-                    : t('stepStatusBookmarksEmpty')
-                }
+                nextStatus={bookmarkStatus}
                 onNext={() => handleStepSelect('merkliste', 'pointer')}
               />
             </section>
@@ -1396,13 +1285,7 @@ function Workspace() {
             <button
               type="button"
               className="dialog-danger"
-              onClick={() => {
-                const { nextProject, filename } = pendingDialog;
-                setPendingDialog(null);
-                replaceProject(nextProject);
-                setStatusUrgent(false);
-                setStatusDescriptor({ key: 'statusProjectLoaded', vars: { name: filename } });
-              }}
+              onClick={() => applyImport(pendingDialog)}
             >
               {t('replace')}
             </button>
@@ -1420,9 +1303,10 @@ function Workspace() {
               className="dialog-danger"
               onClick={() => {
                 setPendingDialog(null);
-                resetProject();
+                setAiPasteText('');
+                const cleared = resetProject();
                 setStatusUrgent(false);
-                setStatusDescriptor({ key: 'statusResetDone' });
+                setStatusDescriptor(cleared ? { key: 'statusResetDone' } : null);
               }}
             >
               {t('confirmReset')}

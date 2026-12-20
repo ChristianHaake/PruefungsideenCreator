@@ -21,7 +21,11 @@ export function AppDialog({
   useLayoutEffect(() => {
     if (!open || preserveScroll) return;
     const dialog = markerRef.current?.closest('dialog');
-    if (dialog) dialog.scrollTop = 0;
+    if (!dialog) return;
+    dialog.scrollTop = 0;
+    // WebKit scrollt erst nach dem Layout zum fokussierten Schließen-Button.
+    const frame = requestAnimationFrame(() => { dialog.scrollTop = 0; });
+    return () => cancelAnimationFrame(frame);
   }, [open, preserveScroll]);
 
   return (

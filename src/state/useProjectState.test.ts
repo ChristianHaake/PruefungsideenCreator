@@ -8,6 +8,7 @@ import {
 } from '../data/curriculaNds';
 import {
   createEmptyProject,
+  parseProjectJson,
   serializeProject,
 } from '../domain/projectCodec';
 import {
@@ -68,7 +69,51 @@ describe('useProjectState Persistenz', () => {
     expect(parsed.filters.grade).toBe(9);
   });
 
-  it('quantaenisiert einen beschaedigten Speicherstand und startet leer', () => {
+  it('bewahrt importierte Einträge bei identischer neuer ID', () => {
+    const { result } = renderHook(() => useProjectState());
+    const entry = {
+      id: 'format-rede', kind: 'ai-import', title: 'Titel', text: 'Original',
+      context: '', locale: 'de', contextLocale: 'de',
+    } as const;
+    act(() => {
+      result.current.addBookmark(entry);
+      result.current.addBookmark({ ...entry, text: 'Neu' });
+    });
+    const parsed = parseProjectJson(serializeProject(result.current.project));
+    expect(parsed.ok && parsed.project.bookmarks.map((item) => item.text)).toEqual(['Original', 'Neu']);
+  });
+
+  it('behält eine ungesicherte Kopie auch beim Zurücksetzen', () => {
+    window.localStorage.setItem(STORAGE_KEY, 'defekt');
+    sabotageSetItem(CORRUPT_BACKUP_KEY);
+    const { result } = renderHook(() => useProjectState());
+    act(() => result.current.resetProject());
+    expect(window.localStorage.getItem(STORAGE_KEY)).toBe('defekt');
+  });
+
+  it('meldet einen fehlgeschlagenen Reset und behält die Datei', () => {
+    const { result } = renderHook(() => useProjectState());
+    act(() => result.current.updateFilters({ topic: 'Erhalten' }));
+    vi.spyOn(window.localStorage, 'removeItem').mockImplementationOnce(() => {
+      throw new DOMException('SecurityError');
+    });
+    act(() => result.current.resetProject());
+    expect(result.current.storageWriteFailed).toBe(true);
+    expect(window.localStorage.getItem(STORAGE_KEY)).toContain('Erhalten');
+  });
+
+  it('speichert eine lokale Änderung im selben Durchlauf wie einen Fremdstand', () => {
+    const { result } = renderHook(() => useProjectState());
+    act(() => {
+      window.dispatchEvent(new StorageEvent('storage', {
+        key: STORAGE_KEY, newValue: serializeProject(createEmptyProject()),
+      }));
+      result.current.updateFilters({ topic: 'Lokal' });
+    });
+    expect(window.localStorage.getItem(STORAGE_KEY)).toContain('Lokal');
+  });
+
+  it('quarantänisiert einen beschaedigten Speicherstand und startet leer', () => {
     const corrupt = '{ kein gueltiges Projekt-JSON';
     window.localStorage.setItem(STORAGE_KEY, corrupt);
 
@@ -171,7 +216,17 @@ describe('useProjectState Persistenz', () => {
     expect(result.current.storageWriteFailed).toBe(true);
   });
 
-  it('gesetzt storageWriteFailed zurueck, sobald ein Schreiben wieder gelingt', () => {
+  it('schützt ungesicherte Änderungen vor dem Leeren in einem anderen Tab', () => {
+    const { result } = renderHook(() => useProjectState());
+    sabotageSetItem(STORAGE_KEY);
+    act(() => result.current.updateFilters({ topic: 'Noch nicht gesichert' }));
+    act(() => window.dispatchEvent(new StorageEvent('storage', { key: null })));
+    expect(result.current.project.filters.topic).toBe('Noch nicht gesichert');
+    expect(result.current.storageWriteFailed).toBe(true);
+    expect(result.current.canUndo).toBe(true);
+  });
+
+  it('setzt storageWriteFailed zurueck, sobald ein Schreiben wieder gelingt', () => {
     const { result } = renderHook(() => useProjectState());
 
     sabotageSetItem(STORAGE_KEY);

@@ -78,3 +78,18 @@ test('Footer verlinkt das oeffentliche Repository', async ({ page }) => {
   );
   await expect(repoLink).toHaveAttribute('rel', 'noopener noreferrer');
 });
+
+test('Langes Thema bleibt bei 320 Pixeln ohne Seitenüberlauf erhalten', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 780 });
+  await page.goto('/');
+  const topic = 'W'.repeat(200);
+  await page.locator('#pic-topic').fill(topic);
+  await expect(page.locator('.context-bar__value')).toContainText(topic);
+  await page.getByRole('tab', { name: /Formate/ }).click();
+  await page.getByRole('button', { name: 'Merken', exact: true }).first().click();
+  await page.getByRole('tab', { name: /Merkliste.*1 Eintrag/ }).click();
+  await expect(page.locator('.bookmark-item__ctx')).toContainText(topic);
+  await page.reload();
+  await expect(page.locator('#pic-topic')).toHaveValue(topic);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+});

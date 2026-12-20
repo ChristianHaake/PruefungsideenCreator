@@ -1,5 +1,34 @@
 # Entwicklung und Prüfstatus
 
+## Lokale Review vom 20. Dezember 2026
+
+Die Prüfung betrifft den Arbeitsbaum auf `stage`. Die Prüfung umfasst keine Bereitstellung.
+
+| Priorität | Befund | Korrektur und Nachweis |
+| --- | --- | --- |
+| Hoch | Die Oberfläche erzeugte Projekte mit zu langen Texten oder über 50 Einträgen. | Die Oberfläche verwendet die Grenzen des Validators. `tests/e2e/workshop.spec.ts` prüft die volle Merkliste und das Neuladen. |
+| Hoch | Ein Reset konnte den einzigen ungesicherten Speicherstand löschen. | `src/state/useProjectState.test.ts` prüft fehlgeschlagene Sicherungen, Tabwechsel und das Zurücksetzen. |
+| Hoch | Der Leerstandstest erfasste den eingefügten KI-Text nicht. | `tests/e2e/workshop.spec.ts` prüft Abbruch und Bestätigung bei einem einzelnen KI-Entwurf. |
+| Mittel | Der bestätigte Import verlor den Migrationshinweis. Doppelte Kompetenzangaben beeinflussten die Bewertung. | Beide Importwege nutzen denselben Abschluss. Der Validator entfernt doppelte Kompetenz-IDs. |
+| Mittel | Reglerpole ohne Bewertungsregel senkten die prozentuale Passung. | `src/domain/plannerEngine.test.ts` prüft die Gleichheit zur neutralen Einstellung. |
+| Mittel | Ein langes Thema erzeugte bei 320 Pixeln eine Seitenbreite von 3191 Pixeln. | Die Kontextleiste zeigt maximal zwei Zeilen. `tests/e2e/responsive.spec.ts` prüft den vollständigen Inhalt nach dem Neuladen. |
+| Mittel | WebKit zeigte die Sprachwahl mit 25 Pixeln Höhe. Das Menü fing Escape im Glossar ab. | Die Sprachwahl erreicht 44 Pixel. Der Fokuswechsel zum Dialog schließt das Menü. |
+| Mittel | Der Druckdialog konnte `afterprint` vor der Registrierung auslösen. | `tests/e2e/exports.spec.ts` prüft das synchrone Ereignis und beide Klappbereiche. |
+| Mittel | Der Kontrasttest vermischte die beiden Dunkelmodi. | `scripts/contrast-check.mjs` vergleicht getrennte Tokenblöcke und prüft ungerundete Werte. |
+
+Alle folgenden Prüfungen liefen lokal auf macOS arm64 mit Node.js `22.23.3` und npm `10.9.9`.
+
+| Befehl | Exit | Ergebnis |
+| --- | --- | --- |
+| `npm run verify` | 0 | Lint, acht Creator-Prüfsummen, Typprüfung, 241 Tests in 25 Dateien, Build, 50 Kontrastprüfungen und 57 Chromium-Tests bestanden. |
+| `PLAYWRIGHT_BROWSERS=all PLAYWRIGHT_BASE_URL=http://127.0.0.1:4219 npm run test:e2e -- --project=firefox --project=webkit --workers=3 --output=/tmp/pic-extra-results` | 0 | Die lokale Vite-Vorschau bestand je 57 Tests in Firefox und WebKit. |
+
+Der erste Lauf mit drei Browsern meldete 17 Fehler. Der zweite Lauf meldete noch einen Fehler beim Schließen des Glossars in WebKit.
+Die abschließenden Läufe bestanden alle 171 Browserprüfungen.
+Alle Browser prüften Rollen, Namen und Fokus. Nur Chromium lieferte zusätzlich den Accessibility-Baum über das Chrome DevTools Protocol.
+Die Drucktests simulierten den Dialog und prüften die Druckansicht. Die Exporttests lasen Markdown und die XML-Inhalte der Office-Dateien.
+Echte Mobilgeräte, Screenreader, native Druckausgabe, Office-Anwendungen und die produktive Website blieben ungeprüft.
+
 ## Stand 2026-12-19 (Header, Menü und Footer; Produktion)
 
 | Bereich | Stand |

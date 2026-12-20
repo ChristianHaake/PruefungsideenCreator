@@ -25,7 +25,7 @@
 | `src/data/` | Kanonische deutsche Fachbasis (`curriculaNds.ts`, `formatsCatalog.ts`, `remixAndGlossary.ts`, `exampleProjects.ts`, `catalogTexts.de.ts`), Katalog-Loader (`catalog.ts`) und nachladbare Sprach-Overlays (`src/data/locales/{en,fr,es,nl}/`). |
 | `src/domain/` | Projektmodell, Schema-2-Migration & Validierung (`projectCodec.ts`, `projectValidate.ts`), Scoring (`plannerEngine.ts`), 5×4-Remix (`remixEngine.ts`), Exportmodell & Writer (`exportDocument.ts`, `markdownExport.ts`, `docxExport.ts`, `odtExport.ts`, `fbgExport.ts`, gemeinsames `xmlEscape.ts`) sowie KI-Prompt-Generatoren (`promptGenerator.ts`). |
 | `skill/` | Zwei KI-Skills (`pruefungsideen-config`, `pruefungsideen-ausarbeitung`) in `de` (`SKILL.md`) sowie `locales/{en,fr,es,nl}/SKILL.md`, statisch gebündelt über `src/content/skills.ts`. |
-| `src/state/` | Lokale Persistenz, Korruptionssicherung (Quarantäne mit Backup-Rotation) und Undo/Redo-Zustandsverwaltung (`useProjectState.ts`, reiner Verlauf in `projectHistory.ts`). |
+| `src/state/` | Lokale Persistenz, Korruptionssicherung (Quarantäne mit Backup-Rotation) und Undo/Redo-Zustandsverwaltung (`useProjectState.ts`, reiner Verlauf in `projectHistory.ts`, Navigation in `useWorkspaceNavigation.ts`). |
 | `src/i18n/` | Zentrale UI-Strings für `de|en|fr|es|nl` (`ui.ts`), Locale-Metadaten und Auflösung (`locales.ts`), Sprachzustand (`useLocale.ts`), React-Context (`context.ts`, `LocaleContext.tsx`) und Header-Sprachumschalter (`LanguageSwitch.tsx`). |
 | `src/content/` | Statisch gebündelte Markdown-Seiten und Routenzuordnung (`pages.ts`) mit Locale-Auflösung und deutschem Fallback. |
 | `src/components/` | App-spezifische Oberflächenadapter (Markdown-Ansicht, Arbeitsbereich mit Schritt-Navigation `StepNav.tsx` und Kontextleiste `ContextBar.tsx`, Planner, Formatkarten, Remix, Merkliste, Glossar-Panel `GlossaryPanel.tsx`, PDCA-Block `PdcaSection.tsx`, Karten-Ueberlaufmenue `CardOverflowMenu.tsx`, Skill-Bibliothek); sichtbare Texte über `useT()`. |
@@ -45,7 +45,7 @@ Die Arbeitsflaeche ist in vier Schritte gegliedert, die als `role="tablist"` mit
 | Remix | `remix` | Aufgabe, Kernleistung, 5×4-Matrix, Ergebnis, KI-Einfuegung |
 | Merkliste | `merkliste` | Merklisteneintraege, PDCA als aufklappbarer Info-Block |
 
-- **Schritt im URL:** Der aktive Schritt steht als `?schritt=rahmen|formate|remix|merkliste` in der Adresse, wird per `pushState` gesetzt und ueber `popstate` wiederhergestellt. Er ist reiner UI-Zustand in `src/App.tsx`: nicht Teil des Undo-Verlaufs und nicht Teil von `pic.project.v1` oder `pic.project.v2`.
+- **Schritt im URL:** Der aktive Schritt steht als `?schritt=rahmen|formate|remix|merkliste` in der Adresse, wird per `pushState` gesetzt und ueber `popstate` wiederhergestellt. Er ist reiner UI-Zustand in `src/state/useWorkspaceNavigation.ts`: nicht Teil des Undo-Verlaufs und nicht Teil von `pic.project.v1` oder `pic.project.v2`.
 - **Weiter-Fuehrung:** `StepFooter.tsx` beendet die Schritte Rahmen, Formate und Remix mit einer sichtbaren Weiter-Schaltflaeche. Die Schaltflaeche ist kein Tab; die Schrittliste behaelt vier Tabs. Die naechste Statuszeile zeigt die Treffer-, Remix- oder Merklistenlage.
 - **Kontextleiste:** `ContextBar.tsx` haelt Kontext, Trefferzahl, Rueckgaengig/Wiederherstellen, Projekt- und Exportmenue an jedem Scrollstand sichtbar (sticky unter dem Header). Sie ersetzt die frueher am Seitenende liegende Aktionsleiste. Eine zweite, nicht interaktive Zeile zeigt die vier immer gesetzten Bedingungen aus `describeActiveConditions`.
 - **Zahlen:** Der Reiterstatus zaehlt mit `countSetFilters` alle gesetzten Angaben; sieben Felder sind immer gesetzt. Deck-Ueberschrift und Reiter nennen dieselbe Trefferzahl. Die Empfehlungszahl ist ausdruecklich als Empfehlung benannt.
@@ -53,8 +53,16 @@ Die Arbeitsflaeche ist in vier Schritte gegliedert, die als `role="tablist"` mit
 - **Dialoge:** `AppDialog.tsx` kapselt den synchronisierten `CreatorDialog` als App-Adapter. Nach dem Oeffnen setzt der Adapter `scrollTop = 0`; der Fokus bleibt auf „Schliessen“. Ein gesetztes Glossarziel uebergibt `preserveScroll`, damit das gezielte Scrollen gewinnt.
 - **Glossar:** Das Glossar liegt als Panel mit Suche im Burgermenü, nicht mehr als Abschnitt am Seitenende. Der Eintrag öffnet das Panel; den Fokus nimmt nach dem Schließen der Menüknopf wieder auf. Inline-Begriffe im Text oeffnen weiterhin den Definitionsdialog; „Im Glossar öffnen“ positioniert das Panel auf dem Begriff. Je Karte wird ein Begriff nur an seinem ersten Vorkommen verlinkt (maximal fuenf Verweise).
 
+## Bewertung und Export
+
+- `scoreFormats` zählt nur Reglerpole mit Bewertungsregel für die prozentuale Passung. Die Arbeitsumgebung bleibt eine Kontextangabe.
+- `src/downloads.ts` lädt den gewählten Renderer bei Bedarf. Die App erstellt das Exportdokument erst beim Export.
+- Die Druckansicht verwendet denselben Titel wie der Dateiexport. Nach `afterprint` schließen sich nur die für den Druck geöffneten Bereiche.
+
 ## Zustand und Persistenz
 
+- **KI-Entwurf:** Der Arbeitsbereich hält den eingefügten Text bis zur Übernahme in die Merkliste im Arbeitsspeicher. Ein Neuladen verwirft den ungespeicherten Text.
+- **Tabwechsel:** Bei einem Speicherfehler behält der Tab seine ungesicherten Änderungen. Sonst übernimmt er die externe Änderung ohne Rückschreiben.
 - **In-Memory-State:** Ein zentraler History-State (`past`, `present`, `future`) hält das aktive Projekt und ermöglicht `Rückgängig` (`Undo`) sowie `Wiederholen` (`Redo`), auch während der Navigation auf interne Inhaltsseiten.
 - **Persistierte Schlüssel in `localStorage`:**
   - `pic.project.v1`: JSON-Serialisierung des aktuellen Projekts (`schemaVersion: 2`; bestehende `schemaVersion: 1`-Stände werden beim Lesen automatisch migriert).
@@ -76,12 +84,15 @@ Die Arbeitsflaeche ist in vier Schritte gegliedert, die als `role="tablist"` mit
   - Merklisten-Einträge (`bookmarks`) speichern ihre Nutzer-/Snapshot-Texte (`title`, `context`, `text`) unverändert und kennzeichnen die Erzeugungssprache separat über `locale` und `contextLocale`. Beim Sprachwechsel werden bestehende Merklisten-Texte niemals automatisch übersetzt.
 - **Grenzwerte:**
   - Maximale Dateigröße beim Import: `2 * 1024 * 1024` Bytes (2 MB).
-  - Maximale Zeichenlängen pro Feld sind in `src/domain/projectCodec.ts` explizit begrenzt.
+  - Der Validator und die Eingabefelder verwenden `FIELD_LIMITS` aus `src/domain/projectValidate.ts`.
+  - Die Merkliste enthält maximal 50 Einträge. Jeder Eintrag erlaubt 512 Zeichen für den Kontext und 12000 Zeichen für den Text.
+  - Ältere Versionen akzeptieren nur 240 Kontextzeichen. Sichere vor einem Rollback die Projektdatei.
+  - Der Aufgaben-Remix erlaubt 4000 Zeichen für die Aufgabe und 500 Zeichen für die Kernleistung.
 - **Fehlerverhalten:** Zukünftige unbekannte Schema-Versionen, defektes JSON oder ungültige Feldtypen liefern eine handlungsorientierte Fehlermeldung über `CreatorStatus` (`urgent`) und lassen das geöffnete Projekt unverändert.
 
 ## Mehrsprachigkeit
 
-- **Ziel-Locales:** `de`, `en`, `fr`, `es`, `nl`. Die Freigabeliste `APPROVED_LOCALES` enthält derzeit `de`. Stage und lokale Vorschauen erlauben Sprachentwürfe zur Prüfung. Unzulässige URL-Parameter und Speicherwerte fallen auf eine zulässige Browsersprache oder `de` zurück. Die Sprachauswahl fehlt, wenn nur eine Sprache verfügbar ist.
+- **Ziel-Locales:** `de`, `en`, `fr`, `es`, `nl`. Die Freigabeliste `APPROVED_LOCALES` enthält alle fünf Sprachen. Unzulässige URL-Parameter und Speicherwerte fallen auf eine zulässige Browsersprache oder `de` zurück. Die Sprachauswahl fehlt, wenn nur eine Sprache verfügbar ist.
 - **UI und Komponenten:** Alle sichtbaren Texte, Fehler- und Statusmeldungen laufen über `t(key)` aus dem Locale-Context; der Header-Sprachumschalter zeigt Flaggen, setzt `lang` je `<option>` und volle Sprachnamen als `aria-label`.
 - **Inhaltsseiten:** Alle sieben Seiten liegen in allen fünf Locales vor; fehlt eine Datei, greift die deutsche Fassung. Rechtstexte in `en|fr|es|nl` tragen den Verbindlichkeitshinweis mit Direktlink (`?lang=de`) auf die deutsche Fassung.
 - **Formatierung:** Exportdaten werden über `Intl.DateTimeFormat(locale)` formatiert (`formatExportDate`), mit `de` als Default.
@@ -90,7 +101,7 @@ Die Arbeitsflaeche ist in vier Schritte gegliedert, die als `role="tablist"` mit
   - **(b) Kompetenz-IDs:** Projektzustand und `.pruefungsideen`-Dateien referenzieren Kompetenzen ausschließlich über sprachneutrale IDs (`<subject>:<stage>:<index>`).
   - **(c) Merklisten-Snapshots:** Gespeicherte Merklisten-Einträge bleiben beim Sprachwechsel unübersetzt erhalten und zeigen über `locale` / `contextLocale` ein Sprach-Badge, sobald Eintrags- und Oberflächensprache abweichen. Über die manuelle Kontext-Aktualisierung (`#13`) kann ein Format-Eintrag bewusst auf den aktuellen Katalogkontext aktualisiert werden.
   - **(d) Prompts, Exporte und FBG-Payload (`#37`):** `promptGenerator.ts`, `exportDocument.ts`, `markdownExport.ts`, `docxExport.ts`, `odtExport.ts`, `fbgExport.ts` (Feld `language` folgt der aktiven Locale bei identischen FBG-Kategorie-/Item-IDs) sowie Validierungsfehler aus `projectCodec.ts` erzeugen ihre Ausgaben in der aktiven Sprache.
-- **Verbleibende Prüf-Gates:** Alle nicht-deutschen Katalog-, Skill- und Rechtstexte sind vollständige, test-gesicherte KI-Entwürfe bis zur fachlichen bzw. rechtlichen Betreiberfreigabe (`#39`, `#24`); Details in [docs/standard-conformance.md](standard-conformance.md).
+- **Freigaben:** `docs/development.md` dokumentiert die Betreiberfreigaben vom 19. Dezember 2026 für `#16`, `#24` und `#39`.
 
 ## Netzwerk und Datenschutz
 

@@ -32,10 +32,13 @@ export function LegalBanner({
   const sfName = catalog.schoolForms[schoolForm].name;
   const detailsRef = useRef<HTMLDetailsElement>(null);
 
-  // Druckbild: nur aufklappen; nach dem Druck bleibt der manuelle
-  // Auf/Zu-Zustand erhalten statt von React zurueckgesetzt zu werden.
   useEffect(() => {
-    if (forceOpen && detailsRef.current) detailsRef.current.open = true;
+    const details = detailsRef.current;
+    if (!forceOpen || !details || details.open) return;
+    details.open = true;
+    return () => {
+      details.open = false;
+    };
   }, [forceOpen]);
 
   return (

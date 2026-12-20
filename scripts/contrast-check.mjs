@@ -19,14 +19,19 @@ function parseTokens(source) {
   return tokens;
 }
 
-const light = parseTokens(css.split('@media')[0]);
-const darkBlock = css.slice(css.indexOf('@media (prefers-color-scheme: dark)'));
-const dark = { ...light, ...parseTokens(darkBlock) };
+function tokensFor(selector) {
+  const start = css.indexOf(selector);
+  const end = css.indexOf('}', start);
+  if (start < 0 || end < 0) throw new Error(`Token-Block fehlt: ${selector}`);
+  return parseTokens(css.slice(start, end));
+}
+
+const light = tokensFor(':root {');
+const dark = { ...light, ...tokensFor(":root:where(:not([data-theme='light']))") };
 
 // Die manuelle Wahl (data-theme="dark") muss dieselben Werte tragen wie der
 // System-Dunkelmodus; sonst laufen die beiden Wege sichtbar auseinander.
-const manualDarkBlock = css.slice(css.indexOf(":root:where([data-theme='dark'])"));
-const manualDark = parseTokens(manualDarkBlock);
+const manualDark = { ...light, ...tokensFor(":root:where([data-theme='dark'])") };
 const drift = [];
 for (const key of new Set([...Object.keys(dark), ...Object.keys(manualDark)])) {
   if (key.startsWith('--radius') || key.startsWith('--font') || key === '--shadow-soft') continue;
@@ -110,10 +115,9 @@ for (const mode of ['light', 'dark']) {
       failures += 1;
       continue;
     }
-    const value = Math.round(ratio * 100) / 100;
-    const ok = value >= threshold;
+    const ok = ratio >= threshold;
     if (!ok) failures += 1;
-    rows.push({ mode, label, ratio: value.toFixed(2), threshold, ok });
+    rows.push({ mode, label, ratio: ratio.toFixed(ok ? 2 : 4), threshold, ok });
   }
 }
 

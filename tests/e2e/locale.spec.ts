@@ -1,5 +1,4 @@
 import { expect, test } from '@playwright/test';
-import { hostOffersAllLocales } from './helpers/locale-host';
 
 test.describe('Sprachwahl und lokalisierte Inhalte (#19, #20)', () => {
   test('Sprachumschalter ist standardkonform und erhaelt Projektinhalt', async ({ page }) => {
@@ -192,12 +191,7 @@ test.describe('Katalog-Lokalisierung (M5, #31-#36)', () => {
 
 test('Statusmeldung und Remix-Ergebnis folgen dem Sprachwechsel (#43)', async ({
   page,
-  baseURL,
 }) => {
-  // Schluesseldeskriptoren und das abgeleitete Remix-Ergebnis brauchen den
-  // freigegebenen Sprachsatz der Pruef-Hosts (#39).
-  if (!hostOffersAllLocales(baseURL)) return;
-
   await page.addInitScript(() => {
     window.localStorage.setItem('pic.intro-seen.v1', '1');
   });

@@ -28,6 +28,8 @@ function setup(overrides?: {
     <RemixWorkshop
       filters={filters}
       remix={remix}
+      aiPasteText=""
+      onAiPasteChange={vi.fn()}
       onUpdateRemix={onUpdateRemix}
       onSetAiRole={onSetAiRole}
       onSaveRemixBookmark={vi.fn()}

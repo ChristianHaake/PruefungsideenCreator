@@ -11,7 +11,7 @@
 1. Vollständige Creator-App-Shell (`CreatorShell`, `CreatorHeader`, `CreatorInfoMenu`, `CreatorActionBar`, `CreatorActionMenu`, `CreatorDialog`, `CreatorStatus`, `CreatorFooter`) aus der synchronisierten Referenz.
 2. Semantisches `haak3`-Design-Token-System (`1.2.0-draft`, orange Aktions- und Markenrollen mit geprüftem Kontrast).
 3. Direkt aufrufbare Informations- und Rechtsseiten (`/hilfe`, `/ueber`, `/kontakt`, `/unterstuetzung`, `/agb`, `/datenschutz`, `/impressum`) ohne Verlust des aktuellen Arbeitsstands.
-4. Versioniertes lokales Projektmodell (`schemaVersion: 1` für `filters`, `remix`, `bookmarks`), validierter Datei-Import (`.pruefungsideen` / `.json`), Datei-Export, Druckansicht, Undo/Redo-Verlauf und geschütztes Zurücksetzen.
+4. Versioniertes lokales Projektmodell (`schemaVersion: 2` für `filters`, `remix`, `bookmarks`), validierter Datei-Import (`.pruefungsideen` / `.json`), Datei-Export, Druckansicht, Undo/Redo-Verlauf und geschütztes Zurücksetzen.
 5. Fachmodell für Niedersachsen: 9 allgemeinbildende Schulformen (`GS`, `HS`, `RS`, `OBS`, `GYM`, `IGS`, `KGS`, `GO`, `FL`), 25 Fächer mit Kerncurriculum-Kompetenzchips und VORIS-geprüften Erlasshinweisen.
 6. Katalog mit **33 Prüfungsformaten**, Kopplungs-Check (`Eigenleistung` × `KI-Rolle`), `du`/`Sie`-Aufgabenimpulsen, Bewertungsbaukasten und direktem **Feedbackbogen-Generator Config v5 Export (`.json`)**.
 7. Lokaler **Aufgaben-Remix 5×4** mit Stresstest, herstellerneutrale **Prompts für Schul-KI** (telli, Fobizz, ChatGPT, Claude) und Repository-Skill (`skill/pruefungsideen-config/SKILL.md`).

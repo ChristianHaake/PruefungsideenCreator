@@ -12,10 +12,13 @@ export function PdcaSection({ forceOpen = false }: { forceOpen?: boolean }) {
   const catalog = useCatalog();
   const detailsRef = useRef<HTMLDetailsElement>(null);
 
-  // Druckbild: aufklappen, aber den manuellen Zustand nach dem Druck
-  // nicht zuruecksetzen.
   useEffect(() => {
-    if (forceOpen && detailsRef.current) detailsRef.current.open = true;
+    const details = detailsRef.current;
+    if (!forceOpen || !details || details.open) return;
+    details.open = true;
+    return () => {
+      details.open = false;
+    };
   }, [forceOpen]);
 
   return (

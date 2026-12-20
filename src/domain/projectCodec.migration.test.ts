@@ -3,7 +3,9 @@ import { renderHook, waitFor } from '@testing-library/react';
 import { competencyId } from '../data/curriculaNds';
 import { STORAGE_KEY, useProjectState } from '../state/useProjectState';
 import { DE_TEXTS } from '../data/catalogTexts.de';
+import { buildContextLabel } from './plannerEngine';
 import {
+  FIELD_LIMITS,
   PROJECT_FORMAT,
   PROJECT_SCHEMA_VERSION,
   createEmptyProject,
@@ -54,6 +56,32 @@ function v1Project(overrides?: {
 }
 
 describe('Migration v1 -> v2 (#31)', () => {
+  it('zählt doppelte Kompetenz-Labels beim ersten Import nur einmal', () => {
+    const labels = ['Sprechen und Zuhören', 'Sprechen und Zuhören'];
+    const result = validateProjectData(v1Project({ labels }));
+    expect(result.ok && result.project.filters.selectedCompetencyIds).toEqual(['de:sek1:0']);
+  });
+
+  it('erhält den IGS-Kontext mit maximalem Thema und weist überlange Kontexte ab', () => {
+    const result = validateProjectData(v1Project({ schoolForm: 'igs' }));
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    const { project } = result;
+    project.filters.topic = 'a'.repeat(FIELD_LIMITS.topic);
+    const bookmark = project.bookmarks[0]!;
+    bookmark.context = buildContextLabel(project.filters);
+    const parsed = parseProjectJson(serializeProject(project));
+    expect(parsed.ok && parsed.project.bookmarks[0]?.context).toBe(bookmark.context);
+    bookmark.context = 'a'.repeat(FIELD_LIMITS.bookmarkContext + 1);
+    expect(parseProjectJson(serializeProject(project)).ok).toBe(false);
+  });
+
+  it('weist einen fehlerhaften Remix-Block ab und erlaubt fehlende Altdaten', () => {
+    const project = v1Project();
+    expect(validateProjectData({ ...project, remix: 'Aufgabe' }).ok).toBe(false);
+    expect(validateProjectData({ ...project, remix: undefined }).ok).toBe(true);
+  });
+
   it('erhaelt alle bisherigen Geschichts-Labels der Oberstufe', () => {
     const labels = ['Sachkompetenz', 'Methodenkompetenz (Quellen- und Darstellungsarbeit)', 'Deutungs- und Reflexionskompetenz', 'Urteilskompetenz'];
     const result = validateProjectData(v1Project({ schoolForm: 'go', subject: 'gesch', grade: 11, labels }));

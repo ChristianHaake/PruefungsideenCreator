@@ -67,3 +67,13 @@ test('Inhaltsseite traegt den Fokus auf ihrer Ueberschrift', async ({ page }) =>
   await expect(heading).toBeFocused();
 });
 
+
+test('Rückkehr aus der Hilfe erhält den Schritt auch nach dem Neuladen', async ({ page }) => {
+  await page.goto('/?schritt=remix');
+  await page.getByRole('button', { name: 'Menü' }).click();
+  await page.getByRole('link', { name: 'Hilfe' }).click();
+  await page.getByRole('link', { name: 'Zurück zum Arbeitsbereich' }).click();
+  await expect(page).toHaveURL(/\?schritt=remix$/);
+  await page.reload();
+  await expect(page.locator('#panel-remix')).toBeVisible();
+});

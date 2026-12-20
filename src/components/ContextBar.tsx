@@ -37,7 +37,7 @@ export function ContextBar({
       <div className="context-bar__inner">
         <p className="context-bar__context">
           <span className="context-bar__label">{contextLabel}</span>
-          <span className="context-bar__value">{context}</span>
+          <span className="context-bar__value" title={context}>{context}</span>
         </p>
         <p className="context-bar__hits">{hitCount}</p>
         <div className="context-bar__actions">{children}</div>

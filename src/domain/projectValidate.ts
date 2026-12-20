@@ -42,7 +42,7 @@ export const FIELD_LIMITS = {
   originalTask: 4000,
   corePerformance: 500,
   bookmarkTitle: 200,
-  bookmarkContext: 240,
+  bookmarkContext: 512,
   bookmarkText: 12000,
   maxBookmarks: 50,
   maxCompetencies: 30,
@@ -331,8 +331,6 @@ export function validateProjectData(
       const match = /^gesch:sek1:([0-3])$/.exec(id);
       return match ? `gesch:go:${match[1]}` : id;
     });
-    // Doppelte IDs wuerden im Scoring mehrfach zaehlen und Labels wiederholen.
-    selectedCompetencyIds = [...new Set(selectedCompetencyIds)];
   }
 
   const k4Allowed = Object.keys(K4_LABELS) as K4Id[];
@@ -370,7 +368,10 @@ export function validateProjectData(
     return { ok: false, error: msg.slidersInvalid };
   }
 
-  const remixRaw = isRecord(data.remix) ? data.remix : {};
+  const remixRaw = data.remix === undefined ? {} : data.remix;
+  if (!isRecord(remixRaw)) {
+    return { ok: false, error: field(msg, 'invalidEnum', { label: 'remix' }) };
+  }
   const originalTask = readBoundedString(
     msg,
     remixRaw.originalTask,
@@ -500,7 +501,7 @@ export function validateProjectData(
       subject: subject.value,
       grade: f.grade,
       topic: topic.value,
-      selectedCompetencyIds,
+      selectedCompetencyIds: [...new Set(selectedCompetencyIds)],
       selectedK4: [...new Set(f.selectedK4 as K4Id[])],
       timeFrame: timeFrame.value,
       socialForm: socialForm.value,

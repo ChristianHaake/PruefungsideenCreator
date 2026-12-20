@@ -1,3 +1,4 @@
+import { FIELD_LIMITS } from '../domain/projectCodec';
 import {
   useMemo,
   useRef,
@@ -26,10 +27,12 @@ import { GlossaryText } from './GlossaryText';
 interface RemixWorkshopProps {
   filters: PlannerFilters;
   remix: RemixDraftInput;
+  aiPasteText: string;
+  onAiPasteChange: (text: string) => void;
   onUpdateRemix: (patch: Partial<RemixDraftInput>) => void;
   onSetAiRole: (aiRole: AiRoleId) => void;
   onSaveRemixBookmark: (result: LocalRemixOutput) => void;
-  onSaveAiImportBookmark: (title: string, text: string) => void;
+  onSaveAiImportBookmark: (title: string, text: string) => boolean;
   onCopyText: (text: string, label: StatusDescriptor) => void;
   onSelectGlossaryTerm: (entry: GlossaryEntry, trigger: HTMLElement) => void;
   /** Statusmeldung fuer stille Pfade (z. B. leere KI-Eingabe). */
@@ -50,6 +53,8 @@ const AI_CODE_TO_ROLE: Record<string, AiRoleId> = {
 export function RemixWorkshop({
   filters,
   remix,
+  aiPasteText,
+  onAiPasteChange,
   onUpdateRemix,
   onSetAiRole,
   onSaveRemixBookmark,
@@ -62,8 +67,7 @@ export function RemixWorkshop({
   const catalog = useCatalog();
   const [resultRequested, setResultRequested] = useState(false);
   const [taskError, setTaskError] = useState<UiKey | null>(null);
-  const [aiPasteOpen, setAiPasteOpen] = useState(false);
-  const [aiPasteText, setAiPasteText] = useState('');
+  const [aiPasteOpen, setAiPasteOpen] = useState(Boolean(aiPasteText));
   const aiToggleRef = useRef<HTMLButtonElement>(null);
 
   const matrixRefs = useRef(new Map<string, HTMLButtonElement>());
@@ -132,10 +136,7 @@ export function RemixWorkshop({
 
   // Das Ergebnis bleibt abgeleitet: Ein Sprachwechsel oder eine
   // Filteraenderung berechnet es aus dem aktiven Katalog neu.
-  const result = useMemo(() => {
-    if (!resultRequested || !remix.originalTask.trim()) return null;
-    return buildLocalRemix(remix, filters, catalog);
-  }, [resultRequested, remix, filters, catalog]);
+  const result = resultRequested ? livePreview : null;
 
   const aiMoveCode = `K ${filters.aiRole.slice(1)}`;
   const isMoveSelected = (dimensionKey: string, moveCode: string): boolean => {
@@ -190,8 +191,8 @@ export function RemixWorkshop({
     const title = base
       ? `${t('remixAiTitlePrefix')} ${base.slice(0, 48)}${base.length > 48 ? ' …' : ''}`
       : t('remixAiTitleFallback');
-    onSaveAiImportBookmark(title, trimmed);
-    setAiPasteText('');
+    if (!onSaveAiImportBookmark(title, trimmed)) return;
+    onAiPasteChange('');
     setAiPasteOpen(false);
     // Der Speicher-Knopf verschwindet mit dem Panel; der Fokus geht zurueck
     // auf den Umschalter, statt auf dem Body zu landen.
@@ -215,6 +216,7 @@ export function RemixWorkshop({
           <label htmlFor="rm-task">{t('remixTaskLabel')}</label>
           <textarea
             id="rm-task"
+            maxLength={FIELD_LIMITS.originalTask}
             className="text-area"
             rows={3}
             aria-invalid={taskError ? 'true' : undefined}
@@ -239,7 +241,7 @@ export function RemixWorkshop({
             id="rm-kern"
             className="text-input"
             type="text"
-            maxLength={500}
+            maxLength={FIELD_LIMITS.corePerformance}
             placeholder={t('remixCorePlaceholder')}
             value={remix.corePerformance}
             onChange={(event) =>
@@ -411,11 +413,12 @@ export function RemixWorkshop({
             </label>
             <textarea
               id="rm-ai-paste"
+              maxLength={FIELD_LIMITS.bookmarkText}
               className="text-area"
               rows={4}
               placeholder={t('remixAiPastePlaceholder')}
               value={aiPasteText}
-              onChange={(event) => setAiPasteText(event.target.value)}
+              onChange={(event) => onAiPasteChange(event.target.value)}
             />
             <div className="button-row">
               <button
