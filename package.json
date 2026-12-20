@@ -24,6 +24,7 @@
     "preview": "vite preview",
     "lint": "eslint . --max-warnings=0",
     "check:creator-lock": "node scripts/check-creator-lock.mjs",
+    "check:formdata-override": "node scripts/check-formdata-override.mjs",
     "typecheck": "tsc -b --pretty false",
     "test": "vitest run",
     "test:e2e": "playwright test",

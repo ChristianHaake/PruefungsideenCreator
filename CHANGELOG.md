@@ -6,6 +6,8 @@ Alle wesentlichen Änderungen an `PruefungsideenCreator`.
 
 ### Geändert
 
+- Die CI prüft bei Änderungen und wöchentlich, ob der Override für `formdata-node` noch nötig ist.
+
 - Die CI prüft die Freigaben für npm-Installationsskripte. Die Wrangler-Abhängigkeiten benötigen kein `node-domexception` mehr.
 
 - Build, Tests und CI verwenden Node.js 24 LTS. Der HTML-Metatag `build-node` dokumentiert die verwendete Version.

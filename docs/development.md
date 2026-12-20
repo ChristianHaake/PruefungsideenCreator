@@ -4,7 +4,13 @@
 
 Die CI verwendet `npm ci --strict-allow-scripts`. Prüfe bei Updates die Installationsskripte mit `npm install-scripts ls` und lies die geänderten Skripte vor der Freigabe. Die Freigaben für `esbuild` und `workerd` gelten jeweils für die geprüfte Version. Das macOS-Paket `fsevents` enthält die Binärdatei bereits.
 
-Wrangler verwendet das SDK `cloudflare@5.2.0`. Nur für diese Version ersetzt ein Override `formdata-node` 4 durch 6.0.3. Damit entfällt das veraltete Paket `node-domexception`. Prüfe beim nächsten SDK-Update mit `npm ls formdata-node node-domexception`, ob der Override entfallen kann.
+Wrangler verwendet das SDK `cloudflare@5.2.0`. Nur für diese Version ersetzt ein Override `formdata-node` 4 durch 6.0.3. Damit entfällt das veraltete Paket `node-domexception`.
+
+Die CI führt `npm run check:formdata-override` bei Pushes und Pull Requests für `stage` und `main` sowie montags um 06:17 UTC auf dem Standardbranch aus. Der Wochenlauf prüft nur den Override. Die Prüfung löst den ursprünglichen Versionsbereich des SDK in einem temporären Verzeichnis über die npm-Registry auf. Sie führt keine Installationsskripte aus.
+
+Maßgeblich ist die SDK-Version im Lockfile. Neue SDK-Versionen prüft die CI erst nach einem Lockfile-Update.
+
+Der Job schlägt fehl, wenn der Override nicht mehr greift oder die Auflösung ohne `node-domexception` auskommt. Entferne dann den veralteten Override und aktualisiere das Lockfile mit `npm install --package-lock-only --ignore-scripts`. Prüfe mit `npm run check:formdata-override`, `npm ci --strict-allow-scripts` und `npm run verify`. Wenn das Lockfile weiterhin `node-domexception` enthält, prüfe den Abhängigkeitspfad. Bei Registry-Fehlern wiederhole den Lauf.
 
 ## Lokale Review vom 20. Dezember 2026
 
