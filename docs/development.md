@@ -1,5 +1,11 @@
 # Entwicklung und Prüfstatus
 
+## npm-Installation
+
+Die CI verwendet `npm ci --strict-allow-scripts`. Prüfe bei Updates die Installationsskripte mit `npm install-scripts ls` und lies die geänderten Skripte vor der Freigabe. Die Freigaben für `esbuild` und `workerd` gelten jeweils für die geprüfte Version. Das macOS-Paket `fsevents` enthält die Binärdatei bereits.
+
+Wrangler verwendet das SDK `cloudflare@5.2.0`. Nur für diese Version ersetzt ein Override `formdata-node` 4 durch 6.0.3. Damit entfällt das veraltete Paket `node-domexception`. Prüfe beim nächsten SDK-Update mit `npm ls formdata-node node-domexception`, ob der Override entfallen kann.
+
 ## Lokale Review vom 20. Dezember 2026
 
 Die Prüfung betrifft den Arbeitsbaum auf `stage`. Die Prüfung umfasst keine Bereitstellung.
