@@ -83,7 +83,7 @@ export default defineConfig({
       transformIndexHtml: (html) =>
         html.replace(
           '</head>',
-          `  <meta name="app-version" content="${version}" />\n${buildCommit ? `  <meta name="build-commit" content="${buildCommit}" />\n` : ''}</head>`,
+          `  <meta name="app-version" content="${version}" />\n  <meta name="build-node" content="${process.versions.node}" />\n${buildCommit ? `  <meta name="build-commit" content="${buildCommit}" />\n` : ''}</head>`,
         ),
     },
   ],

@@ -6,6 +6,7 @@ Alle wesentlichen Änderungen an `PruefungsideenCreator`.
 
 ### Geändert
 
+- Build, Tests und CI verwenden Node.js 24 LTS. Der HTML-Metatag `build-node` dokumentiert die verwendete Version.
 - **Header:** Der Knopf `So geht's` zeigt nur noch das Fragezeichen ohne Rahmen. Der Glossar-Knopf ist aus dem Header in das Burgermenü gewandert. Der Sprachumschalter zeigt nur noch die Fahne, ohne zusätzliches Globus-Icon.
 - **Footer:** `Unterstützen` und `Weitere Apps` sind 44 px hoch und damit bündig zum GitHub-Knopf.
 

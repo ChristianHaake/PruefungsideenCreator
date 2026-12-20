@@ -172,7 +172,7 @@ Nach bestandener Live-Verifikation jeweils mit Nachweis-Kommentar (Commit, Smoke
 
 ## Vorgehen bei Pruefungen
 
-1. Pruefe die aktive Node- und npm-Version (`node -v`, `npm -v`) und dokumentiere Abweichungen zur Ziel-Runtime `22.x`.
+1. Prüfe `node -v` und `npm -v`. Dokumentiere Abweichungen von `.node-version` (Node.js 24 LTS). Der HTML-Metatag `build-node` zeigt die Node.js-Version des Builds.
 2. Fuehre nach Codeaenderungen `npm run lint`, `npm run typecheck`, `npm run test` und `npm run build` aus.
 3. Installiere fuer lokale Browser-Vertragstests einmalig `npx playwright install chromium` und fuehre `npm run test:e2e:chromium` aus.
 4. Pruefe die Kontrastverhaeltnisse mit `npm run test:contrast`. Das Skript liest `src/styles/tokens.css` und veraendert nichts.

@@ -53,7 +53,7 @@ Die Rechtstexte in `content/agb.md`, `content/datenschutz.md` und `content/impre
 
 Voraussetzungen:
 
-- Node.js `>=22.19.0 <23` (CI- und Cloudflare-Referenz `22.23.3` in `.node-version`; andere Versionen im Prüfbericht angeben)
+- Node.js 24 LTS (`>=24.11.0 <25`). Die Datei `.node-version` legt `24.24.0` für CI und Cloudflare Builds fest.
 - npm `>=10`
 
 ```bash
