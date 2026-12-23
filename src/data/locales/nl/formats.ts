@@ -2,7 +2,7 @@ import type { FormatsOverlay } from '../overlayTypes';
 
 /**
  * Format-Overlay nl (#32): vollstaendige niederlaendische Fachtexte fuer
- * alle 33 Formate des deutschen Kanon-Katalogs.
+ * alle 37 Formate des deutschen Kanon-Katalogs.
  */
 export const formatsOverlay: FormatsOverlay = {
   rede: {
@@ -505,6 +505,53 @@ export const formatsOverlay: FormatsOverlay = {
       { id: 'pic_prof_quellenbelege', label: 'vakinhoudelijke samenhang en aangetoonde tekst-/bronvermeldingen voor alle profielelementen' },
     ],
   },
+  comic: {
+    title: 'Stripverhaal',
+    shortDescription:
+      'Leerlingen ordenen beelden, kaders, tekstballonnen en bijschriften tot een heldere reeks om vakinhoud verhalend en visueel gecomprimeerd over te brengen.',
+    mediaCompetence: 'Produceren en presenteren',
+    taskDu:
+      'Ontwerp een uitlegstrip over {T} in 8 tot 10 kaders. Maak vooraf een storyboard, verbind beeld en tekst (tekstballonnen, bijschriften) doelgericht voor je doelgroep en onderbouw je vormgevingskeuzes.',
+    taskSie:
+      'Ontwikkelt u een vakinhoudelijke strip over {T} in 8 tot 10 kaders. Plant u scènes, uitsneden en dialogen vooraf in een storyboard, zorgt u voor een samenhangend samenspel van beeld en tekst en onderbouwt u uw vormgevingskeuzes.',
+    variants:
+      'Analoog op papier of tekenkarton of digitaal in een stripmaker; als uitlegstrip voor jongere leerjaren of als controversieel verhaal vanuit meerdere perspectieven.',
+    steps: [
+      'Inhoud verhelderen, verdichten tot kernboodschappen en verhaal- of argumentatielijn vastleggen.',
+      'Een storyboard met scènes, uitsneden, tekstballonnen en leesrichting ontwerpen.',
+      'Personages, locaties en kaders analoog of digitaal uitwerken.',
+      'Samenhang tussen beeld en tekst, contrasten, leesbaarheid en vakinhoudelijke juistheid in een peercheck toetsen.',
+      'De strip presenteren en centrale vormgevingskeuzes én het werkproces onderbouwen.',
+    ],
+    example:
+      'Biologie, jaargang 8 (“De weg van een stukje appel door de spijsvertering”): leerlingen maken een uitlegstrip van 8 tot 10 kaders voor een lager leerjaar met storyboard, vakbegrippen en onderbouwing van de kaderovergangen.',
+    subjectHints: {
+      de: 'Duits: verhalende of betogende verdichting en het samenspel van beeld en dialoog verkennen.',
+      fs: 'Moderne vreemde talen: alledaagse of literaire dialogen visueel vertellen in de doeltaal.',
+      gesch: 'Geschiedenis: historische samenhang of multiperspectiviteit verdichten in kaderreeksen.',
+      bio: 'Biologie: processen (bijv. spijsvertering, stofwisseling) doelgroepgericht als uitlegstrip weergeven.',
+      ku: 'Kunst: kaderopbouw, kadrering, contrasten en leesrichting bewust vormgeven.',
+    },
+    tools: [
+      'papier en stiften (analoog)',
+      'storyboard-sjabloon',
+      'digitaal tekenprogramma of strip- / presentatietool',
+    ],
+    sisterAppNote: 'Ondersteunt het ontwerpen van kaders, uitsneden en dialogen vóór de uitvoering.',
+    didacticWarning:
+      'Let op een duidelijke leesrichting, voldoende contrast en leesbaarheid; houd bij groepswerk individuele bijdragen zichtbaar via storyboard en schetsen.',
+    productCriteria: [
+      'Vakinhoudelijke juistheid, volledigheid en begrijpelijkheid voor de doelgroep',
+      'Leesbaarheid en duidelijke leesrichting',
+      'Zinvol samenspel van beeld en tekst',
+      'Onderbouwing van vormgevingskeuzes en navolgbaar werkproces (storyboard, schetsen)',
+    ],
+    fbgCustomCriteria: [
+      { id: 'pic_comic_fachlichkeit', label: 'vakinhoudelijke juistheid, volledigheid en begrijpelijkheid voor de doelgroep' },
+      { id: 'pic_comic_leserichtung', label: 'leesbaarheid, duidelijke leesrichting en zinvol samenspel van beeld en tekst' },
+      { id: 'pic_comic_prozess', label: 'onderbouwing van vormgevingskeuzes en navolgbare procesdocumentatie (storyboard, schetsen)' },
+    ],
+  },
   pod: {
     title: 'Podcast',
     shortDescription:
@@ -741,6 +788,52 @@ export const formatsOverlay: FormatsOverlay = {
       { id: 'pic_erkl_fachkorrektheit', label: 'vakinhoudelijke juistheid, begrijpelijkheid en onderbouwde didactische verbeteringen' },
     ],
   },
+  stop: {
+    title: 'Stop-motionfilm',
+    shortDescription:
+      'Losse stilstaande beelden worden stap voor stap met figuren, objecten of klei opgenomen en gemonteerd tot een korte film die vakprocessen of verhalen aanschouwelijk maakt.',
+    mediaCompetence: 'Produceren en presenteren',
+    taskDu:
+      'Produceer een stop-motionfilm (ca. 60 seconden) over {T}. Ontwikkel vooraf een storyboard, maak losse opnamen vanaf een vaste camerapositie, voeg zo nodig geluid of ondertitels toe en documenteer je werkproces.',
+    taskSie:
+      'Ontwerpt en realiseert u een stop-motionfilm (ca. 60 seconden) over {T}. Maakt u vooraf een storyboard, zet u beeld-voor-beeldopnamen, beweging en geluid doelgericht in voor de vakuitleg en documenteert u uw werkproces.',
+    variants:
+      'Met klei, papier, figuren of alledaagse voorwerpen (privacyvriendelijk zonder gezichten); individueel als korte uitlegclip of in teamverband met gedocumenteerde deelbijdragen.',
+    steps: [
+      'De vakinhoudelijke vraag verhelderen, inhoud onderzoeken en verdichten tot een heldere verhaal- of uitlegreeks.',
+      'Concept, draaiboek of storyboard ontwikkelen met scènes, materialen en tekst-/geluidslaag.',
+      'Figuren en decors opbouwen, camera vast opstellen en bij constante belichting losse beelden opnemen.',
+      'Losse beelden tot een film monteren en eventueel aanvullen met voice-over, muziek of ondertitels.',
+      'De film toetsen op vakinhoudelijke juistheid en begrijpelijkheid, presenteren en reflecteren aan de hand van storyboard en ruw materiaal.',
+    ],
+    example:
+      'Biologie, jaargang 6 (“De waterkringloop”): kleine groepen leggen met klei, papier en pijlen verdamping, wolkenvorming en neerslag uit, nemen met een tablet ca. 60 seconden stop-motion op en voegen een voice-over toe.',
+    subjectHints: {
+      nw: 'Natuurwetenschappen: onzichtbare of trage processen (waterkringloop, celdeling, aggregatietoestanden) stap voor stap zichtbaar maken.',
+      gesch: 'Geschiedenis: historische ontwikkelingen, migraties of machtsverschuivingen modelmatig animeren.',
+      de: 'Duits / Moderne vreemde talen: verhaalscènes of gedichten met figuren en voice-over ensceneren.',
+      ku: 'Kunst: beweging, perspectief, beeldreeks en materiaalesthetiek bewust verkennen.',
+    },
+    tools: [
+      'smartphone, tablet of camera met vaste houder',
+      'stop-motion- / animatie-app',
+      'figuren, papier, klei of decormateriaal',
+    ],
+    sisterAppNote: 'Helpt bij het plannen van scènes, beeldreeksen en voice-overteksten vóór de opname.',
+    didacticWarning:
+      'Zorg voor een vaste camerahouder en constante belichting; controleer tools op privacy, toegankelijkheid en exportopties en houd alternatieven paraat voor leerlingen zonder eigen apparaat.',
+    productCriteria: [
+      'Vakinhoudelijke juistheid, volledigheid en begrijpelijkheid van de uitleg',
+      'Zinvolle verbinding van beeld en geluid',
+      'Gerichte inzet van beweging, perspectief en beeldreeks',
+      'Passende technische uitvoering en procesdocumentatie (storyboard, ruw materiaal)',
+    ],
+    fbgCustomCriteria: [
+      { id: 'pic_stop_fachlichkeit', label: 'vakinhoudelijke juistheid, volledigheid en begrijpelijkheid van de uitleg' },
+      { id: 'pic_stop_gestaltung', label: 'zinvolle verbinding van beeld en geluid en gerichte inzet van beweging, perspectief en beeldreeks' },
+      { id: 'pic_stop_technik', label: 'passende technische uitvoering en navolgbare procesdocumentatie (storyboard, ruw materiaal)' },
+    ],
+  },
   fors: {
     title: 'Onderzoeksproject',
     shortDescription:
@@ -898,6 +991,96 @@ export const formatsOverlay: FormatsOverlay = {
       'Zelfstandige probleemoplossing bij materiaal- en constructieknelpunten',
       'Veelzeggende procesdocumentatie (schets, tussenstadia, aanpassingen)',
       'Kritische reflectie op gebruikte instructies en het duurzaamheidsaspect',
+    ],
+  },
+  d3d: {
+    title: '3D-printen',
+    shortDescription:
+      'Leerlingen ontwerpen op basis van een schets op schaal een digitaal 3D-model in CAD, bereiden het in een slicer voor op de print en reflecteren op werking en modelgrenzen.',
+    mediaCompetence: 'Problemen oplossen en handelen',
+    taskDu:
+      'Ontwerp een digitaal 3D-model bij {T}, leg eisen en maten vast in een schets en bereid de print voor in de slicer. Controleer het geprinte object, verbeter het waar nodig en formuleer een modelkritiek.',
+    taskSie:
+      'Plant en ontwerpt u een digitaal 3D-model bij {T} op basis van een schets op schaal, bereidt u de print als STL-bestand voor in de slicer en documenteert u tussenstappen en optimalisaties. Sluit af met een vakinhoudelijke foutanalyse en modelkritiek.',
+    variants:
+      'Functioneel onderdeel (techniek/alledaags gebruik) met prototype-iteratie of vakinhoudelijk aanschouwingsmodel (biologie/aardrijkskunde); bij gebrek aan printer ter plaatse printen via mediacentrum of beoordeling van het digitale CAD-model.',
+    steps: [
+      'Vakinhoudelijke vraag verhelderen en eisen, schaal en maten in een schets vastleggen.',
+      'Onderdelen in een CAD-toepassing construeren en als STL-bestand exporteren.',
+      'Printparameters in de slicersoftware instellen (ondersteuning, vulling, printtijd) en een printlogboek bijhouden.',
+      'Object printen (bijv. PLA met FDM), nabewerken, pasvorm controleren en zo nodig iteratief verbeteren.',
+      'Model presenteren, ontwerpkeuzes aan de hand van schetsen en CAD-tussenstappen toelichten en modelkritiek geven.',
+    ],
+    example:
+      'Biologie, jaargang 8 (“Menselijke cel op schaal 1 : 10 000”): leerlingen schetsen celorganellen met maten, ontwerpen een openklapbaar model in CAD, printen het passend uit en reflecteren op sterke punten en vereenvoudigingen van het model.',
+    subjectHints: {
+      bio: 'Biologie / Natuurwetenschappen: zeer kleine of moeilijk toegankelijke structuren ruimtelijk modelleren en modelgrenzen kritisch toetsen.',
+      ma: 'Wiskunde: meetkundige lichamen, schalen, inhouden en toleranties praktisch berekenen en controleren.',
+      tec: 'Techniek: werkbare prototypes ontwerpen, belastbaarheid testen en in een tweede printronde optimaliseren.',
+      inf: 'Informatica: parametrisch ontwerpen en de digitale productieketen (CAD → STL → slicer → G-code) doorgronden.',
+      ek: 'Aardrijkskunde / Geschiedenis: reliëfmodellen, nederzettingsstructuren of historische bouwwerken op schaal reconstrueren.',
+    },
+    tools: [
+      'CAD-toepassing (browsergebaseerd of parametrisch)',
+      'slicersoftware',
+      'FDM-3D-printer en PLA-filament (of samenwerkingspartner / mediacentrum)',
+    ],
+    didacticWarning:
+      'Printtijden tijdig inplannen, ruimte goed ventileren en hete onderdelen niet aanraken; bij online CAD-tools privacy en schoolaccounts bewaken en bij groepswerk eigen onderdelen duidelijk toewijzen.',
+    productCriteria: [
+      'Vakinhoudelijke juistheid, zeggingskracht van het model en schaal en maten',
+      'Pasvorm, printbaarheid en functionaliteit voor doel en doelgroep',
+      'Zorgvuldige uitvoering en nabewerking',
+      'Navolgbare procesdocumentatie (schetsen, CAD-tussenstappen, printlogboeken) en modelkritiek',
+    ],
+    fbgCustomCriteria: [
+      { id: 'pic_d3d_modell', label: 'vakinhoudelijke juistheid, zeggingskracht van het model en schaal, maten en pasvorm' },
+      { id: 'pic_d3d_fertigung', label: 'printbaarheid, functionaliteit en zorgvuldige uitvoering of nabewerking' },
+      { id: 'pic_d3d_reflexion', label: 'navolgbare planning (schetsen, CAD-tussenstappen, printlogboeken) en foutanalyse en modelkritiek' },
+    ],
+  },
+  prak: {
+    title: 'Digitaal stageverslag',
+    shortDescription:
+      'Leerlingen documenteren hun bedrijfsstages gestructureerd met tekst-, foto- of audio-elementen en reflecteren doorlopend op hun ervaringen voor de eigen loopbaanoriëntatie.',
+    mediaCompetence: 'Analyseren en reflecteren',
+    taskDu:
+      'Documenteer je bedrijfsstage bij {T} in een afgesproken digitale structuur: leg vooraf je verwachtingen vast, noteer werkzaamheden en indrukken van het beroepenveld (bijv. met audio of privacyconforme foto’s) en reflecteer aan het eind op je loopbaanoriëntatie.',
+    taskSie:
+      'Documenteert u uw stage bij {T} in een gestructureerde digitale omgeving of een portfolio: formuleert u verwachtingen vooraf, legt u uitgevoerde werkzaamheden en het beroepenveld vast met inachtneming van de bedrijfsprivacy en reflecteert u op uw inzichten voor de loopbaanoriëntatie.',
+    variants:
+      'Als doorlopend leerjaaroverstijgend portfolio over meerdere stages heen; afzien van beoordeling van vormgevende of technische inspanning ten gunste van reflectiediepte.',
+    steps: [
+      'Structuur en beoordelingsrubriek verhelderen en persoonlijke verwachtingen en doelen vóór aanvang van de stage vastleggen.',
+      'Werkzaamheden, werkprocessen en ervaringen tijdens de stage doorlopend vastleggen.',
+      'Inzichten in het beroepenveld (taken, eisen, opleidingsroutes) privacyconform verwerken met tekst-, audio- of foto-elementen.',
+      'Verwachtingen en praktijkervaringen vergelijken en consequenties voor de eigen loopbaanoriëntatie overdenken.',
+      'Het digitale verslag via het leerplatform van de school inleveren en benutten in het begeleidings- of evaluatiegesprek.',
+    ],
+    example:
+      'Loopbaanoriëntatie / Politiek-Economie, jaargang 9: vóór een tweeweekse bedrijfsstage leggen leerlingen verwachtingen vast in een kort audiofragment, maken dagverslagen met privacyconforme foto’s van werkplek of resultaat en sluiten af met een beroepenveldpagina, reflectie en vooruitblik.',
+    subjectHints: {
+      pw: 'Politiek-Economie / Economie: beroepenvelden, bedrijfsprocessen en opleidingsroutes degelijk plaatsen.',
+      de: 'Duits: zakelijke activiteitsverslagen taalkundig zuiver scheiden van reflecterende passages.',
+      gl: 'Maatschappijleer / Loopbaanoriëntatie: ervaringen over meerdere leerjaren vergelijken en ontwikkeling documenteren.',
+    },
+    tools: [
+      'tekstverwerker of digitale portfoliotool (bijv. LibreOffice, Word, OneNote)',
+      'elektronische leeromgeving van de school (bijv. Moodle) voor beschermd inleveren',
+      'optioneel audio- of camerafunctie voor privacyconforme bewijsstukken',
+    ],
+    didacticWarning:
+      'Privacyregels van het bedrijf strikt naleven (geen bedrijfsgeheimen, geen ongeautoriseerde foto’s van personen); vormgevende of technische inspanning niet boven de vakinhoudelijke reflectie plaatsen.',
+    productCriteria: [
+      'Volledigheid, zorgvuldigheid en heldere structuur van de documentatie',
+      'Navolgbare beschrijving van de werkzaamheden en het beroepenveld',
+      'Consequente naleving van gegevensbescherming (bedrijfsgegevens, foto’s van personen)',
+      'Kwaliteit van de persoonlijke reflectie en koppeling met de loopbaanoriëntatie',
+    ],
+    fbgCustomCriteria: [
+      { id: 'pic_prak_doku', label: 'volledigheid, zorgvuldigheid en heldere structuur van de documentatie' },
+      { id: 'pic_prak_inhalt', label: 'navolgbare beschrijving van werkzaamheden en beroepenveld met inachtneming van gegevensbescherming' },
+      { id: 'pic_prak_reflexion', label: 'kwaliteit van de persoonlijke reflectie en verbinding tussen stage-ervaringen en loopbaanoriëntatie' },
     ],
   },
   port: {

@@ -21,7 +21,7 @@ const de = {
   introTitle: 'Alternative Prüfungsformate passend planen',
   introLead:
     'Du möchtest eine Klassenarbeit durch ein anderes Prüfungsformat ersetzen – etwa Podcast, Debatte, Portfolio oder Open-Book-Aufgabe? Wähle im Schritt „Rahmen“ Schulform, Fach, Jahrgang und KI-Rolle und erhalte sofort passende Karteikarten mit Erlasshinweis, Aufgabenimpuls und fertiger Übergabe an den Feedbackbogen-Generator.',
-  introStep1: 'Formate finden – 33 erprobte Formate nach Kerncurriculum, 4K, Zeit, Technik & Schiebereglern sortiert.',
+  introStep1: 'Formate finden – 37 erprobte Formate nach Kerncurriculum, 4K, Zeit, Technik & Schiebereglern sortiert.',
   introStep2: 'Aufgabe remixen (5×4) – Bestehende Aufgabe im Stresstest prüfen und lokal mit Kopplungs-Check umbauen.',
   introStep3: 'KI-Prompts ohne Bindung – Passende Prompts für telli, Fobizz, ChatGPT oder Claude kopieren (keine Schülerdaten eingeben!).',
   introStep4: 'Sammeln & bewerten – Ideen merken, drucken oder direkt als Bewertungsbogen-JSON exportieren.',
@@ -302,7 +302,7 @@ const en: Record<UiKey, string> = {
   introTitle: 'Plan alternative exam formats',
   introLead:
     'Want to replace a written test with a different exam format – podcast, debate, portfolio or open book? In the “Frame” step choose school type, subject, grade and AI role to get matching cards with guidance notes, task prompts and a hand-off to the feedback generator.',
-  introStep1: 'Find formats – 33 proven formats sorted by curriculum, 4K, time, technology and sliders.',
+  introStep1: 'Find formats – 37 proven formats sorted by curriculum, 4K, time, technology and sliders.',
   introStep2: 'Remix tasks (5×4) – stress-test an existing task and rework it locally with a coupling check.',
   introStep3: 'Vendor-neutral AI prompts – copy matching prompts for your school AI (never enter student data!).',
   introStep4: 'Collect & assess – bookmark ideas, print or export as assessment JSON.',
@@ -582,7 +582,7 @@ const fr: Record<UiKey, string> = {
   introTitle: 'Planifier des formats d’examen alternatifs',
   introLead:
     'Vous souhaitez remplacer une évaluation écrite par un autre format – podcast, débat, portfolio ou livre ouvert ? À l’étape « Cadre », choisissez le type d’établissement, la matière, le niveau et le rôle de l’IA pour obtenir des fiches adaptées.',
-  introStep1: 'Trouver des formats – 33 formats éprouvés triés par programme, 4K, temps, technique et curseurs.',
+  introStep1: 'Trouver des formats – 37 formats éprouvés triés par programme, 4K, temps, technique et curseurs.',
   introStep2: 'Remixer une tâche (5×4) – test de résistance et refonte locale avec contrôle du couplage.',
   introStep3: 'Prompts IA neutres – copiez des prompts adaptés pour votre IA scolaire (jamais de données d’élèves !).',
   introStep4: 'Collecter & évaluer – mémoriser, imprimer ou exporter en JSON.',
@@ -862,7 +862,7 @@ const es: Record<UiKey, string> = {
   introTitle: 'Planear formatos de examen alternativos',
   introLead:
     '¿Quieres sustituir un examen escrito por otro formato – pódcast, debate, portafolio o libro abierto? En el paso «Marco» elige tipo de escuela, asignatura, curso y rol de la IA para recibir fichas adecuadas.',
-  introStep1: 'Encontrar formatos – 33 formatos probados ordenados por currículo, 4K, tiempo, tecnología y deslizadores.',
+  introStep1: 'Encontrar formatos – 37 formatos probados ordenados por currículo, 4K, tiempo, tecnología y deslizadores.',
   introStep2: 'Remixar la tarea (5×4) – prueba de estrés y reforma local con control de acoplamiento.',
   introStep3: 'Prompts de IA neutrales – copia prompts para tu IA escolar (¡sin datos de estudiantes!).',
   introStep4: 'Recopilar y evaluar – guardar, imprimir o exportar como JSON.',
@@ -1142,7 +1142,7 @@ const nl: Record<UiKey, string> = {
   introTitle: 'Alternatieve examenformaten plannen',
   introLead:
     'Wil je een schriftelijke toets vervangen door een ander formaat – podcast, debat, portfolio of open book? Kies in de stap “Kader” schooltype, vak, jaargang en AI-rol en ontvang direct passende kaarten.',
-  introStep1: 'Formaten vinden – 33 beproefde formaten gesorteerd op curriculum, 4K, tijd, techniek en schuifregelaars.',
+  introStep1: 'Formaten vinden – 37 beproefde formaten gesorteerd op curriculum, 4K, tijd, techniek en schuifregelaars.',
   introStep2: 'Opdracht remixen (5×4) – stresstest en lokaal herontwerp met koppelingscheck.',
   introStep3: 'Neutrale AI-prompts – kopier passende prompts voor je school-AI (nooit leerlinggegevens invoeren!).',
   introStep4: 'Verzamelen & beoordelen – bewaren, printen of exporteren als JSON.',

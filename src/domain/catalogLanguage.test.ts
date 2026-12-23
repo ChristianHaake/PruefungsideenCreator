@@ -161,7 +161,7 @@ describe('Domänen-Sprache folgt dem Katalog (#37)', () => {
     filters.selectedCompetencyIds = [competencyId('de', 'sek1', 0)];
 
     const scored = scoreFormats(filters, catalog);
-    expect(scored).toHaveLength(33);
+    expect(scored).toHaveLength(37);
     const deScored = scoreFormats(createDefaultFilters());
     expect(scored[0]?.reasons[0]).not.toBe(deScored[0]?.reasons[0]);
 

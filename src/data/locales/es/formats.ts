@@ -2,7 +2,7 @@ import type { FormatsOverlay } from '../overlayTypes';
 
 /**
  * Format-Overlay es (#32): vollstaendige spanische Fachtexte fuer alle
- * 33 Formate des deutschen Kanon-Katalogs.
+ * 37 Formate des deutschen Kanon-Katalogs.
  */
 export const formatsOverlay: FormatsOverlay = {
   rede: {
@@ -505,6 +505,53 @@ export const formatsOverlay: FormatsOverlay = {
       { id: 'pic_prof_quellenbelege', label: 'coherencia disciplinar y citas textuales / de fuentes documentadas de todos los elementos del perfil' },
     ],
   },
+  comic: {
+    title: 'Cómic',
+    shortDescription:
+      'El alumnado organiza imágenes, viñetas, bocadillos y pies de foto en una secuencia clara para transmitir contenidos disciplinares de forma narrativa y visualmente condensada.',
+    mediaCompetence: 'Producir y presentar',
+    taskDu:
+      'Crea un cómic explicativo sobre {T} de entre 8 y 10 viñetas. Diseña primero un guion gráfico, combina imagen y texto (bocadillos, pies de foto) de forma intencionada para tu público objetivo y fundamenta tus decisiones de diseño.',
+    taskSie:
+      'Desarrolle un cómic disciplinar sobre {T} de entre 8 y 10 viñetas. Planifique previamente escenas, encuadres y diálogos en un guion gráfico, cuide la interacción coherente entre imagen y texto y fundamente sus decisiones de diseño.',
+    variants:
+      'Analógico en papel o cartulina de dibujo, o digital en un editor de cómics; como cómic explicativo para cursos inferiores o como relato controvertido multiperspectiva.',
+    steps: [
+      'Aclarar los contenidos, condensarlos en ideas clave y definir la línea narrativa o argumental.',
+      'Diseñar el guion gráfico con escenas, encuadres, bocadillos y dirección de lectura.',
+      'Elaborar personajes, escenarios y viñetas de forma analógica o digital.',
+      'Comprobar en revisión entre pares la interacción imagen-texto, los contrastes, la legibilidad y la exactitud disciplinar.',
+      'Presentar el cómic y fundamentar las principales decisiones de diseño así como el proceso de trabajo.',
+    ],
+    example:
+      'Biología, curso 8 («El recorrido de un trozo de manzana por la digestión»): el alumnado diseña un cómic explicativo de 8 a 10 viñetas para un curso inferior con guion gráfico, términos técnicos y justificación de las transiciones entre viñetas.',
+    subjectHints: {
+      de: 'Alemán: ensayar la condensación narrativa o argumentativa y la interacción entre imagen y diálogo.',
+      fs: 'Lenguas extranjeras: narrar visualmente diálogos cotidianos o literarios en la lengua meta.',
+      gesch: 'Historia: condensar contextos históricos o multiperspectividad en secuencias de viñetas.',
+      bio: 'Biología: representar procesos (p. ej., digestión, metabolismo) como cómic explicativo adaptado al público.',
+      ku: 'Arte: diseñar deliberadamente la composición de viñetas, planos, contrastes y dirección de lectura.',
+    },
+    tools: [
+      'papel y lápices (analógico)',
+      'plantilla de guion gráfico',
+      'programa de dibujo digital o herramienta de cómic / presentación',
+    ],
+    sisterAppNote: 'Ayuda a diseñar viñetas, encuadres y diálogos antes de la realización.',
+    didacticWarning:
+      'Cuidar una dirección de lectura clara, contrastes suficientes y legibilidad; en trabajos en grupo, mantener visibles las aportaciones individuales mediante el guion gráfico y los bocetos.',
+    productCriteria: [
+      'Exactitud disciplinar, exhaustividad y comprensibilidad para el público objetivo',
+      'Legibilidad y dirección de lectura clara',
+      'Interacción coherente entre imagen y texto',
+      'Fundamentación de las decisiones de diseño y proceso de trabajo trazable (guion gráfico, bocetos)',
+    ],
+    fbgCustomCriteria: [
+      { id: 'pic_comic_fachlichkeit', label: 'exactitud disciplinar, exhaustividad y comprensibilidad para el público objetivo' },
+      { id: 'pic_comic_leserichtung', label: 'legibilidad, dirección de lectura clara e interacción coherente entre imagen y texto' },
+      { id: 'pic_comic_prozess', label: 'fundamentación de las decisiones de diseño y documentación trazable del proceso (guion gráfico, bocetos)' },
+    ],
+  },
   pod: {
     title: 'Podcast',
     shortDescription:
@@ -741,6 +788,52 @@ export const formatsOverlay: FormatsOverlay = {
       { id: 'pic_erkl_fachkorrektheit', label: 'corrección disciplinar, comprensibilidad y mejoras didácticas fundamentadas' },
     ],
   },
+  stop: {
+    title: 'Película stop-motion',
+    shortDescription:
+      'Se capturan fotogramas fijos paso a paso con figuras, objetos o plastilina y se montan en un cortometraje que hace comprensibles procesos disciplinares o narraciones.',
+    mediaCompetence: 'Producir y presentar',
+    taskDu:
+      'Produce una película stop-motion (aprox. 60 segundos) sobre {T}. Elabora primero un guion gráfico, toma fotografías fijas con cámara estable, añade sonido o subtítulos si es necesario y documenta tu proceso de trabajo.',
+    taskSie:
+      'Planifique y realice una película stop-motion (aprox. 60 segundos) sobre {T}. Elabore previamente un guion gráfico, emplee fotografía cuadro a cuadro, movimiento y sonido de forma intencionada para la explicación disciplinar y documente su proceso de trabajo.',
+    variants:
+      'Con plastilina, papel, figuras u objetos cotidianos (respetuoso con la privacidad, sin rostros); individualmente como pieza explicativa breve o en equipo con aportaciones individuales documentadas.',
+    steps: [
+      'Aclarar la cuestión disciplinar, investigar contenidos y condensarlos en una secuencia narrativa o explicativa clara.',
+      'Desarrollar un concepto, guion o storyboard con escenas, materiales y capa de texto o audio.',
+      'Montar figuras y decorados, fijar la cámara y capturar fotogramas fijos con iluminación constante.',
+      'Unir los fotogramas en una película y añadir si procede locución, música o subtítulos.',
+      'Comprobar la exactitud disciplinar y claridad, presentar la película y reflexionar sobre ella con el storyboard y el material en bruto.',
+    ],
+    example:
+      'Biología, curso 6 («El ciclo del agua»): en pequeños grupos representan evaporación, formación de nubes y precipitación con plastilina, papel y flechas, graban unos 60 segundos en stop-motion con la tableta y añaden locución.',
+    subjectHints: {
+      nw: 'Ciencias naturales: hacer visibles paso a paso procesos invisibles o lentos (ciclo del agua, división celular, estados de la materia).',
+      gesch: 'Historia: animar mediante maquetas procesos históricos, migraciones o cambios de poder.',
+      de: 'Alemán / Lenguas extranjeras: escenificar pasajes narrativos o poemas con figuras y locución.',
+      ku: 'Arte: explorar deliberadamente el movimiento, la perspectiva, la secuencia de imágenes y la estética del material.',
+    },
+    tools: [
+      'teléfono inteligente, tableta o cámara con soporte fijo',
+      'aplicación de stop-motion / animación',
+      'figuras, papel, plastilina o material de escenografía',
+    ],
+    sisterAppNote: 'Ayuda a planificar escenas, secuencias de fotogramas y locuciones antes del rodaje.',
+    didacticWarning:
+      'Asegurar soporte fijo de cámara e iluminación constante; verificar protección de datos, accesibilidad y opciones de exportación de las herramientas y ofrecer alternativas para alumnado sin dispositivo propio.',
+    productCriteria: [
+      'Exactitud disciplinar, exhaustividad y comprensibilidad de la explicación',
+      'Combinación coherente de imagen y sonido',
+      'Uso intencionado del movimiento, la perspectiva y la secuencia de imágenes',
+      'Ejecución técnica adecuada y documentación del proceso (storyboard, material en bruto)',
+    ],
+    fbgCustomCriteria: [
+      { id: 'pic_stop_fachlichkeit', label: 'exactitud disciplinar, exhaustividad y comprensibilidad de la explicación' },
+      { id: 'pic_stop_gestaltung', label: 'combinación coherente de imagen y sonido y uso intencionado del movimiento, la perspectiva y la secuencia' },
+      { id: 'pic_stop_technik', label: 'ejecución técnica adecuada y documentación trazable del proceso (storyboard, material en bruto)' },
+    ],
+  },
   fors: {
     title: 'Proyecto de investigación',
     shortDescription:
@@ -899,6 +992,96 @@ export const formatsOverlay: FormatsOverlay = {
     ],
     didacticWarning:
       'Respetar las reglas del taller y de protección en el trabajo: utilizar solo materiales sobrantes inofensivos y herramientas aprobadas bajo supervisión especializada.',
+  },
+  d3d: {
+    title: 'Impresión 3D',
+    shortDescription:
+      'El alumnado diseña un modelo 3D digital en CAD a partir de un boceto a escala, lo prepara en un laminador para su impresión y reflexiona sobre su función y los límites del modelo.',
+    mediaCompetence: 'Resolver problemas y actuar',
+    taskDu:
+      'Diseña un modelo 3D digital sobre {T}, registra requisitos y medidas en un boceto y prepara la impresión en el laminador. Comprueba el objeto impreso, mejóralo si es necesario y formula una crítica del modelo.',
+    taskSie:
+      'Planifique y diseñe un modelo 3D digital sobre {T} a partir de un boceto a escala, prepare la impresión como archivo STL en el laminador y documente las fases intermedias y optimizaciones. Concluya con un análisis de errores y una crítica del modelo.',
+    variants:
+      'Pieza funcional (tecnología/vida cotidiana) con iteración de prototipo o maqueta demostrativa disciplinar (biología/geografía); si no hay impresora en el centro, impresión mediante centro de recursos o evaluación del modelo CAD digital.',
+    steps: [
+      'Aclarar la cuestión disciplinar y registrar requisitos, escala y medidas en un boceto.',
+      'Modelar las piezas en una aplicación CAD y exportarlas en formato STL.',
+      'Configurar los parámetros de impresión en el laminador (soportes, relleno, tiempo) y llevar un registro de impresión.',
+      'Imprimir el objeto (p. ej., PLA con FDM), realizar el posprocesado, comprobar el encaje e iterar si es necesario.',
+      'Presentar el modelo, explicar las decisiones de diseño mediante bocetos y fases CAD y realizar una crítica del modelo.',
+    ],
+    example:
+      'Biología, curso 8 («Célula humana a escala 1 : 10 000»): el alumnado esboza orgánulos con sus medidas, modela una maqueta abatible en CAD, la imprime con ajuste preciso y reflexiona sobre sus aciertos y simplificaciones.',
+    subjectHints: {
+      bio: 'Biología / Ciencias naturales: modelar en 3D estructuras muy pequeñas o de difícil acceso y examinar los límites del modelo.',
+      ma: 'Matemáticas: calcular y comprobar en la práctica cuerpos geométricos, escalas, volúmenes y tolerancias.',
+      tec: 'Tecnología: diseñar prototipos funcionales, probar su resistencia y optimizarlos en una segunda impresión.',
+      inf: 'Informática: comprender el diseño paramétrico y la cadena de fabricación digital (CAD → STL → laminador → G-code).',
+      ek: 'Geografía / Historia: reconstruir a escala modelos de relieve, estructuras de asentamiento o edificios históricos.',
+    },
+    tools: [
+      'aplicación CAD (en navegador o paramétrica)',
+      'software laminador (slicer)',
+      'impresora 3D FDM y filamento PLA (o entidad colaboradora / centro de recursos)',
+    ],
+    didacticWarning:
+      'Planificar con antelación los tiempos de impresión, ventilar bien el aula y no tocar piezas calientes; en herramientas CAD en línea respetar la protección de datos y cuentas escolares y asignar piezas propias en trabajo grupal.',
+    productCriteria: [
+      'Exactitud disciplinar, valor explicativo del modelo así como escala y medidas',
+      'Encaje, imprimibilidad y funcionalidad para su fin y público objetivo',
+      'Ejecución cuidadosa y posprocesado',
+      'Documentación trazable del proceso (bocetos, fases CAD, registros de impresión) y crítica del modelo',
+    ],
+    fbgCustomCriteria: [
+      { id: 'pic_d3d_modell', label: 'exactitud disciplinar, valor explicativo del modelo así como escala, medidas y encaje' },
+      { id: 'pic_d3d_fertigung', label: 'imprimibilidad, funcionalidad y ejecución cuidadosa o posprocesado' },
+      { id: 'pic_d3d_reflexion', label: 'planificación trazable (bocetos, fases CAD, registros de impresión), análisis de errores y crítica del modelo' },
+    ],
+  },
+  prak: {
+    title: 'Informe digital de prácticas',
+    shortDescription:
+      'El alumnado documenta sus prácticas en empresa de forma estructurada con elementos de texto, foto o audio y reflexiona continuamente sobre sus experiencias para la orientación profesional.',
+    mediaCompetence: 'Analizar y reflexionar',
+    taskDu:
+      'Documenta tus prácticas en empresa sobre {T} en una estructura digital acordada: anota tus expectativas previas, registra actividades y descubrimientos del ámbito profesional (p. ej., con audio ou fotos conformes a la protección de datos) y reflexiona al final sobre tu orientación profesional.',
+    taskSie:
+      'Documente sus prácticas sobre {T} en un repositorio digital estructurado o un portafolio: formule sus expectativas previas, registre las actividades desempeñadas y el ámbito profesional respetando la protección de datos de la empresa y reflexione sobre sus aprendizajes para la orientación profesional.',
+    variants:
+      'Como portafolio continuo a lo largo de varios cursos y prácticas; prescindir de evaluar el esfuerzo estético o técnico en favor de la profundidad reflexiva.',
+    steps: [
+      'Aclarar la estructura y la rúbrica de evaluación y registrar expectativas y metas personales antes de iniciar las prácticas.',
+      'Registrar de forma continua actividades, flujos de trabajo y experiencias durante las prácticas.',
+      'Elaborar una visión del ámbito profesional (tareas, requisitos, vías formativas) con texto, audio o fotos conformes a la protección de datos.',
+      'Contrastar expectativas y experiencias reales y reflexionar sobre las implicaciones para la propia orientación profesional.',
+      'Entregar el informe digital a través de la plataforma escolar y utilizarlo en la entrevista de orientación o balance.',
+    ],
+    example:
+      'Orientación profesional / Política y Economía, curso 9: antes de las prácticas de dos semanas, el alumnado graba sus expectativas en un breve audio, elabora registros diarios con fotos conformes del puesto o resultado y cierra con una ficha profesional, reflexión y perspectiva.',
+    subjectHints: {
+      pw: 'Política y Economía / Economía: situar con rigor ámbitos profesionales, procesos empresariales y vías de formación.',
+      de: 'Alemán: separar lingüísticamente con claridad los informes objetivos de actividad de los pasajes reflexivos.',
+      gl: 'Ciencias Sociales / Orientación: comparar experiencias a lo largo de varios cursos y documentar la evolución personal.',
+    },
+    tools: [
+      'procesador de textos o herramienta de portafolio digital (p. ej., LibreOffice, Word, OneNote)',
+      'plataforma educativa escolar (p. ej., Moodle) para entrega protegida',
+      'opcionalmente función de audio o cámara para evidencias conformes a la protección de datos',
+    ],
+    didacticWarning:
+      'Cumplir estrictamente las normas de protección de datos de la empresa (sin secretos comerciales ni fotos no autorizadas de personas); no anteponer el esfuerzo de diseño o técnico a la reflexión disciplinar.',
+    productCriteria: [
+      'Exhaustividad, rigor y estructura clara de la documentación',
+      'Descripción comprensible de las actividades y del ámbito profesional',
+      'Respeto riguroso de la protección de datos (datos de la empresa, fotos de personas)',
+      'Calidad de la reflexión personal y vínculo con la orientación profesional',
+    ],
+    fbgCustomCriteria: [
+      { id: 'pic_prak_doku', label: 'exhaustividad, rigor y estructura clara de la documentación' },
+      { id: 'pic_prak_inhalt', label: 'descripción comprensible de las actividades y del ámbito profesional respetando la protección de datos' },
+      { id: 'pic_prak_reflexion', label: 'calidad de la reflexión personal y conexión entre experiencias de prácticas y orientación profesional' },
+    ],
   },
   port: {
     title: 'Portafolio digital',

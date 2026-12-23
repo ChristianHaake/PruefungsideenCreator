@@ -2,7 +2,7 @@ import type { FormatsOverlay } from '../overlayTypes';
 
 /**
  * Format-Overlay fr (#32): vollstaendige franzoesische Fachtexte fuer alle
- * 33 Formate des deutschen Kanon-Katalogs.
+ * 37 Formate des deutschen Kanon-Katalogs.
  */
 export const formatsOverlay: FormatsOverlay = {
   rede: {
@@ -505,6 +505,53 @@ export const formatsOverlay: FormatsOverlay = {
       { id: 'pic_prof_quellenbelege', label: 'cohérence disciplinaire et preuves textuelles/de sources attestées pour tous les éléments du profil' },
     ],
   },
+  comic: {
+    title: 'Bande dessinée',
+    shortDescription:
+      'Les élèves organisent des images, cases, bulles et légendes en une séquence claire pour transmettre des contenus disciplinaires de manière narrative et visuellement condensée.',
+    mediaCompetence: 'Produire et présenter',
+    taskDu:
+      'Crée une bande dessinée explicative sur {T} en 8 à 10 cases. Réalise d’abord un storyboard, associe image et texte (bulles, légendes) de manière ciblée pour ton public et justifie tes choix de conception.',
+    taskSie:
+      'Concevez une bande dessinée disciplinaire sur {T} en 8 à 10 cases. Planifiez les scènes, cadrages et dialogues au préalable dans un storyboard, veillez à une interaction cohérente entre image et texte et justifiez vos choix de conception.',
+    variants:
+      'Sur papier ou carton à dessin (analogique) ou en version numérique dans un éditeur de BD ; comme BD explicative pour des niveaux plus jeunes ou comme récit controversé à plusieurs perspectives.',
+    steps: [
+      'Clarifier les contenus, les condenser en messages clés et définir la ligne narrative ou argumentative.',
+      'Concevoir un storyboard avec les scènes, cadrages, bulles et sens de lecture.',
+      'Réaliser les personnages, décors et cases sur papier ou sur support numérique.',
+      'Vérifier l’interaction image-texte, les contrastes, la lisibilité et la justesse disciplinaire par un contrôle entre pairs.',
+      'Présenter la bande dessinée et justifier les principaux choix de conception ainsi que la démarche de travail.',
+    ],
+    example:
+      'Biologie, niveau 8 (« Le trajet d’un morceau de pomme dans la digestion ») : les élèves créent une BD explicative de 8 à 10 cases pour un niveau inférieur avec storyboard, notions scientifiques et justification des transitions entre cases.',
+    subjectHints: {
+      de: 'Allemand : expérimenter la condensation narrative ou argumentative et l’interaction entre image et dialogue.',
+      fs: 'Langues vivantes : raconter visuellement des dialogues du quotidien ou littéraires dans la langue cible.',
+      gesch: 'Histoire : condenser des contextes historiques ou la multiperspectivité en séquences de cases.',
+      bio: 'Biologie : représenter des processus (par exemple digestion, métabolisme) sous forme de BD explicative adaptée au public.',
+      ku: 'Arts plastiques : concevoir de manière ciblée la mise en page des cases, les échelles de plans, les contrastes et le sens de lecture.',
+    },
+    tools: [
+      'papier et crayons (analogique)',
+      'modèle de storyboard',
+      'logiciel de dessin numérique ou outil de BD / présentation',
+    ],
+    sisterAppNote: 'Aide à concevoir les cases, cadrages et dialogues avant la réalisation.',
+    didacticWarning:
+      'Veiller à un sens de lecture clair, à des contrastes suffisants et à la lisibilité ; en travail de groupe, rendre visibles les contributions individuelles grâce au storyboard et aux esquisses.',
+    productCriteria: [
+      'Justesse disciplinaire, exhaustivité et compréhensibilité pour le public cible',
+      'Lisibilité et sens de lecture clair',
+      'Interaction pertinente entre image et texte',
+      'Justification des choix de conception et démarche de travail traçable (storyboard, esquisses)',
+    ],
+    fbgCustomCriteria: [
+      { id: 'pic_comic_fachlichkeit', label: 'justesse disciplinaire, exhaustivité et compréhensibilité pour le public cible' },
+      { id: 'pic_comic_leserichtung', label: 'lisibilité, sens de lecture clair et interaction pertinente entre image et texte' },
+      { id: 'pic_comic_prozess', label: 'justification des choix de conception et documentation traçable du processus (storyboard, esquisses)' },
+    ],
+  },
   pod: {
     title: 'Podcast',
     shortDescription:
@@ -741,6 +788,52 @@ export const formatsOverlay: FormatsOverlay = {
       { id: 'pic_erkl_fachkorrektheit', label: 'justesse disciplinaire, compréhensibilité et améliorations didactiques justifiées' },
     ],
   },
+  stop: {
+    title: 'Film en stop-motion',
+    shortDescription:
+      'Des images fixes sont prises étape par étape avec des figurines, objets ou pâte à modeler et montées en un court film qui rend visibles des processus disciplinaires ou des récits.',
+    mediaCompetence: 'Produire et présenter',
+    taskDu:
+      'Réalise un film en stop-motion (environ 60 secondes) sur {T}. Élabore d’abord un storyboard, prends les images fixes avec une caméra stable, ajoute si besoin du son ou des sous-titres et documente ta démarche.',
+    taskSie:
+      'Concevez et réalisez un film en stop-motion (environ 60 secondes) sur {T}. Établissez d’abord un storyboard, utilisez la prise d’images fixes, le mouvement et le son de manière ciblée pour l’explication disciplinaire et documentez votre démarche.',
+    variants:
+      'Avec de la pâte à modeler, du papier, des figurines ou des objets du quotidien (respectueux de la vie privée, sans visages) ; individuellement en court format explicatif ou en équipe avec contributions individuelles documentées.',
+    steps: [
+      'Clarifier la question disciplinaire, rechercher les contenus et les condenser en une séquence narrative ou explicative claire.',
+      'Élaborer un concept, un scénario ou un storyboard précisant scènes, matériaux et piste texte/son.',
+      'Installer figurines et décors, fixer la caméra et prendre les images fixes sous un éclairage constant.',
+      'Assembler les images fixes en film et compléter éventuellement par une voix off, de la musique ou des sous-titres.',
+      'Vérifier la justesse disciplinaire et la clarté du film, le présenter et l’analyser à l’aide du storyboard et des rushes.',
+    ],
+    example:
+      'Biologie, niveau 6 (« Le cycle de l’eau ») : en petits groupes, les élèves disposent évaporation, formation des nuages et précipitations avec pâte à modeler, papier et flèches, tournent environ 60 secondes de stop-motion sur tablette et ajoutent une voix off.',
+    subjectHints: {
+      nw: 'Sciences naturelles : rendre visibles étape par étape des processus invisibles ou lents (cycle de l’eau, mitose, états de la matière).',
+      gesch: 'Histoire : animer sous forme de maquette des évolutions historiques, migrations ou changements de pouvoir.',
+      de: 'Allemand / Langues vivantes : mettre en scène des passages narratifs ou des poèmes avec figurines et voix off.',
+      ku: 'Arts plastiques : expérimenter de manière ciblée le mouvement, la perspective, la séquence d’images et l’esthétique des matériaux.',
+    },
+    tools: [
+      'smartphone, tablette ou caméra sur support fixe',
+      'application de stop-motion / d’animation',
+      'figurines, papier, pâte à modeler ou matériel de décor',
+    ],
+    sisterAppNote: 'Aide à planifier les scènes, séquences d’images et textes de voix off avant le tournage.',
+    didacticWarning:
+      'Assurer un support de caméra fixe et un éclairage constant ; vérifier la protection des données, l’accessibilité et les formats d’export des outils et prévoir des alternatives pour les élèves sans appareil personnel.',
+    productCriteria: [
+      'Justesse disciplinaire, exhaustivité et compréhensibilité de l’explication',
+      'Association pertinente de l’image et du son',
+      'Utilisation ciblée du mouvement, de la perspective et de la séquence d’images',
+      'Réalisation technique adaptée et documentation du processus (storyboard, rushes)',
+    ],
+    fbgCustomCriteria: [
+      { id: 'pic_stop_fachlichkeit', label: 'justesse disciplinaire, exhaustivité et compréhensibilité de l’explication' },
+      { id: 'pic_stop_gestaltung', label: 'association pertinente de l’image et du son et utilisation ciblée du mouvement, de la perspective et de la séquence' },
+      { id: 'pic_stop_technik', label: 'réalisation technique adaptée et documentation traçable du processus (storyboard, rushes)' },
+    ],
+  },
   fors: {
     title: 'Projet de recherche',
     shortDescription:
@@ -898,6 +991,96 @@ export const formatsOverlay: FormatsOverlay = {
       'Résolution autonome des problèmes face aux obstacles matériels et de construction',
       'Documentation de processus expressive (croquis, états intermédiaires, adaptations)',
       'Réflexion critique des notices utilisées et de l’aspect de durabilité',
+    ],
+  },
+  d3d: {
+    title: 'Impression 3D',
+    shortDescription:
+      'Les élèves conçoivent un modèle 3D numérique en CAO à partir d’une esquisse à l’échelle, le préparent dans un slicer pour l’impression et analysent sa fonction ainsi que les limites du modèle.',
+    mediaCompetence: 'Résoudre des problèmes et agir',
+    taskDu:
+      'Conçois un modèle 3D numérique sur {T}, consigne les exigences et les cotes dans une esquisse et prépare l’impression dans le slicer. Teste l’objet imprimé, améliore-le si nécessaire et formule une critique du modèle.',
+    taskSie:
+      'Planifiez et concevez un modèle 3D numérique sur {T} à partir d’une esquisse à l’échelle, préparez l’impression au format STL dans le slicer et documentez les étapes intermédiaires ainsi que les optimisations. Terminez par une analyse des erreurs et une critique du modèle.',
+    variants:
+      'Pièce fonctionnelle (technologie/quotidien) avec itération de prototype ou modèle démonstratif disciplinaire (biologie/géographie) ; sans imprimante sur place, impression via un centre de ressources ou évaluation du modèle CAO numérique.',
+    steps: [
+      'Clarifier la question disciplinaire et consigner exigences, échelle et cotes dans une esquisse.',
+      'Modéliser les pièces dans une application de CAO et les exporter au format STL.',
+      'Régler les paramètres d’impression dans le logiciel slicer (supports, remplissage, durée) et tenir un journal d’impression.',
+      'Imprimer l’objet (par exemple PLA en FDM), effectuer les finitions, vérifier l’ajustement et améliorer par itérations si besoin.',
+      'Présenter le modèle, expliquer les choix de conception à partir des esquisses et étapes CAO et mener une critique du modèle.',
+    ],
+    example:
+      'Biologie, niveau 8 (« Cellule humaine à l’échelle 1 : 10 000 ») : les élèves esquissent les organites avec leurs dimensions, modélisent une maquette ouvrante en CAO, l’impriment avec précision et analysent ses atouts et simplifications.',
+    subjectHints: {
+      bio: 'Biologie / Sciences naturelles : modéliser en volume des structures très petites ou difficiles d’accès et examiner les limites du modèle.',
+      ma: 'Mathématiques : calculer et vérifier concrètement solides géométriques, échelles, volumes et tolérances.',
+      tec: 'Technologie : concevoir des prototypes fonctionnels, tester la résistance et optimiser lors d’une seconde impression.',
+      inf: 'Informatique : comprendre la conception paramétrique et la chaîne de fabrication numérique (CAO → STL → slicer → G-code).',
+      ek: 'Géographie / Histoire : reconstituer à l’échelle des maquettes de relief, structures d’habitat ou édifices historiques.',
+    },
+    tools: [
+      'application de CAO (en ligne ou paramétrique)',
+      'logiciel slicer',
+      'imprimante 3D FDM et filament PLA (ou partenaire / centre de ressources)',
+    ],
+    didacticWarning:
+      'Planifier les temps d’impression à l’avance, bien ventiler la salle et ne pas toucher les pièces chaudes ; pour les outils de CAO en ligne, respecter la protection des données et les comptes scolaires et attribuer des pièces distinctes en groupe.',
+    productCriteria: [
+      'Justesse disciplinaire, pertinence du modèle ainsi que respect de l’échelle et des cotes',
+      'Ajustement, imprimabilité et fonctionnalité adaptées à l’usage et au public cible',
+      'Réalisation soignée et finitions',
+      'Documentation traçable du processus (esquisses, étapes CAO, journaux d’impression) et critique du modèle',
+    ],
+    fbgCustomCriteria: [
+      { id: 'pic_d3d_modell', label: 'justesse disciplinaire, pertinence du modèle ainsi que respect de l’échelle, des cotes et de l’ajustement' },
+      { id: 'pic_d3d_fertigung', label: 'imprimabilité, fonctionnalité et réalisation soignée avec finitions' },
+      { id: 'pic_d3d_reflexion', label: 'planification traçable (esquisses, étapes CAO, journaux d’impression) ainsi qu’analyse des erreurs et critique du modèle' },
+    ],
+  },
+  prak: {
+    title: 'Rapport de stage numérique',
+    shortDescription:
+      'Les élèves documentent leurs stages en entreprise de façon structurée avec textes, photos ou extraits audio et réfléchissent en continu à leurs expériences pour leur orientation professionnelle.',
+    mediaCompetence: 'Analyser et réfléchir',
+    taskDu:
+      'Documente ton stage en entreprise sur {T} selon une structure numérique convenue : note tes attentes au préalable, consigne tes activités et découvertes du métier (par exemple avec audio ou photos conformes à la protection des données) et analyse en fin de stage ton orientation professionnelle.',
+    taskSie:
+      'Documentez votre stage sur {T} dans un espace numérique structuré ou un portfolio : formulez vos attentes au préalable, consignez les activités exercées et le domaine professionnel dans le respect de la protection des données de l’entreprise et analysez vos acquis pour votre orientation.',
+    variants:
+      'Sous forme de portfolio évolutif sur plusieurs années scolaires et plusieurs stages ; renoncement à l’évaluation de l’effort esthétique ou technique au profit de la profondeur de réflexion.',
+    steps: [
+      'Clarifier la structure et la grille d’évaluation et consigner attentes et objectifs personnels avant le début du stage.',
+      'Consigner en continu les activités, procédures de travail et expériences pendant le stage.',
+      'Mettre en forme les découvertes du secteur professionnel (missions, exigences, formations) via textes, audio ou photos conformes au RGPD.',
+      'Comparer attentes et expériences réelles et analyser les conséquences pour sa propre orientation professionnelle.',
+      'Déposer le rapport numérique sur la plateforme scolaire et l’exploiter lors d’un entretien de bilan ou d’orientation.',
+    ],
+    example:
+      'Orientation professionnelle / Politique-Économie, niveau 9 : avant le stage de deux semaines, les élèves enregistrent leurs attentes en bref audio, tiennent un journal quotidien avec photos conformes du poste ou du résultat et concluent par une fiche métier, une réflexion et des perspectives.',
+    subjectHints: {
+      pw: 'Politique-Économie / Économie : situer avec précision secteurs professionnels, processus d’entreprise et parcours de formation.',
+      de: 'Allemand : distinguer clairement sur le plan linguistique les comptes rendus factuels des passages réflexifs.',
+      gl: 'Sciences sociales / Orientation : comparer les expériences sur plusieurs années et documenter l’évolution personnelle.',
+    },
+    tools: [
+      'traitement de texte ou outil de portfolio numérique (par exemple LibreOffice, Word, OneNote)',
+      'plateforme d’apprentissage scolaire (par exemple Moodle) pour un dépôt protégé',
+      'en option fonction audio/photo pour des traces conformes à la protection des données',
+    ],
+    didacticWarning:
+      'Respecter strictement les règles de confidentialité de l’entreprise (aucun secret professionnel, aucune photo non autorisée de personnes) ; ne pas privilégier la mise en forme technique par rapport à la réflexion disciplinaire.',
+    productCriteria: [
+      'Exhaustivité, soin et structure claire de la documentation',
+      'Description compréhensible des activités et du domaine professionnel',
+      'Respect rigoureux de la protection des données (données d’entreprise, photos de personnes)',
+      'Qualité de la réflexion personnelle et lien avec l’orientation professionnelle',
+    ],
+    fbgCustomCriteria: [
+      { id: 'pic_prak_doku', label: 'exhaustivité, soin et structure claire de la documentation' },
+      { id: 'pic_prak_inhalt', label: 'description compréhensible des activités et du domaine professionnel dans le respect de la protection des données' },
+      { id: 'pic_prak_reflexion', label: 'qualité de la réflexion personnelle et lien entre expériences de stage et orientation professionnelle' },
     ],
   },
   port: {

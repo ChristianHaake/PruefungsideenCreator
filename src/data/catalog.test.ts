@@ -63,8 +63,8 @@ async function loadLocale(locale: (typeof LOCALES)[number]): Promise<Catalog> {
 }
 
 describe('Katalog-Lokalisierung: Vollständigkeit je Locale (#31–#36)', () => {
-  it.each(LOCALES)('deutscher Kanon: 33 Formate mit konsistenter Struktur', () => {
-    expect(EXAM_FORMATS).toHaveLength(33);
+  it.each(LOCALES)('deutscher Kanon: 37 Formate mit konsistenter Struktur', () => {
+    expect(EXAM_FORMATS).toHaveLength(37);
     expect(Object.keys(SUBJECTS)).toHaveLength(25);
     expect(Object.keys(SCHOOL_FORMS)).toHaveLength(10);
     expect(GLOSSARY).toHaveLength(31);
@@ -77,7 +77,7 @@ describe('Katalog-Lokalisierung: Vollständigkeit je Locale (#31–#36)', () => 
     expect(EXAMPLE_PROJECTS).toHaveLength(5);
   });
 
-  it.each(LOCALES)('Overlay %s deckt alle 33 Formate vollstaendig ab', async (locale) => {
+  it.each(LOCALES)('Overlay %s deckt alle 37 Formate vollstaendig ab', async (locale) => {
     const catalog = await loadLocale(locale);
     for (const format of EXAM_FORMATS) {
       const localized = catalog.formatById.get(format.id);
@@ -309,7 +309,7 @@ describe('Kompetenz-IDs (#31)', () => {
 describe('deCatalog als Fallback', () => {
   it('haelt deutsche Kanontexte und synchronen Zugriff bereit', () => {
     expect(deCatalog.locale).toBe('de');
-    expect(deCatalog.formats).toHaveLength(33);
+    expect(deCatalog.formats).toHaveLength(37);
     expect(deCatalog.formatById.get('rede')?.title).toBe('Eine Rede schreiben');
     expect(deCatalog.texts).toBe(DE_TEXTS);
     expect(deCatalog.skills.length).toBe(2);

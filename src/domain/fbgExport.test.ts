@@ -7,8 +7,8 @@ import {
 import { createDefaultFilters } from './plannerEngine';
 
 describe('fbgExport (FBG Schema v5)', () => {
-  it('erzeugt fuer alle 33 Formate eine valide Schema-v5-Struktur', () => {
-    expect(EXAM_FORMATS).toHaveLength(33);
+  it('erzeugt fuer alle 37 Formate eine valide Schema-v5-Struktur', () => {
+    expect(EXAM_FORMATS).toHaveLength(37);
 
     for (const format of EXAM_FORMATS) {
       const config = buildFeedbackbogenConfigV5(format, createDefaultFilters());

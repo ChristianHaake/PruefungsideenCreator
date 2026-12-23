@@ -11,7 +11,7 @@ Geplante Live-Anwendung: `https://pic.haak3.de`
 - **Zielgruppe:** Lehrkräfte, Studienseminare und Fachgruppen an allgemeinbildenden Schulen (Fokus Niedersachsen).
 - **Ablauf:**
   1. Schulform (9 allgemeinbildende Schulformen), Fach (25 Fächer), Jahrgang, Kerncurriculum-Kompetenzen, 4K, Zeit, Sozialform, Technik, KI-Rolle (`K01`–`K04`) und 10 Schieberegler wählen.
-  2. Aus **33 kuratierten Prüfungsformaten** auswählen – inklusive VORIS-Erlasshinweis, Kopplungs-Check (`Eigenleistung` × `KI-Rolle`), `du`/`Sie`-Aufgabenimpuls für Lernende, Bewertungsbaukasten und direktem **Feedbackbogen-Generator Config v5 Export (`.json`)**. Die Karte zeigt Aufgabenimpuls, „Prompt für KI“ und „Bewertungsbogen (.json)“ direkt sichtbar; die Begründung öffnet der Detaildialog.
+  2. Aus **37 kuratierten Prüfungsformaten** auswählen – inklusive VORIS-Erlasshinweis, Kopplungs-Check (`Eigenleistung` × `KI-Rolle`), `du`/`Sie`-Aufgabenimpuls für Lernende, Bewertungsbaukasten und direktem **Feedbackbogen-Generator Config v5 Export (`.json`)**. Die Karte zeigt Aufgabenimpuls, „Prompt für KI“ und „Bewertungsbogen (.json)“ direkt sichtbar; die Begründung öffnet der Detaildialog.
   3. Bestehende Aufgaben im **Aufgaben-Remix 5×4** lokal testen und umbauen sowie herstellerneutrale **Prompts für Schul-KI** (z. B. telli, Fobizz, ChatGPT, Claude) kopieren – oder den mitgelieferten KI-Skill (`skill/pruefungsideen-config/SKILL.md`) nutzen.
 - **Abgrenzung:** Keine direkte KI-API-Anbindung, keine Benutzerkonten, keine Serverdatenbank und keine automatisierte Benotung.
 - **Beispielprojekte:** Fünf kuratierte Startbeispiele (von der Grundschule bis zur Oberstufe) lassen sich über `Projekt` → `Beispiel laden …` laden. Bestehende Eingaben werden vor dem Ersetzen geschützt.

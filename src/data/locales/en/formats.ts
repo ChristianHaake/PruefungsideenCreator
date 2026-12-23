@@ -2,7 +2,7 @@ import type { FormatsOverlay } from '../overlayTypes';
 
 /**
  * Format-Overlay en (#32): vollstaendige englische Fachtexte fuer alle
- * 33 Formate des deutschen Kanon-Katalogs.
+ * 37 Formate des deutschen Kanon-Katalogs.
  */
 export const formatsOverlay: FormatsOverlay = {
   rede: {
@@ -505,6 +505,53 @@ export const formatsOverlay: FormatsOverlay = {
       { id: 'pic_prof_quellenbelege', label: 'subject coherence and evidenced text / source references for all profile elements' },
     ],
   },
+  comic: {
+    title: 'Comic',
+    shortDescription:
+      'Learners arrange images, panels, speech bubbles and captions into a clear sequence to convey subject content in a narrative, visually condensed form.',
+    mediaCompetence: 'Producing & presenting',
+    taskDu:
+      'Create an explainer comic on {T} in 8 to 10 panels. Draft a storyboard beforehand, combine image and text (speech bubbles, captions) purposefully for your target audience and justify your design choices.',
+    taskSie:
+      'Please develop a subject-based comic on {T} in 8 to 10 panels. Plan scenes, framing and dialogue beforehand in a storyboard, ensure a coherent interplay of image and text and justify your design choices.',
+    variants:
+      'Analogue on paper or drawing board or digital in a comic editor; as an explainer comic for younger grades or as a controversial multi-perspective story.',
+    steps: [
+      'Clarify the content, condense it to core statements and define the storyline or line of argument.',
+      'Draft a storyboard with scenes, framing, speech bubbles and reading direction.',
+      'Produce characters, settings and panels either analogically or digitally.',
+      'Review the interplay of image and text, contrast, legibility and subject accuracy in a peer check.',
+      'Present the comic and justify key design choices as well as the working process.',
+    ],
+    example:
+      'Biology, Grade 8 (“The journey of a piece of apple through digestion”): Learners create an 8-to-10-panel explainer comic for a younger grade including storyboard, technical terms and justification of panel transitions.',
+    subjectHints: {
+      de: 'German: Practise narrative or argumentative condensation and the interplay of image and dialogue.',
+      fs: 'Modern foreign languages: Tell everyday or literary dialogues visually in the target language.',
+      gesch: 'History: Condense historical contexts or multiple perspectives into panel sequences.',
+      bio: 'Biology: Present processes (e.g. digestion, metabolism) as an audience-appropriate explainer comic.',
+      ku: 'Art: Deliberately design panel layout, shot sizes, contrasts and reading direction.',
+    },
+    tools: [
+      'paper and pens (analogue)',
+      'storyboard template',
+      'digital drawing programme or comic / presentation tool',
+    ],
+    sisterAppNote: 'Supports drafting panels, framing and dialogue prior to production.',
+    didacticWarning:
+      'Ensure a clear reading direction, sufficient contrast and legibility; in group work, keep individual contributions visible via storyboard and drafts.',
+    productCriteria: [
+      'Subject accuracy, completeness and comprehensibility for the target audience',
+      'Legibility and clear reading direction',
+      'Meaningful interplay of image and text',
+      'Justification of design choices and traceable working process (storyboard, drafts)',
+    ],
+    fbgCustomCriteria: [
+      { id: 'pic_comic_fachlichkeit', label: 'subject accuracy, completeness and comprehensibility for the target audience' },
+      { id: 'pic_comic_leserichtung', label: 'legibility, clear reading direction and meaningful interplay of image and text' },
+      { id: 'pic_comic_prozess', label: 'justification of design choices and traceable process documentation (storyboard, drafts)' },
+    ],
+  },
   pod: {
     title: 'Podcast',
     shortDescription:
@@ -741,6 +788,52 @@ export const formatsOverlay: FormatsOverlay = {
       { id: 'pic_erkl_fachkorrektheit', label: 'subject accuracy, comprehensibility and justified didactic improvements' },
     ],
   },
+  stop: {
+    title: 'Stop-motion film',
+    shortDescription:
+      'Individual still frames are captured step by step using figures, objects or clay and assembled into a short film that illustrates subject processes or narratives.',
+    mediaCompetence: 'Producing & presenting',
+    taskDu:
+      'Produce a stop-motion film (approx. 60 seconds) on {T}. Develop a storyboard beforehand, capture still frames with a steady camera position, add audio or subtitles where needed and document your working process.',
+    taskSie:
+      'Please plan and produce a stop-motion film (approx. 60 seconds) on {T}. Create a storyboard beforehand, use frame-by-frame photography, movement and sound purposefully for the subject explanation and document your working process.',
+    variants:
+      'With clay, paper, figures or everyday objects (privacy-friendly without faces); individually as a short explainer or in a team with documented individual contributions.',
+    steps: [
+      'Clarify the subject question, research content and condense it into a clear narrative or explanatory sequence.',
+      'Develop a concept, script or storyboard with scenes, materials and text/audio layer.',
+      'Set up figures and backdrops, fix the camera position and capture still frames under constant lighting.',
+      'Assemble the still frames into a film and add voiceover, music or subtitles if appropriate.',
+      'Check the film for subject accuracy and clarity, present it and reflect on it using storyboard and raw material.',
+    ],
+    example:
+      'Biology, Grade 6 (“The water cycle”): Small groups arrange evaporation, cloud formation and precipitation with clay, paper and arrows, record approx. 60 seconds of stop-motion on a tablet and add voiceover.',
+    subjectHints: {
+      nw: 'Science: Make invisible or slow processes (water cycle, cell division, states of matter) visible step by step.',
+      gesch: 'History: Animate historical developments, migration flows or shifts of power as models.',
+      de: 'German / Modern foreign languages: Stage scenes or poems with figures and voiceover.',
+      ku: 'Art: Deliberately explore movement, perspective, image sequence and material aesthetics.',
+    },
+    tools: [
+      'smartphone, tablet or camera with fixed mount',
+      'stop-motion / animation app',
+      'figures, paper, clay or backdrop materials',
+    ],
+    sisterAppNote: 'Helps plan scenes, frame sequences and voiceover scripts before filming.',
+    didacticWarning:
+      'Ensure a fixed camera mount and constant lighting; check tools for data protection, accessibility and export options and provide alternatives for learners without their own device.',
+    productCriteria: [
+      'Subject accuracy, completeness and comprehensibility of the explanation',
+      'Meaningful combination of image and sound',
+      'Deliberate use of movement, perspective and image sequence',
+      'Appropriate technical execution and process documentation (storyboard, raw material)',
+    ],
+    fbgCustomCriteria: [
+      { id: 'pic_stop_fachlichkeit', label: 'subject accuracy, completeness and comprehensibility of the explanation' },
+      { id: 'pic_stop_gestaltung', label: 'meaningful combination of image and sound plus deliberate use of movement, perspective and image sequence' },
+      { id: 'pic_stop_technik', label: 'appropriate technical execution and traceable process documentation (storyboard, raw material)' },
+    ],
+  },
   fors: {
     title: 'Research project',
     shortDescription:
@@ -898,6 +991,96 @@ export const formatsOverlay: FormatsOverlay = {
       'Independent problem-solving in the face of material and construction hurdles',
       'An informative process documentation (sketch, intermediate stages, adaptations)',
       'A critical reflection on the guides used and on the sustainability aspect',
+    ],
+  },
+  d3d: {
+    title: '3D printing',
+    shortDescription:
+      'Learners design a digital 3D model in CAD based on a scaled sketch, prepare it in a slicer for printing and reflect on function and model limitations.',
+    mediaCompetence: 'Problem solving & acting',
+    taskDu:
+      'Design a digital 3D model on {T}, record requirements and dimensions in a sketch and prepare the print in the slicer. Test the printed object, improve it if necessary and formulate a critique of the model.',
+    taskSie:
+      'Please plan and design a digital 3D model on {T} based on a scaled sketch, prepare the print as an STL file in the slicer and document intermediate stages and optimisations. Conclude with a subject-based error analysis and model critique.',
+    variants:
+      'Functional component (technology/everyday life) with prototype iteration or subject-specific demonstration model (biology/geography); if no printer is available on site, print via a media centre or assess the digital CAD model.',
+    steps: [
+      'Clarify the subject question and record requirements, scale and dimensions in a sketch.',
+      'Design the components in a CAD application and export them as an STL file.',
+      'Configure print parameters in the slicer software (supports, infill, print time) and keep a print log.',
+      'Print the object (e.g. PLA with FDM), post-process it, check fit and iterate if needed.',
+      'Present the model, explain design choices using sketches and CAD stages and perform a model critique.',
+    ],
+    example:
+      'Biology, Grade 8 (“Human cell at scale 1 : 10,000”): Learners sketch cell organelles with dimensions, design a hinged model in CAD, print it to fit accurately and reflect on the model’s strengths and simplifications.',
+    subjectHints: {
+      bio: 'Biology / Science: Model very small or hard-to-access structures in 3D and critically examine model limitations.',
+      ma: 'Mathematics: Calculate and verify geometric solids, scales, volumes and tolerances in practice.',
+      tec: 'Technology: Design functional prototypes, test load-bearing capacity and optimise in a second print run.',
+      inf: 'Computer science: Understand parametric design and the digital manufacturing chain (CAD → STL → slicer → G-code).',
+      ek: 'Geography / History: Reconstruct relief models, settlement structures or historical buildings to scale.',
+    },
+    tools: [
+      'CAD application (browser-based or parametric)',
+      'slicer software',
+      'FDM 3D printer and PLA filament (or partner / media centre)',
+    ],
+    didacticWarning:
+      'Plan print times early, ensure good room ventilation and do not touch hot components; with online CAD tools, observe data protection and school accounts and assign distinct components in group work.',
+    productCriteria: [
+      'Subject accuracy, expressiveness of the model plus scale and dimensions',
+      'Fit, printability and functionality for purpose and target group',
+      'Careful execution and post-processing',
+      'Traceable process documentation (sketches, CAD stages, print logs) and model critique',
+    ],
+    fbgCustomCriteria: [
+      { id: 'pic_d3d_modell', label: 'subject accuracy, expressiveness of the model plus scale, dimensions and fit' },
+      { id: 'pic_d3d_fertigung', label: 'printability, functionality and careful execution or post-processing' },
+      { id: 'pic_d3d_reflexion', label: 'traceable planning (sketches, CAD stages, print logs) plus error analysis and model critique' },
+    ],
+  },
+  prak: {
+    title: 'Digital internship report',
+    shortDescription:
+      'Learners document work placements in a structured digital format using text, photo or audio elements and continuously reflect on their experiences for career orientation.',
+    mediaCompetence: 'Analysing & reflecting',
+    taskDu:
+      'Document your work placement on {T} in an agreed digital structure: record your expectations beforehand, log tasks and insights into the occupational field (e.g. with audio or privacy-compliant photos) and reflect on your career orientation at the end.',
+    taskSie:
+      'Please document your internship on {T} in a structured digital repository or portfolio: state expectations beforehand, log performed tasks and the occupational field while respecting company data protection and reflect on your findings for career orientation.',
+    variants:
+      'As an ongoing cross-grade portfolio across several placements; omit grading of design or technical effort in favour of depth of reflection.',
+    steps: [
+      'Clarify the structure and assessment rubric and record personal expectations and goals before the placement starts.',
+      'Continuously log tasks, workflows and experiences during the placement.',
+      'Prepare insights into the occupational field (tasks, requirements, training paths) using text, audio or photo elements in compliance with data protection.',
+      'Compare expectations with real experiences and reflect on implications for your own career orientation.',
+      'Submit the digital report via the school learning platform and use it in a counselling or review conversation.',
+    ],
+    example:
+      'Career orientation / Politics–Economics, Grade 9: Before a two-week work placement, learners record expectations in a short audio clip, create daily logs with privacy-compliant photos of the workplace or output and conclude with an occupational field page, reflection and outlook.',
+    subjectHints: {
+      pw: 'Politics–Economics / Economics: Classify occupational fields, operational workflows and training paths soundly.',
+      de: 'German: Clearly distinguish factual activity logs from reflective passages in style and register.',
+      gl: 'Social studies / Career orientation: Compare experiences across multiple grade levels and document personal development.',
+    },
+    tools: [
+      'word processor or digital portfolio tool (e.g. LibreOffice, Word, OneNote)',
+      'school learning platform (e.g. Moodle) for protected submission',
+      'optional audio/camera function for privacy-compliant evidence',
+    ],
+    didacticWarning:
+      'Strictly observe the company’s data protection rules (no trade secrets, no unauthorised photos of people); do not prioritise design or technical effort over subject-based reflection.',
+    productCriteria: [
+      'Completeness, care and clear structure of the documentation',
+      'Traceable description of the tasks and the occupational field',
+      'Consistent observance of data protection (company data, photos of people)',
+      'Quality of personal reflection and link to career orientation',
+    ],
+    fbgCustomCriteria: [
+      { id: 'pic_prak_doku', label: 'completeness, care and clear structure of the documentation' },
+      { id: 'pic_prak_inhalt', label: 'traceable description of the tasks and occupational field in compliance with data protection' },
+      { id: 'pic_prak_reflexion', label: 'quality of personal reflection and connection between placement experiences and career orientation' },
     ],
   },
   port: {

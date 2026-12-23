@@ -674,7 +674,7 @@ export const EXAM_FORMATS: readonly ExamFormat[] = [
   },
 
   // =========================================================================
-  // 2. FOTOPRODUKTE (3)
+  // 2. FOTOPRODUKTE (4)
   // =========================================================================
   {
     id: 'foto',
@@ -881,6 +881,81 @@ export const EXAM_FORMATS: readonly ExamFormat[] = [
     aiAffinity: ['K01', 'K02'],
     legalCategory: 'dp',
   },
+  {
+    id: 'comic',
+    fbgId: 'comic',
+    fbgCriteriaIds: [],
+    fbgCustomCriteria: [
+      {
+        id: 'pic_comic_fachlichkeit',
+        label: 'fachliche Richtigkeit, Vollständigkeit und Verständlichkeit für die Zielgruppe',
+      },
+      {
+        id: 'pic_comic_leserichtung',
+        label: 'Lesbarkeit, klare Leserichtung und sinnvolles Zusammenspiel von Bild und Text',
+      },
+      {
+        id: 'pic_comic_prozess',
+        label: 'Begründung gestalterischer Entscheidungen und nachvollziehbare Prozessdokumentation (Storyboard, Entwürfe)',
+      },
+    ],
+    title: 'Comic',
+    category: 'fo',
+    shortDescription:
+      'Lernende ordnen Bilder, Panels, Sprechblasen und Bildunterschriften zu einer klaren Abfolge an, um fachliche Inhalte erzählerisch und visuell verdichtet zu vermitteln.',
+    subjectGroupFit: fit(3, 1, 2, 3, 2, 3, 0, 1),
+    minGrade: 4,
+    timeNeeded: 2,
+    techNeeded: 0,
+    aiLevelNeeded: 0,
+    socialForms: 'EG',
+    k4: ['r', 'o', 'l'],
+    competencyTags: ['ge', 'sc', 'ko', 're'],
+    mediaCompetence: 'Produzieren & Präsentieren',
+    taskDu:
+      'Gestaltet bzw. gestalte einen Erklärcomic zu {T} in 8 bis 10 Panels. Entwerft vorab ein Storyboard, verbindet Bild und Text (Sprechblasen, Bildunterschriften) gezielt für eure Zielgruppe und begründet eure gestalterischen Entscheidungen.',
+    taskSie:
+      'Entwickeln Sie einen fachlichen Comic zu {T} in 8 bis 10 Panels. Planen Sie Szenen, Bildausschnitte und Dialoge vorab in einem Storyboard, sorgen Sie für ein stimmiges Zusammenspiel von Bild und Text und begründen Sie Ihre gestalterischen Entscheidungen.',
+    variants:
+      'Analog auf Papier oder Zeichenkarton oder digital im Comic-Editor; als Erklärcomic für jüngere Jahrgänge oder als kontroverse Perspektivgeschichte.',
+    steps: [
+      'Inhalte klären, auf Kernaussagen verdichten und Handlungs- oder Argumentationslinie festlegen.',
+      'Storyboard mit Szenen, Bildausschnitten, Sprechblasen und Leserichtung entwerfen.',
+      'Figuren, Schauplätze und Panels analog oder digital ausarbeiten.',
+      'Bild-Text-Zusammenspiel, Kontraste, Lesbarkeit und fachliche Richtigkeit im Peer-Check prüfen.',
+      'Comic präsentieren und zentrale gestalterische Entscheidungen sowie den Arbeitsprozess begründen.',
+    ],
+    example:
+      'Biologie Jg. 8 („Der Weg eines Apfelstücks durch die Verdauung“): Lernende gestalten einen 8- bis 10-Panel-Erklärcomic für einen jüngeren Jahrgang samt Storyboard, Fachbegriffen und Begründung der Panelübergänge.',
+    subjectHints: {
+      de: 'Deutsch: Erzählende oder argumentative Verdichtung und Zusammenspiel von Bild und Dialog erproben.',
+      fs: 'Fremdsprachen: Alltags- oder Literaturdialoge in der Zielsprache visuell erzählen.',
+      gesch: 'Geschichte: Historische Zusammenhänge oder Multiperspektivität in Panel-Folgen verdichten.',
+      bio: 'Biologie: Abläufe (z. B. Verdauung, Stoffwechsel) adressatengerecht als Erklärcomic darstellen.',
+      ku: 'Kunst: Panelaufbau, Einstellungsgrößen, Kontraste und Leserichtung gezielt gestalten.',
+    },
+    tools: [
+      'Papier und Stifte (analog)',
+      'Storyboard-Vorlage',
+      'digitales Zeichenprogramm oder Comic-/Präsentationswerkzeug',
+    ],
+    sisterApp: {
+      name: 'StoryboardDesigner',
+      url: 'https://sbd.haak3.de',
+      note: 'Unterstützt das Entwerfen von Panels, Bildausschnitten und Dialogen vor der Umsetzung.',
+    },
+    didacticWarning:
+      'Auf klare Leserichtung, ausreichende Kontraste und Lesbarkeit achten; bei Gruppenarbeiten individuelle Beiträge über Storyboard und Entwürfe sichtbar halten.',
+    productCriteria: [
+      'Fachliche Richtigkeit, Vollständigkeit und Verständlichkeit für die Zielgruppe',
+      'Lesbarkeit und klare Leserichtung',
+      'Sinnvolles Zusammenspiel von Bild und Text',
+      'Begründung gestalterischer Entscheidungen und nachvollziehbarer Arbeitsprozess (Storyboard, Entwürfe)',
+    ],
+    evidenceCodes: ['E02', 'E04'],
+    aiAffinity: ['K01', 'K02'],
+    legalCategory: 'dp',
+  },
 
   // =========================================================================
   // 3. AUDIOPRODUKTE (3)
@@ -1071,7 +1146,7 @@ export const EXAM_FORMATS: readonly ExamFormat[] = [
   },
 
   // =========================================================================
-  // 4. VIDEOPRODUKTE (3)
+  // 4. VIDEOPRODUKTE (4)
   // =========================================================================
   {
     id: 'film',
@@ -1263,9 +1338,83 @@ export const EXAM_FORMATS: readonly ExamFormat[] = [
     aiAffinity: ['K01', 'K02', 'K04'],
     legalCategory: 'dp',
   },
+  {
+    id: 'stop',
+    fbgId: 'stop-motion-film',
+    fbgCriteriaIds: [],
+    fbgCustomCriteria: [
+      {
+        id: 'pic_stop_fachlichkeit',
+        label: 'fachliche Richtigkeit, Vollständigkeit und Verständlichkeit der Erklärung',
+      },
+      {
+        id: 'pic_stop_gestaltung',
+        label: 'sinnvolle Verbindung von Bild und Ton sowie gezielter Einsatz von Bewegung, Perspektive und Bildfolge',
+      },
+      {
+        id: 'pic_stop_technik',
+        label: 'angemessene technische Umsetzung und nachvollziehbare Prozessdokumentation (Storyboard, Rohmaterial)',
+      },
+    ],
+    title: 'Stop-Motion-Film',
+    category: 'vi',
+    shortDescription:
+      'Einzelne Standbilder werden schrittweise mit Figuren, Objekten oder Knete aufgenommen und zu einem kurzen Film montiert, der fachliche Prozesse oder Erzählungen anschaulich macht.',
+    subjectGroupFit: fit(3, 0, 3, 2, 1, 3, 0, 1),
+    minGrade: 3,
+    timeNeeded: 2,
+    techNeeded: 1,
+    aiLevelNeeded: 0,
+    socialForms: 'EG',
+    k4: ['r', 'l', 'o'],
+    competencyTags: ['ge', 'ko', 'ek'],
+    mediaCompetence: 'Produzieren & Präsentieren',
+    taskDu:
+      'Produziert bzw. produziere einen Stop-Motion-Film (ca. 60 Sekunden) zu {T}. Entwickelt vorab ein Storyboard, nehmt Einzelbilder mit ruhiger Kameraposition auf, ergänzt bei Bedarf Ton oder Untertitel und dokumentiert euren Arbeitsprozess.',
+    taskSie:
+      'Konzipieren und realisieren Sie einen Stop-Motion-Film (ca. 60 Sekunden) zu {T}. Erstellen Sie vorab ein Storyboard, setzen Sie Einzelbildaufnahmen, Bewegung und Ton gezielt für die fachliche Erklärung ein und dokumentieren Sie Ihren Arbeitsprozess.',
+    variants:
+      'Mit Knete, Papier, Figuren oder Alltagsgegenständen (datenschutzfreundlich ohne Gesichter); einzeln als kurzes Erklärstück oder im Team mit dokumentierten Einzelbeiträgen.',
+    steps: [
+      'Fachliche Fragestellung klären, Inhalte recherchieren und auf eine klare Erzähl- oder Erklärfolge verdichten.',
+      'Konzept, Drehbuch oder Storyboard mit Szenen, Materialien und Text-/Tonebene entwickeln.',
+      'Figuren und Kulissen aufbauen, Kamera fest positionieren und bei konstanter Beleuchtung Einzelbilder aufnehmen.',
+      'Einzelbilder zum Film zusammensetzen und ggf. mit Sprechertext, Musik oder Untertiteln ergänzen.',
+      'Film auf fachliche Richtigkeit und Verständlichkeit prüfen, präsentieren und anhand von Storyboard und Rohmaterial reflektieren.',
+    ],
+    example:
+      'Biologie Jg. 6 („Der Wasserkreislauf“): Kleingruppen legen mit Knete, Papier und Pfeilen Verdunstung, Wolkenbildung und Niederschlag aus, nehmen mit dem Tablet ca. 60 Sekunden Stop-Motion auf und ergänzen Sprechertext.',
+    subjectHints: {
+      nw: 'Naturwissenschaften: Unsichtbare oder langsame Prozesse (Wasserkreislauf, Zellteilung, Aggregatzustände) schrittweise sichtbar machen.',
+      gesch: 'Geschichte: Historische Entwicklungen, Wanderungsbewegungen oder Machtwechsel modellhaft animieren.',
+      de: 'Deutsch / Fremdsprachen: Handlungsszenen oder Gedichte mit Figuren und Sprechertext inszenieren.',
+      ku: 'Kunst: Bewegung, Perspektive, Bildfolge und Materialästhetik gezielt erproben.',
+    },
+    tools: [
+      'Smartphone, Tablet oder Kamera mit fester Halterung',
+      'Stop-Motion-/Animations-App',
+      'Figuren, Papier, Knete oder Kulissenmaterial',
+    ],
+    sisterApp: {
+      name: 'StoryboardDesigner',
+      url: 'https://sbd.haak3.de',
+      note: 'Hilft bei der Planung von Szenen, Einzelbildfolgen und Sprechertexten vor der Aufnahme.',
+    },
+    didacticWarning:
+      'Feste Kamerahalterung und konstante Beleuchtung sichern; bei Werkzeugen Datenschutz, Barrierefreiheit und Exportmöglichkeiten prüfen und Alternativen für Lernende ohne eigenes Gerät bereithalten.',
+    productCriteria: [
+      'Fachliche Richtigkeit, Vollständigkeit und Verständlichkeit der Erklärung',
+      'Sinnvolle Verbindung von Bild und Ton',
+      'Gezielter Einsatz von Bewegung, Perspektive und Bildfolge',
+      'Angemessene technische Umsetzung und Prozessdokumentation (Storyboard, Rohmaterial)',
+    ],
+    evidenceCodes: ['E02', 'E04'],
+    aiAffinity: ['K01', 'K02'],
+    legalCategory: 'dp',
+  },
 
   // =========================================================================
-  // 5. PROJEKTE (4)
+  // 5. PROJEKTE (6)
   // =========================================================================
   {
     id: 'fors',
@@ -1507,6 +1656,144 @@ export const EXAM_FORMATS: readonly ExamFormat[] = [
       'Kritische Reflexion genutzter Anleitungen und des Nachhaltigkeitsaspekts',
     ],
     evidenceCodes: ['E04', 'E02'],
+    aiAffinity: ['K01', 'K02'],
+    legalCategory: 'dp',
+  },
+  {
+    id: 'd3d',
+    fbgId: '3d-druck',
+    fbgCriteriaIds: [],
+    fbgCustomCriteria: [
+      {
+        id: 'pic_d3d_modell',
+        label: 'fachliche Richtigkeit, Aussagekraft des Modells sowie Maßstab, Maße und Passgenauigkeit',
+      },
+      {
+        id: 'pic_d3d_fertigung',
+        label: 'Druckbarkeit, Funktionalität und sorgfältige Umsetzung bzw. Nachbearbeitung',
+      },
+      {
+        id: 'pic_d3d_reflexion',
+        label: 'nachvollziehbare Planung (Skizzen, CAD-Zwischenstände, Druckprotokolle) sowie Fehleranalyse und Modellkritik',
+      },
+    ],
+    title: '3D-Druck',
+    category: 'pj',
+    shortDescription:
+      'Lernende entwerfen anhand einer maßstäblichen Skizze ein digitales 3D-Modell im CAD, bereiten es im Slicer für den Druck auf und reflektieren Funktion sowie Modellgrenzen.',
+    subjectGroupFit: fit(0, 2, 3, 2, 0, 2, 0, 3),
+    minGrade: 6,
+    timeNeeded: 3,
+    techNeeded: 2,
+    aiLevelNeeded: 0,
+    socialForms: 'EG',
+    k4: ['r', 'k', 'l'],
+    competencyTags: ['ge', 'ek', 'ha', 'ur'],
+    mediaCompetence: 'Problem lösen & Handeln',
+    taskDu:
+      'Konstruiert bzw. konstruiere ein digitales 3D-Modell zu {T}, haltet Anforderungen und Maße in einer Skizze fest und bereitet den Druck im Slicer vor. Prüft das gedruckte Objekt, verbessert es bei Bedarf und formuliert eine Modellkritik.',
+    taskSie:
+      'Planen und konstruieren Sie ein digitales 3D-Modell zu {T} auf Basis einer maßstabsgetreuen Skizze, bereiten Sie den Druck als STL-Datei im Slicer vor und dokumentieren Sie Zwischenstände sowie Optimierungen. Führen Sie abschließend eine fachliche Fehleranalyse und Modellkritik durch.',
+    variants:
+      'Funktionales Bauteil (Technik/Alltag) mit Prototyp-Iteration oder fachliches Anschauungsmodell (Biologie/Erdkunde); falls kein Drucker vor Ort steht, Druck über Medienzentrum oder Bewertung des digitalen CAD-Modells.',
+    steps: [
+      'Fachliche Fragestellung klären sowie Anforderungen, Maßstab und Maße in einer Skizze festhalten.',
+      'Bauteile in einer CAD-Anwendung konstruieren und als STL-Datei exportieren.',
+      'Druckparameter in der Slicer-Software einstellen (Stützstrukturen, Fülldichte, Druckzeit) und Druckprotokoll anlegen.',
+      'Objekt drucken (z. B. PLA im FDM-Verfahren), nachbearbeiten, auf Passgenauigkeit prüfen und ggf. iterativ verbessern.',
+      'Modell präsentieren, Konstruktionsentscheidungen anhand von Skizzen und CAD-Zwischenständen erläutern und Modellkritik üben.',
+    ],
+    example:
+      'Biologie Jg. 8 („Menschliche Zelle im Maßstab 1 : 10 000“): Lernende skizzieren Zellorganellen mit Maßen, konstruieren ein aufklappbares Modell im CAD, drucken es passgenau aus und reflektieren Stärken und Vereinfachungen des Modells.',
+    subjectHints: {
+      bio: 'Biologie / Naturwissenschaften: Sehr kleine oder schwer zugängliche Strukturen räumlich modellieren und Modellgrenzen kritisch prüfen.',
+      ma: 'Mathematik: Geometrische Körper, Maßstäbe, Volumen und Passgenauigkeit praktisch berechnen und überprüfen.',
+      tec: 'Technik: Funktionsfähige Prototypen entwerfen, Belastbarkeit testen und im zweiten Druckdurchgang optimieren.',
+      inf: 'Informatik: Parametrische Konstruktion und digitale Fertigungskette (CAD → STL → Slicer → G-Code) verstehen.',
+      ek: 'Erdkunde / Geschichte: Reliefmodelle, Siedlungsstrukturen oder historische Bauwerke maßstäblich rekonstruieren.',
+    },
+    tools: [
+      'CAD-Anwendung (browserbasiert oder parametrisch)',
+      'Slicer-Software',
+      'FDM-3D-Drucker und PLA-Filament (oder Kooperationspartner/Medienzentrum)',
+    ],
+    didacticWarning:
+      'Druckzeiten früh einplanen, Raum gut belüften und heiße Bauteile nicht berühren; bei Online-CAD-Werkzeugen Datenschutz und schulische Konten beachten sowie bei Gruppenarbeit eigene Bauteile klar zuordnen.',
+    productCriteria: [
+      'Fachliche Richtigkeit, Aussagekraft des Modells sowie Maßstab und Maße',
+      'Passgenauigkeit, Druckbarkeit und Funktionalität für Zweck und Zielgruppe',
+      'Sorgfältige Umsetzung und Nachbearbeitung',
+      'Nachvollziehbare Prozessdokumentation (Skizzen, CAD-Zwischenstände, Druckprotokolle) und Modellkritik',
+    ],
+    evidenceCodes: ['E02', 'E04'],
+    aiAffinity: ['K01', 'K02'],
+    legalCategory: 'dp',
+  },
+  {
+    id: 'prak',
+    fbgId: 'digitaler-praktikumsbericht',
+    fbgCriteriaIds: [],
+    fbgCustomCriteria: [
+      {
+        id: 'pic_prak_doku',
+        label: 'Vollständigkeit, Sorgfalt und klare Struktur der Dokumentation',
+      },
+      {
+        id: 'pic_prak_inhalt',
+        label: 'nachvollziehbare Beschreibung der Tätigkeiten und des Berufsfelds unter Beachtung des Datenschutzes',
+      },
+      {
+        id: 'pic_prak_reflexion',
+        label: 'Qualität der persönlichen Reflexion und Verbindung zwischen Praktikumserfahrungen und beruflicher Orientierung',
+      },
+    ],
+    title: 'Digitaler Praktikumsbericht',
+    category: 'pj',
+    shortDescription:
+      'Lernende dokumentieren Betriebspraktika strukturiert mit Text-, Foto- oder Audioelementen und reflektieren ihre Erfahrungen fortlaufend für die eigene berufliche Orientierung.',
+    subjectGroupFit: fit(2, 0, 0, 3, 2, 0, 0, 1),
+    minGrade: 8,
+    timeNeeded: 3,
+    techNeeded: 1,
+    aiLevelNeeded: 0,
+    socialForms: 'E',
+    k4: ['o', 'k'],
+    competencyTags: ['sc', 'ur', 'ko'],
+    mediaCompetence: 'Analysieren & Reflektieren',
+    taskDu:
+      'Dokumentiere dein Betriebspraktikum zu {T} in einer vereinbarten digitalen Struktur: Halte vorab deine Erwartungen fest, protokolliere Tätigkeiten und Einblicke ins Berufsfeld (z. B. mit Audio oder datenschutzkonformen Fotos) und reflektiere am Ende deine berufliche Orientierung.',
+    taskSie:
+      'Dokumentieren Sie Ihr Praktikum zu {T} in einer strukturierten digitalen Ablage oder einem Portfolio: Formulieren Sie Erwartungen vorab, protokollieren Sie ausgeübte Tätigkeiten sowie das Berufsfeld unter Einhaltung des betrieblichen Datenschutzes und reflektieren Sie Ihre Erkenntnisse zur beruflichen Orientierung.',
+    variants:
+      'Als fortlaufendes jahrgangsübergreifendes Portfolio über mehrere Praktika hinweg; Verzicht auf Bewertung des gestalterischen oder technischen Aufwands zugunsten der Reflexionstiefe.',
+    steps: [
+      'Struktur und Bewertungsrubrik klären sowie persönliche Erwartungen und Ziele vor Praktikumsbeginn festhalten.',
+      'Tätigkeiten, Arbeitsabläufe und Erfahrungen während des Praktikums fortlaufend protokollieren.',
+      'Einblicke ins Berufsfeld (Aufgaben, Anforderungen, Ausbildungswege) mit Text-, Audio- oder Fotoelementen datenschutzkonform aufbereiten.',
+      'Erwartungen und reale Erfahrungen abgleichen und Konsequenzen für die eigene berufliche Orientierung reflektieren.',
+      'Digitalen Bericht über die schulische Lernplattform einreichen und im Beratungs- oder Auswertungsgespräch nutzen.',
+    ],
+    example:
+      'Berufsorientierung / Politik-Wirtschaft Jg. 9: Lernende halten vor dem zweiwöchigen Betriebspraktikum Erwartungen per kurzem Audiobeitrag fest, erstellen Tagesprotokolle mit datenschutzkonformen Fotos von Arbeitsplatz/Ergebnis und schließen mit Berufsfeldseite, Reflexion und Ausblick ab.',
+    subjectHints: {
+      pw: 'Politik-Wirtschaft / Wirtschaft: Berufsfelder, betriebliche Abläufe und Ausbildungswege fundiert einordnen.',
+      de: 'Deutsch: Sachliche Tätigkeitsberichte von reflektierenden Passagen sprachlich sauber trennen.',
+      gl: 'Gesellschaftslehre / Berufsorientierung: Erfahrungen über mehrere Jahrgangsstufen hinweg vergleichen und Entwicklung dokumentieren.',
+    },
+    tools: [
+      'Textverarbeitung oder digitales Portfolio-Tool (z. B. LibreOffice, Word, OneNote)',
+      'schulische Lernplattform (z. B. Moodle) für die geschützte Abgabe',
+      'optional Audio-/Kamerafunktion für datenschutzkonforme Belege',
+    ],
+    didacticWarning:
+      'Datenschutzvorgaben des Betriebs strikt einhalten (keine Betriebsgeheimnisse, keine unbefugten Personenfotos); gestalterischen oder technischen Aufwand nicht über die fachliche Reflexion stellen.',
+    productCriteria: [
+      'Vollständigkeit, Sorgfalt und klare Struktur der Dokumentation',
+      'Nachvollziehbare Beschreibung der Tätigkeiten und des Berufsfelds',
+      'Konsequente Beachtung des Datenschutzes (Betriebsdaten, Personenfotos)',
+      'Qualität der persönlichen Reflexion und Verknüpfung mit der beruflichen Orientierung',
+    ],
+    evidenceCodes: ['E02', 'E03'],
     aiAffinity: ['K01', 'K02'],
     legalCategory: 'dp',
   },

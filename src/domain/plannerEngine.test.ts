@@ -65,13 +65,13 @@ describe('curriculaNds & plannerEngine', () => {
     expect(k03Check.level).toBe('ok');
   });
 
-  it('scores all 33 formats into bounded percentages', () => {
+  it('scores all 37 formats into bounded percentages', () => {
     const filters = createDefaultFilters();
     filters.topic = 'Demokratie in der Schule';
     filters.selectedCompetencyIds = [competencyId('de', 'sek1', 0)];
 
     const scored = scoreFormats(filters);
-    expect(scored).toHaveLength(33);
+    expect(scored).toHaveLength(37);
     for (const item of scored) {
       expect(item.fitPercent).toBeGreaterThanOrEqual(8);
       expect(item.fitPercent).toBeLessThanOrEqual(100);
@@ -114,7 +114,7 @@ describe('curriculaNds & plannerEngine', () => {
     expect(elabPrompt).toContain(format.title);
   });
 
-  it('exports valid Feedbackbogen-Generator v5 configs for all 33 formats', () => {
+  it('exports valid Feedbackbogen-Generator v5 configs for all 37 formats', () => {
     const filters = createDefaultFilters();
     filters.topic = 'Nachhaltigkeit';
     const subjectIds = Object.keys(SUBJECTS) as SubjectId[];
@@ -151,7 +151,7 @@ describe('curriculaNds & plannerEngine', () => {
     filters.grade = 13;
     const subjects = getSubjectsForSchoolForm('allgemein', 13);
     expect(subjects.length).toBe(25);
-    expect(scoreFormats(filters).length).toBe(33);
+    expect(scoreFormats(filters).length).toBe(37);
 
     const { competencies } = getCompetenciesForSelection('allgemein', 'de', 8);
     expect(competencies.length).toBeGreaterThan(0);
