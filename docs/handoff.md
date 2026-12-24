@@ -2,6 +2,20 @@
 
 Stand: `2026-12-19` (Release `1.0.0`: Merge `27f0c42`, Produktion `https://pic.haak3.de` auf Commit `96766ec` / Version `541a67eb-c71c-4c40-816d-96a4e4e9f7e4`, Nachweis Smoke Exit `0` und Chromium-E2E `47/47`; Gates `#16`, `#24`, `#39` und Epics `#14`, `#30`, `#21` geschlossen)
 
+## Arbeitsflaeche: Produktions-Deploy (2026-12-24)
+
+Nach dem Stage-Deploy wurde Branch `stage` nach `main` uebernommen und die Produktion ausgeloest. Der Build-Stempel im Live-HTML entspricht dem HEAD von `origin/main`.
+
+| Feld | Wert |
+| --- | --- |
+| Merge | `stage` (Fachstand `7e0ac0b`, Doku bis `befe9e8`) nach `main` uebernommen und nach `origin/main` gepusht |
+| Deploy | Automatischer Deploy durch die Cloudflare-Workers-Builds-Integration; `npm run verify` Exit `0` vor dem Push |
+| Produktions-Smoke | `npm run smoke:production -- https://pic.haak3.de <origin/main>` Exit `0` (18 Pruefungen), Build-Stempel live bestaetigt |
+| Live-E2E | `PLAYWRIGHT_BASE_URL=https://pic.haak3.de npx playwright test` Exit `0`, `66/66` |
+| Live-Messung | Kontextleiste `82 px` bei `390`, `360` und `320 px`; erstes Eingabefeld `668-692 px`, erste Karte `721-773 px`, Remix-Eingabefeld `671-692 px`, Remix-Button `779-800 px`; kein horizontaler Ueberlauf; Leiste blendet beim Runterscrollen aus und beim Hochscrollen wieder ein; Aufgabenimpuls je Karte sichtbar; 5x4-Matrix eingeklappt |
+| Version | `package.json` bleibt auf `1.0.0`; die Changelog-Eintraege stehen weiter unter `[Nicht veroeffentlicht]` bis zur naechsten freigegebenen Release |
+| Offen | Geraetepruefung auf echten Smartphones, Screenreader-Durchlauf und die nicht deutschen Textfassungen bleiben Betreiber-Gates |
+
 ## Arbeitsflaeche: Stage-Deploy und Live-Messung (2026-12-24)
 
 Der Plan "Verstaendlichkeit der Arbeitsflaeche (Desktop und Mobil)" ist umgesetzt. Commit `7e0ac0b` liegt auf `stage` (von `main` fast-forwarded) und ist auf `https://stage.pic.haak3.de` deployt. Die Produktion ist nicht angefasst; `origin/main` steht weiter auf `13f6fb1`.
@@ -57,7 +71,7 @@ Abweichung zu `#24`: keine. Befund Cloudflare-Integration: Der Check „Workers 
 | --- | --- |
 | Arbeitsverzeichnis | `/Users/christianhaake/Git-Repos/PruefungsideenCreator` |
 | GitHub-Repository | `https://github.com/ChristianHaake/PruefungsideenCreator` (`PUBLIC`) |
-| Live-URL | `https://pic.haak3.de` (automatischer Deploy aus `main`, Stand `96766ec` am `2026-12-19`) |
+| Live-URL | `https://pic.haak3.de` (automatischer Deploy aus `main`; Stand der Arbeitsflaeche-Ueberarbeitung vom `2026-12-24`, Build-Stempel entspricht dem HEAD von `origin/main`) |
 | Stage-URL | `https://stage.pic.haak3.de` (Fachstand `7e0ac0b`, Build-Stempel entspricht dem HEAD von `origin/stage`, deployt `2026-12-24`) |
 | Cloudflare Worker | `pruefungsideencreator` |
 | Aktive Produktionsversion | `541a67eb-c71c-4c40-816d-96a4e4e9f7e4` (Auto-Deploy aus `96766ec`, 100 % Traffic, `2026-12-19T00:14:32Z`) |
