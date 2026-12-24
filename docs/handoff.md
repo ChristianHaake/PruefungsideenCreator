@@ -2,6 +2,20 @@
 
 Stand: `2026-12-19` (Release `1.0.0`: Merge `27f0c42`, Produktion `https://pic.haak3.de` auf Commit `96766ec` / Version `541a67eb-c71c-4c40-816d-96a4e4e9f7e4`, Nachweis Smoke Exit `0` und Chromium-E2E `47/47`; Gates `#16`, `#24`, `#39` und Epics `#14`, `#30`, `#21` geschlossen)
 
+## Arbeitsflaeche: Stage-Deploy und Live-Messung (2026-12-24)
+
+Der Plan "Verstaendlichkeit der Arbeitsflaeche (Desktop und Mobil)" ist umgesetzt. Commit `7e0ac0b` liegt auf `stage` (von `main` fast-forwarded) und ist auf `https://stage.pic.haak3.de` deployt. Die Produktion ist nicht angefasst; `origin/main` steht weiter auf `13f6fb1`.
+
+| Feld | Wert |
+| --- | --- |
+| Commit | `7e0ac0b1e050f97ef111ec6acbbc5f97c203c9a0` auf Branch `stage`, gepusht nach `origin/stage` |
+| Stage-Version | `5ee6b11e-0047-4085-bf29-a01b911a1294` (`npx wrangler deploy --env stage --domains stage.pic.haak3.de`) |
+| Verifikation | `npm run verify` Exit `0` (Lint 0 Warnungen, Creator-Lock ok, Typecheck ok, 241 Unit-Tests, Build ok, Kontrast 50/0, 66 Chromium-E2E) |
+| Stage-Smoke | `npm run smoke:production -- https://stage.pic.haak3.de 7e0ac0b1e050f97ef111ec6acbbc5f97c203c9a0` Exit `0` (18 Pruefungen) |
+| Stage-E2E | `PLAYWRIGHT_BASE_URL=https://stage.pic.haak3.de npx playwright test tests/e2e/mobile-work-surface.spec.ts tests/e2e/work-surface.spec.ts tests/e2e/responsive.spec.ts` Exit `0`, `26/26` |
+| Live-Messung | Kontextleiste `82 px` bei `390`, `360` und `320 px` (vorher `173-193 px`); erstes Eingabefeld `668-692 px`, erste Karte `721-773 px`, Remix-Eingabefeld `671-692 px`, Remix-Button `779-800 px`, Einstiegsbuttons `488-535 px`; kein horizontaler Ueberlauf; Leiste blendet beim Runterscrollen aus und beim Hochscrollen wieder ein; Aufgabenimpuls je Karte sichtbar; 5x4-Matrix eingeklappt |
+| Offen | Merge nach `main` und Produktions-Deploy bleiben Betreiber-Gate |
+
 ## Release 1.0.0 (2026-12-19)
 
 Release `1.0.0` ist freigegeben, gemergt und in Produktion live verifiziert.
@@ -44,7 +58,7 @@ Abweichung zu `#24`: keine. Befund Cloudflare-Integration: Der Check „Workers 
 | Arbeitsverzeichnis | `/Users/christianhaake/Git-Repos/PruefungsideenCreator` |
 | GitHub-Repository | `https://github.com/ChristianHaake/PruefungsideenCreator` (`PUBLIC`) |
 | Live-URL | `https://pic.haak3.de` (automatischer Deploy aus `main`, Stand `96766ec` am `2026-12-19`) |
-| Stage-URL | `https://stage.pic.haak3.de` (Commit `58b0b3e`, Version `a2c81f6a-686a-45d0-bc15-62ce68191bf3`, deployt `2026-12-18`) |
+| Stage-URL | `https://stage.pic.haak3.de` (Commit `7e0ac0b`, Version `5ee6b11e-0047-4085-bf29-a01b911a1294`, deployt `2026-12-24`) |
 | Cloudflare Worker | `pruefungsideencreator` |
 | Aktive Produktionsversion | `541a67eb-c71c-4c40-816d-96a4e4e9f7e4` (Auto-Deploy aus `96766ec`, 100 % Traffic, `2026-12-19T00:14:32Z`) |
 | Build-Commit | `meta name="build-commit"` im Live-HTML; Auflösung über `BUILD_COMMIT`, `CF_GIT_COMMIT_SHA`, `GITHUB_SHA` oder `git rev-parse HEAD` (`vite.config.ts`) |
