@@ -9,7 +9,7 @@ Der Plan "Verstaendlichkeit der Arbeitsflaeche (Desktop und Mobil)" ist umgesetz
 | Feld | Wert |
 | --- | --- |
 | Commit | `7e0ac0b1e050f97ef111ec6acbbc5f97c203c9a0` auf Branch `stage`, gepusht nach `origin/stage` |
-| Stage-Version | `16c3cb45-a44b-4c7d-9288-b9852aedf5c3` (`npx wrangler deploy --env stage --domains stage.pic.haak3.de`), Fachstand `7e0ac0b`, Build-Stempel `86b82f26d0030bacba5f9fb14bad12e8db866a04` |
+| Stage-Version | `npx wrangler deploy --env stage --domains stage.pic.haak3.de`; Fachstand `7e0ac0b`. Der Build-Stempel im Live-HTML entspricht dem HEAD von `origin/stage`; die Version-ID steht in `npx wrangler deployments list --env stage` |
 | Verifikation | `npm run verify` Exit `0` (Lint 0 Warnungen, Creator-Lock ok, Typecheck ok, 241 Unit-Tests, Build ok, Kontrast 50/0, 66 Chromium-E2E) |
 | Stage-Smoke | `npm run smoke:production -- https://stage.pic.haak3.de 86b82f26d0030bacba5f9fb14bad12e8db866a04` Exit `0` (18 Pruefungen) |
 | Stage-E2E | `PLAYWRIGHT_BASE_URL=https://stage.pic.haak3.de npx playwright test tests/e2e/mobile-work-surface.spec.ts tests/e2e/work-surface.spec.ts tests/e2e/responsive.spec.ts` Exit `0`, `26/26` |
@@ -58,7 +58,7 @@ Abweichung zu `#24`: keine. Befund Cloudflare-Integration: Der Check „Workers 
 | Arbeitsverzeichnis | `/Users/christianhaake/Git-Repos/PruefungsideenCreator` |
 | GitHub-Repository | `https://github.com/ChristianHaake/PruefungsideenCreator` (`PUBLIC`) |
 | Live-URL | `https://pic.haak3.de` (automatischer Deploy aus `main`, Stand `96766ec` am `2026-12-19`) |
-| Stage-URL | `https://stage.pic.haak3.de` (Commit `86b82f2`, Version `16c3cb45-a44b-4c7d-9288-b9852aedf5c3`, deployt `2026-12-24`) |
+| Stage-URL | `https://stage.pic.haak3.de` (Fachstand `7e0ac0b`, Build-Stempel entspricht dem HEAD von `origin/stage`, deployt `2026-12-24`) |
 | Cloudflare Worker | `pruefungsideencreator` |
 | Aktive Produktionsversion | `541a67eb-c71c-4c40-816d-96a4e4e9f7e4` (Auto-Deploy aus `96766ec`, 100 % Traffic, `2026-12-19T00:14:32Z`) |
 | Build-Commit | `meta name="build-commit"` im Live-HTML; Auflösung über `BUILD_COMMIT`, `CF_GIT_COMMIT_SHA`, `GITHUB_SHA` oder `git rev-parse HEAD` (`vite.config.ts`) |

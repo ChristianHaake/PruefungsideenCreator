@@ -8,7 +8,7 @@ https://git.2p4.org/Christian/Agent-Memory/src/branch/main/25_Development/standa
 - **Version:** `1.0.0`
 - **Prüfdatum:** `2026-12-19` (Release `1.0.0`; automatisierte Prüfung; Geräte-Checks bleiben offen)
 - **Prüfende Person:** `Christian Haake`
-- **Stage-Revision / URL:** `https://stage.pic.haak3.de` (zuletzt Commit `86b82f26d0030bacba5f9fb14bad12e8db866a04`, Version `16c3cb45-a44b-4c7d-9288-b9852aedf5c3`, deployt `2026-12-24` laut `docs/handoff.md`; Fachstand der Arbeitsflaeche-Ueberarbeitung ist `7e0ac0b`. Der Stand liegt hinter `main`; ein Redeploy erfolgt nur auf Anweisung.)
+- **Stage-Revision / URL:** `https://stage.pic.haak3.de` (Fachstand der Arbeitsflaeche-Ueberarbeitung: Commit `7e0ac0b`; der Build-Stempel im Live-HTML entspricht dem HEAD von `origin/stage`, deployt `2026-12-24` laut `docs/handoff.md`. Der Stand liegt hinter `main`; ein Redeploy erfolgt nur auf Anweisung.)
 - **Produktions-Revision / URL:** `https://pic.haak3.de`; die Produktion wird von der Cloudflare-Workers-Builds-Integration bei jedem Push auf `main` automatisch deployt. Stand der Live-Verifikation am `2026-12-19` (Release `1.0.0`): Commit `96766ecb816eb9547940527c598250ddc6b1c0a4`, Version `541a67eb-c71c-4c40-816d-96a4e4e9f7e4`, 100 % Traffic. Der ausgelieferte Commit steht jederzeit im Live-HTML als `meta name="build-commit"`.
 - **Rollback-Build / Datenpfad:** Rückfallziel nach `1.0.0`: Vor-Release-Stand `f260b62` (Version `1c5f4e99-e45c-4031-8a32-9b920a9f309a`); Build-Stempel geprüft am `2026-12-19`
 
