@@ -6,6 +6,12 @@ interface StepDefinition {
   id: StepId;
   label: string;
   status: string;
+  /** Optionale Schrittnummer fuer den linearen Hauptpfad (1..3). */
+  stepNumber?: number;
+  /** Unterscheidet Hauptschritte vom eigenstaendigen Werkzeug-Tab (Remix). */
+  kind?: 'step' | 'tool';
+  /** Kurzes Kennzeichen fuer Werkzeug-Tabs (z. B. "Werkzeug"). */
+  badge?: string;
 }
 
 /** Quelle des Schrittwechsels: Tastatur bleibt im Tablist, Zeiger wechselt den Fokus. */
@@ -59,6 +65,7 @@ export function StepNav({ steps, activeId, onSelect, label }: StepNavProps) {
     >
       {steps.map((step) => {
         const selected = step.id === activeId;
+        const isTool = step.kind === 'tool';
         return (
           <button
             key={step.id}
@@ -66,16 +73,27 @@ export function StepNav({ steps, activeId, onSelect, label }: StepNavProps) {
             role="tab"
             id={`tab-${step.id}`}
             aria-selected={selected}
+            aria-current={selected && !isTool ? 'step' : undefined}
             aria-controls={`panel-${step.id}`}
             tabIndex={selected ? 0 : -1}
-            className={`step-nav__tab${selected ? ' step-nav__tab--active' : ''}`}
+            className={`step-nav__tab${selected ? ' step-nav__tab--active' : ''}${isTool ? ' step-nav__tab--tool' : ''}`}
             ref={(node) => {
               if (node) buttonRefs.current.set(step.id, node);
               else buttonRefs.current.delete(step.id);
             }}
             onClick={() => onSelect(step.id, 'pointer')}
           >
-            <span className="step-nav__label">{step.label}</span>
+            <span className="step-nav__head">
+              {step.stepNumber !== undefined && (
+                <span className="step-nav__num" aria-hidden="true">
+                  {step.stepNumber}
+                </span>
+              )}
+              <span className="step-nav__label">{step.label}</span>
+              {step.badge && (
+                <span className="step-nav__badge">{step.badge}</span>
+              )}
+            </span>
             <span className="step-nav__status">{step.status}</span>
           </button>
         );

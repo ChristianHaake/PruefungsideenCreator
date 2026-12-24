@@ -6,6 +6,18 @@ Alle wesentlichen Änderungen an `PruefungsideenCreator`.
 
 ### Geändert
 
+- **Arbeitsfläche auf dem Telefon:** Die Kontextleiste steht unterhalb von `40rem` zweizeilig (Kontext und Trefferzahl oben, die vier Aktionen darunter) und misst rund 82 px statt 193 px; die Schrittkacheln stehen ohne Statuszeile in einer Zeile; Marke, Titel und Bedienelemente teilen sich eine Kopfzeile. Das erste Eingabefeld, die erste Karte, das Remix-Eingabefeld und die Einstiegsbuttons liegen auf dem Telefon oberhalb der Falte.
+- **Kontextleiste:** Die Ausblendung beim Runterscrollen läuft über eine richtungsbasierte JS-Logik in `ContextBar.tsx` statt über die CSS-Regel `@container scroll-state`, die nur am Seitenende griff.
+- **Zahlen:** Kontextleiste, Schritt-Tab und Deck-Überschrift nennen jetzt dieselbe empfohlene Zahl aus demselben Katalogstand; die Formulierung lautet überall „empfohlen“.
+- **Karten:** Der Aufgabenimpuls ist standardmäßig geöffnet; Passungsgrund und Eigenleistung stehen im Aufklappelement „Warum passt das?“, die Warnung bleibt sichtbar. Alle Aufklappelemente zeigen eine eigene Markierung.
+- **Schritte:** Die Schrittnamen benennen Tätigkeiten („Rahmen setzen“, „Formate wählen“, „Merkliste anlegen“, „Aufgabe remixen“); die Kachel zeigt den Zweck des Schritts, die Zustandszahl steht unter der Schrittüberschrift.
+- **Remix:** Die 5×4-Matrix ist als Detailansicht der Auswahlfelder eingeklappt, der Live-Kopplungs-Check bleibt sichtbar; der Aktionsknopf steht direkt unter dem Eingabefeld.
+
+### Hinzugefügt
+
+- **Sprachhinweis:** Wurde die Sprache automatisch aus der Browsersprache übernommen und weicht sie von Deutsch ab, zeigt die Statusleiste einen einmaligen Hinweis mit der Aktion „Zu Deutsch wechseln“.
+- **Glossar:** Der Begriff „WPK“ aus den Erlasstexten ist als Glossareintrag verlinkbar.
+
 - Die CI prüft bei Änderungen und wöchentlich, ob der Override für `formdata-node` noch nötig ist.
 
 - Die CI prüft die Freigaben für npm-Installationsskripte. Die Wrangler-Abhängigkeiten benötigen kein `node-domexception` mehr.

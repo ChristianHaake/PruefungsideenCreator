@@ -420,6 +420,12 @@ export const remixOverlay: RemixOverlay = {
       definition:
         'Het bindende leerplan van een vak met proces- en inhoudsgerichte competenties. In Nedersaksen: kerncurriculum op cuvo.nibis.de; andere deelstaten gebruiken eigen leerplannen.',
     },
+    wpk: {
+      term: 'WPK',
+      aliases: ['WPK'],
+      definition:
+        'Schoolafkorting voor de lessen waarin het decreet de vervanging van het schriftelijke resultaat slechts beperkt toestaat — bijvoorbeeld bij één of twee lesuren per week. De afkorting komt uit de decreetsteksten van de school.',
+    },
     afb: {
       term: 'Cognitieve vraagniveaus (I\u2013III)',
       aliases: ['vraagniveaus', 'cognitieve niveaus', 'Anforderungsbereiche'],

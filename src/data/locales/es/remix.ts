@@ -387,6 +387,12 @@ export const remixOverlay: RemixOverlay = {
       definition:
         'Plan de estudios vinculante de una asignatura con competencias relacionadas con el proceso y con el contenido. En Baja Sajonia: currículo básico en cuvo.nibis.de; otros Länder utilizan sus propios planes de estudios.',
     },
+    wpk: {
+      term: 'WPK',
+      aliases: ['WPK'],
+      definition:
+        'Abreviatura del centro para los cursos en los que el decreto solo permite sustituir de forma limitada la prueba escrita — por ejemplo con una o dos horas semanales de clase. La abreviatura procede de los textos del decreto.',
+    },
     afb: {
       term: 'Niveles de exigencia (I–III)',
       aliases: ['Niveles de exigencia', 'niveles de exigencia'],

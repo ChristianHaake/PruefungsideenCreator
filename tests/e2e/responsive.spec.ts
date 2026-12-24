@@ -87,7 +87,7 @@ test('Langes Thema bleibt bei 320 Pixeln ohne Seitenüberlauf erhalten', async (
   await expect(page.locator('.context-bar__value')).toContainText(topic);
   await page.getByRole('tab', { name: /Formate/ }).click();
   await page.getByRole('button', { name: 'Merken', exact: true }).first().click();
-  await page.getByRole('tab', { name: /Merkliste.*1 Eintrag/ }).click();
+  await page.getByRole('tab', { name: /Merkliste/ }).click();
   await expect(page.locator('.bookmark-item__ctx')).toContainText(topic);
   await page.reload();
   await expect(page.locator('#pic-topic')).toHaveValue(topic);

@@ -29,16 +29,19 @@ test.describe('Arbeitsflaeche: Schrittnavigation, Detaildialog und Kontextleiste
     await expect(page.locator('#panel-formate')).toBeVisible();
 
     await page.keyboard.press('End');
-    await expect(page.locator('#tab-merkliste')).toHaveAttribute(
+    await expect(page.locator('#tab-remix')).toHaveAttribute(
       'aria-selected',
       'true',
     );
-    await expect(page).toHaveURL(/schritt=merkliste/);
-    await expect(page.locator('#panel-merkliste')).toBeVisible();
+    await expect(page).toHaveURL(/schritt=remix/);
+    await expect(page.locator('#panel-remix')).toBeVisible();
   });
 
   test('Radiogruppen in Schritt 1 folgen dem Fokus per Pfeiltasten', async ({ page }) => {
     await openWorkSurface(page, 'rahmen');
+
+    // Optionale Feineinstellung oeffnen, damit Zeitrahmen, Sozialform und Technik sichtbar sind.
+    await page.locator('.planner-refine__summary').click();
 
     // Jede Radiogruppe hat genau einen Tabstopp.
     const groups = [
@@ -186,24 +189,33 @@ test.describe('Arbeitsflaeche: Schrittnavigation, Detaildialog und Kontextleiste
       .toBe(0);
   });
 
-  test('Frisches Projekt zeigt sieben Angaben und vier Bedingungen', async ({
+  test('Frisches Projekt zeigt sieben Angaben und die Feineinstellungs-Vorschau', async ({
     page,
   }) => {
     await openWorkSurface(page, 'rahmen');
 
-    await expect(page.locator('#tab-rahmen')).toContainText('7 Angaben gesetzt');
-    const conditions = page.locator('.context-bar__conditions');
-    await expect(conditions).toContainText('Zeitrahmen');
-    await expect(conditions).toContainText('Sozialform');
-    await expect(conditions).toContainText('Technik');
-    await expect(conditions).toContainText('KI-Rolle');
+    // Die Zaehlung der gesetzten Angaben steht unter der Schrittueberschrift,
+    // die Kachel zeigt den Zweck des Schritts.
+    await expect(page.locator('#tab-rahmen')).toContainText(
+      'Schulform, Fach, KI-Rolle',
+    );
+    await expect(page.locator('.step-heading__status')).toContainText(
+      '7 Angaben gesetzt',
+    );
+    const preview = page.locator('.planner-refine__preview');
+    await expect(preview).toContainText('Zeitrahmen');
+    await expect(preview).toContainText('Sozialform');
+    await expect(preview).toContainText('Technik');
   });
 
-  test('Kontextleiste bleibt am Seitenende sichtbar', async ({ page }) => {
+  test('Kontextleiste erscheint beim Hochscrollen wieder am Viewport-Oberrand', async ({ page }) => {
     await openWorkSurface(page, 'formate');
 
     await page.evaluate(() => {
       window.scrollTo(0, document.body.scrollHeight);
+    });
+    await page.evaluate(() => {
+      window.scrollBy(0, -240);
     });
 
     const contextBar = page.locator('.context-bar');
@@ -303,7 +315,8 @@ test.describe('Arbeitsflaeche: Schrittnavigation, Detaildialog und Kontextleiste
   }) => {
     await openWorkSurface(page, 'rahmen');
 
-    // Die Regler liegen in einem aufgeklappten Bereich.
+    // Die Regler liegen in der optionalen Feineinstellung.
+    await page.locator('.planner-refine__summary').click();
     await page.locator('.slider-disclosure summary').click();
 
     const sliders = page.locator('input[type="range"]');

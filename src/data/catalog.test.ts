@@ -67,7 +67,7 @@ describe('Katalog-Lokalisierung: Vollständigkeit je Locale (#31–#36)', () => 
     expect(EXAM_FORMATS).toHaveLength(37);
     expect(Object.keys(SUBJECTS)).toHaveLength(25);
     expect(Object.keys(SCHOOL_FORMS)).toHaveLength(10);
-    expect(GLOSSARY).toHaveLength(31);
+    expect(GLOSSARY).toHaveLength(32);
     expect(REMIX_DIMENSIONS).toHaveLength(5);
     for (const dimension of REMIX_DIMENSIONS) {
       expect(dimension.moves).toHaveLength(4);
@@ -191,7 +191,7 @@ describe('Katalog-Lokalisierung: Vollständigkeit je Locale (#31–#36)', () => 
     expect(Object.keys(catalog.agileMethods)).toHaveLength(3);
     expect(Object.keys(catalog.legalCategoryDescriptions)).toHaveLength(5);
     expect(catalog.pdcaSteps).toHaveLength(4);
-    expect(catalog.glossary).toHaveLength(31);
+    expect(catalog.glossary).toHaveLength(32);
     for (const entry of catalog.glossary) {
       expect(entry.term.trim().length).toBeGreaterThan(0);
       expect(entry.definition.trim().length).toBeGreaterThan(0);

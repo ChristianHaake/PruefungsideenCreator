@@ -235,6 +235,17 @@ export function RemixWorkshop({
           )}
         </div>
 
+        <div className="button-row button-row--primary-action">
+          <button
+            type="button"
+            className="primary-btn"
+            onClick={handleGenerateLocal}
+          >
+            <Wrench size={17} aria-hidden="true" />
+            <span>{t('remixGenerateButton')}</span>
+          </button>
+        </div>
+
         <div className="field-group">
           <label htmlFor="rm-kern">{t('remixCoreLabel')}</label>
           <input
@@ -296,10 +307,6 @@ export function RemixWorkshop({
 
         {/* 5×4-Matrix (Iteration 1, Issue #15) */}
         <div className="remix-matrix-wrap">
-          <h3 className="remix-matrix__title">{t('remixMatrixTitle')}</h3>
-          <p className="remix-matrix__constants">
-            <strong>{t('remixConstantsLabel')}</strong> {catalog.remixConstants.join(' · ')}
-          </p>
           {livePreview && (
             <p
               className={`coupling-callout ${
@@ -316,6 +323,12 @@ export function RemixWorkshop({
               </span>
             </p>
           )}
+          <details className="remix-matrix-disclosure">
+            <summary className="remix-matrix__title">{t('remixMatrixTitle')}</summary>
+            <p className="field-hint">{t('remixMatrixHintSelection')}</p>
+            <p className="remix-matrix__constants">
+              <strong>{t('remixConstantsLabel')}</strong> {catalog.remixConstants.join(' · ')}
+            </p>
           <div
             role="grid"
             aria-label={t('remixMatrixAria')}
@@ -375,17 +388,10 @@ export function RemixWorkshop({
           <p className="field-hint">
             {t('remixMatrixHint')}
           </p>
+          </details>
         </div>
 
         <div className="button-row">
-          <button
-            type="button"
-            className="primary-btn"
-            onClick={handleGenerateLocal}
-          >
-            <Wrench size={17} aria-hidden="true" />
-            <span>{t('remixGenerateButton')}</span>
-          </button>
           <button
             type="button"
             className="secondary-btn"

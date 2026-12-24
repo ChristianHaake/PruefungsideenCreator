@@ -57,13 +57,18 @@ export function BookmarkSection({
 
   return (
     <section className="lower-section" aria-labelledby="merkliste-heading">
+      {/* Die Ueberschrift benennt die Sektion fuer Screenreader und dient als
+          Fokusrueckgabe; sichtbar ist die Aktionsleiste darunter. */}
+      <h2 id="merkliste-heading" tabIndex={-1} className="visually-hidden">
+        {t('bookmarkListTitle')}
+      </h2>
       <div className="deck-header-bar">
-        <h2 id="merkliste-heading" tabIndex={-1}>
+        <p className="deck-header-bar__title">
           {t('bookmarkListTitle')}{' '}
           {bookmarks.length > 0 && (
             <span className="deck-count">({bookmarks.length})</span>
           )}
-        </h2>
+        </p>
         <button
           type="button"
           className="secondary-btn"

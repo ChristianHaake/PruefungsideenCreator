@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { deCatalog } from '../data/catalog';
 import { createDefaultFilters, scoreFormats } from '../domain/plannerEngine';
@@ -43,7 +43,7 @@ describe('FormatDeck', () => {
     expect(within(card).queryByText('Grund zwei')).not.toBeInTheDocument();
   });
 
-  it('zeigt Aufgabenimpuls und die vier sichtbaren Aktionen auf der Karte', () => {
+  it('zeigt Aufgabenimpuls, zwei sichtbare Aktionen und das Aktionsmenue auf der Karte', () => {
     renderDeck();
     const card = document.querySelector('article.format-card') as HTMLElement;
     const task = card.querySelector('details.card-task');
@@ -53,15 +53,18 @@ describe('FormatDeck', () => {
     expect(task?.querySelector('blockquote.task-quote')).toHaveTextContent(
       'Klimawandel',
     );
-    expect(card.querySelectorAll('.card-actions > button')).toHaveLength(4);
-    for (const name of [
-      'Merken',
-      'Details',
-      'Prompt für KI',
-      'Bewertungsbogen (.json)',
-    ]) {
+    expect(card.querySelectorAll('.card-actions > button')).toHaveLength(2);
+    for (const name of ['Merken', 'Details']) {
       expect(within(card).getByRole('button', { name })).toBeInTheDocument();
     }
+    fireEvent.click(within(card).getByRole('button', { name: /Weitere Aktionen/ }));
+    expect(within(card).getByRole('menuitem', { name: 'Prompt für KI' })).toBeInTheDocument();
+    expect(
+      within(card).getByRole('menuitem', {
+        name: 'Bewertungsbogen (.json) für fbg.haak3.de',
+      }),
+    ).toBeInTheDocument();
+    expect(within(card).getByRole('menuitem', { name: /Feedbackbogen-Generator/ })).toBeInTheDocument();
   });
 
   it('haelt Glossarbegriffe begrenzt und zeigt bei gleicher Passung keine Balken', () => {

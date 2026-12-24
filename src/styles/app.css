@@ -77,6 +77,18 @@ textarea {
   inset-block-start: 0.75rem;
 }
 
+.visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
 /* Header */
 .app-header {
   justify-content: space-between;
@@ -272,6 +284,16 @@ textarea {
   max-inline-size: 74ch;
 }
 
+.intro-banner__benefit {
+  margin: 0 0 0.6rem;
+  max-inline-size: 74ch;
+  font-weight: 700;
+}
+
+.intro-banner .button-row {
+  margin-block-end: 1rem;
+}
+
 .intro-steps {
   margin: 0 0 1rem;
   padding: 0;
@@ -279,6 +301,30 @@ textarea {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
   gap: 0.75rem;
+}
+
+/*
+ * Schmaler Breakpoint (app-spezifisch): Der Erklaerbanner wird auf dem
+ * Telefon straffer, damit die Einstiegsbuttons oberhalb der Falte bleiben.
+ */
+@media (max-width: 40rem) {
+  .intro-banner {
+    padding: 0.85rem 0.75rem;
+  }
+
+  .intro-banner h1 {
+    font-size: 1.2rem;
+  }
+
+  .intro-banner__lead {
+    font-size: 0.9rem;
+    margin-block-end: 0.75rem;
+  }
+
+  .intro-steps li {
+    padding: 0.55rem 0.7rem;
+    font-size: 0.85rem;
+  }
 }
 
 .intro-steps li {
@@ -303,6 +349,18 @@ textarea {
 .print-header,
 [data-creator-dialog] {
   overflow-wrap: anywhere;
+}
+
+.status-banner--hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  border-color: var(--control-border);
+}
+
+.status-banner--hint .secondary-btn {
+  min-block-size: 44px;
 }
 
 .status-banner {
@@ -358,7 +416,22 @@ textarea {
   z-index: 30;
   background: var(--surface);
   border-block-end: 1px solid var(--border);
-  padding: 0.5rem clamp(0.75rem, 3vw, 1.75rem);
+  padding: 0.45rem clamp(0.75rem, 3vw, 1.75rem);
+  transition: transform 180ms ease;
+}
+
+.context-bar:focus-within {
+  transform: none;
+}
+
+.context-bar.is-hidden:not(:focus-within) {
+  transform: translateY(-100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .context-bar {
+    transition: none;
+  }
 }
 
 .context-bar__inner {
@@ -407,25 +480,81 @@ textarea {
   margin-inline-start: auto;
 }
 
-.context-bar__conditions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.25rem 0.5rem;
-  max-inline-size: 82rem;
-  margin: 0.25rem auto 0;
-  font-size: 0.8rem;
-  color: var(--text-muted);
-}
+/*
+ * Schmaler Breakpoint (app-spezifisch): Die Kontextleiste braucht auf dem
+ * Telefon zwei Zeilen - Kontext und Trefferzahl oben, Aktionen darunter.
+ * Zeile 1 bleibt einzeilig (Kontextwert gekuerzt), Zeile 2 traegt die vier
+ * Aktionen nebeneinander; so bleibt die Leiste rund 100 px hoch.
+ */
+@media (max-width: 40rem) {
+  .context-bar {
+    padding: 0.35rem clamp(0.5rem, 2.5vw, 1rem);
+  }
 
-.context-bar__conditions-value {
-  overflow-wrap: anywhere;
+  .context-bar__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.3rem 0.6rem;
+    align-items: center;
+  }
+
+  .context-bar__context {
+    grid-column: 1;
+    grid-row: 1;
+    flex-wrap: nowrap;
+    align-items: baseline;
+    gap: 0.35rem;
+  }
+
+  .context-bar__value {
+    -webkit-line-clamp: 1;
+    font-size: 0.85rem;
+  }
+
+  .context-bar__hits {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+    text-align: end;
+    font-size: 0.78rem;
+    white-space: nowrap;
+  }
+
+  .context-bar__actions {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    margin-inline-start: 0;
+    flex-wrap: nowrap;
+    gap: 0.4rem;
+  }
+
+  /*
+   * Das Projektmenue bleibt auf dem Telefon ein Icon-Knopf: Der Name steht
+   * weiterhin im aria-label und im Titel des Knopfs, die Leiste haelt damit
+   * ihre Hoehe.
+   */
+  .context-bar [data-creator-action-trigger='secondary'] > span {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .context-bar [data-creator-action-trigger='secondary'],
+  .context-bar [data-creator-action-trigger='primary'] {
+    padding-inline: 0.5rem;
+  }
 }
 
 /* Schrittnavigation */
 .step-nav {
   display: flex;
   flex-wrap: wrap;
+  align-items: stretch;
   gap: 0.5rem;
 }
 
@@ -433,9 +562,9 @@ textarea {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 0.25rem;
+  gap: 0.2rem;
   min-block-size: 44px;
-  padding: 0.5rem 0.75rem;
+  padding: 0.5rem 0.85rem;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   background: var(--surface);
@@ -451,6 +580,50 @@ textarea {
   font-weight: 700;
 }
 
+.step-nav__tab--tool {
+  border-style: dashed;
+}
+
+@media (min-width: 56rem) {
+  .step-nav__tab--tool {
+    margin-inline-start: auto;
+  }
+}
+
+.step-nav__head {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.step-nav__num {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 1.35rem;
+  block-size: 1.35rem;
+  border-radius: 999px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.step-nav__tab--active .step-nav__num {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
+}
+
+.step-nav__badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.1rem 0.4rem;
+  border-radius: 999px;
+  background: var(--surface-alt);
+  color: var(--text-muted);
+}
+
 .step-nav__label {
   display: block;
   font-weight: 600;
@@ -461,6 +634,38 @@ textarea {
   display: block;
   font-size: 0.78rem;
   color: var(--text-muted);
+}
+
+/*
+ * Schmaler Breakpoint (app-spezifisch): vier Kacheln passen nur ohne
+ * Statuszeile in eine Zeile. Der Status steht weiter im Schritt-Footer.
+ */
+@media (max-width: 40rem) {
+  .step-nav {
+    flex-wrap: nowrap;
+  }
+
+  .step-nav__tab {
+    flex: 1 1 0;
+    min-inline-size: 0;
+    padding: 0.5rem 0.5rem;
+    align-items: center;
+    text-align: center;
+  }
+
+  .step-nav__status {
+    display: none;
+  }
+
+  .step-nav__head {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.25rem;
+  }
+
+  .step-nav__label {
+    font-size: 0.82rem;
+  }
 }
 
 /* Schrittflaechen */
@@ -478,6 +683,12 @@ textarea {
   margin: 0;
   font-size: clamp(1.25rem, 2.4vw, 1.6rem);
   line-height: 1.2;
+}
+
+.step-heading__status {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text-muted);
 }
 
 .step-footer {
@@ -507,6 +718,39 @@ textarea {
   }
 }
 
+/*
+ * Schmaler Breakpoint (app-spezifisch): Marke, Titel und Bedienelemente
+ * teilen sich eine Zeile. Die Bedienelemente behalten 44 px Zielhoehe.
+ */
+@media (max-width: 40rem) {
+  .app-header {
+    flex-wrap: nowrap;
+    gap: 0.4rem;
+    padding-inline: 0.75rem;
+  }
+
+  .app-header [data-creator-controls] {
+    flex-wrap: nowrap;
+    gap: 0.25rem;
+  }
+
+  .app-brand {
+    min-inline-size: 0;
+    gap: 0.4rem;
+  }
+
+  .app-brand__text {
+    min-inline-size: 0;
+  }
+
+  .app-brand__title {
+    font-size: 0.92rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
 .workspace-title {
   margin: 0 0 0.9rem;
   font-size: clamp(1.35rem, 2.5vw, 1.75rem);
@@ -520,9 +764,53 @@ textarea {
 
 .planner-form {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
+  max-inline-size: 52rem;
   align-items: start;
+}
+
+.planner-refine {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-soft);
+}
+
+.planner-refine__summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.35rem 1rem;
+  min-block-size: 44px;
+  padding: 0.75rem 1rem;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.planner-refine__title {
+  font-size: 1rem;
+}
+
+.planner-refine__preview {
+  font-size: 0.82rem;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.planner-refine__body {
+  display: grid;
+  gap: 1rem;
+  padding: 0 1rem 1rem;
+  border-block-start: 1px solid var(--border);
+  padding-block-start: 1rem;
+}
+
+.planner-refine__body .planner-fieldset {
+  box-shadow: none;
+  border-color: var(--border);
+  background: var(--surface-alt);
 }
 
 .planner-fieldset {
@@ -798,6 +1086,26 @@ textarea {
   padding-block-start: 0.6rem;
 }
 
+/*
+ * Schmaler Breakpoint (app-spezifisch): Der Erlassrahmen bleibt kurz. Die
+ * Kernaussage steht in Ueberschrift und Kennzeichnung, der lange Text
+ * bleibt hinter dem Aufklappelement.
+ */
+@media (max-width: 40rem) {
+  .legal-banner {
+    padding: 0.6rem 0.75rem;
+  }
+
+  .legal-banner__title {
+    font-size: 0.95rem;
+  }
+
+  .legal-badge {
+    margin-inline-start: 0;
+    font-size: 0.78rem;
+  }
+}
+
 .legal-banner__summary {
   margin: 0;
   font-size: 0.93rem;
@@ -1051,6 +1359,7 @@ textarea {
 .card-task summary {
   display: flex;
   align-items: center;
+  gap: 0.4rem;
   min-block-size: 44px;
   cursor: pointer;
   font-size: 0.84rem;
@@ -1062,6 +1371,62 @@ textarea {
   margin: 0 0 0.75rem;
   padding: 0.5rem 0.75rem;
   font-size: 0.86rem;
+}
+
+/*
+ * Aufklapp-Markierung fuer alle summary-Elemente: `display: flex` entfernt
+ * den Standard-Marker, deshalb zeichnet die App ihn selbst.
+ */
+summary {
+  list-style: none;
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+summary::after {
+  content: '\25B8';
+  flex: none;
+  display: inline-block;
+  font-size: 0.9em;
+  line-height: 1;
+  transition: transform 150ms ease;
+}
+
+details[open] > summary::after {
+  transform: rotate(90deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  summary::after {
+    transition: none;
+  }
+}
+
+/* Begruendung der Karte: Passungsgrund und Eigenleistung einklappbar. */
+.card-why {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-subtle);
+  padding: 0 0.75rem;
+}
+
+.card-why summary {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-block-size: 44px;
+  cursor: pointer;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.card-why__body {
+  display: grid;
+  gap: 0.5rem;
+  padding-block-end: 0.6rem;
 }
 
 .format-card__coupling {
@@ -1240,7 +1605,8 @@ textarea {
   inset-block-start: calc(100% + 0.5rem);
   inset-inline-end: 0;
   z-index: 40;
-  min-inline-size: 12rem;
+  min-inline-size: max-content;
+  max-inline-size: min(20rem, calc(100vw - 2rem));
   display: grid;
   padding: 0.25rem;
   border: 1px solid var(--border);
@@ -1292,12 +1658,18 @@ textarea {
   color: inherit;
   background: none;
   border: 0;
-  padding: 0.05rem 0;
-  margin: 0;
+  /*
+   * Groessere Trefferflaeche im Fliesstext: vertikales Innenpadding mit
+   * negativem Aussenabstand, damit der Zeilenumbruch nicht bricht.
+   * 44 px sind im Fliesstext nicht ohne Layoutbruch erreichbar; die
+   * Abweichung ist in docs/standard-conformance.md dokumentiert.
+   */
+  padding: 0.35rem 0;
+  margin: -0.35rem 0;
   border-block-end: 1.5px dotted var(--primary);
   cursor: help;
   display: inline-block;
-  min-block-size: 24px;
+  min-block-size: 32px;
   line-height: 1.35;
   text-align: inherit;
 }
@@ -1572,7 +1944,7 @@ textarea {
 
 /* Dialog */
 .app-dialog {
-  padding: 1.25rem 1.5rem;
+  padding: 1.25rem 1.5rem 0;
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   background: var(--surface);
@@ -1594,9 +1966,21 @@ textarea {
   inset-block-end: 0;
   background: var(--surface);
   margin-block-start: 1.25rem;
+  padding-block: 0.75rem 1.25rem;
+  border-block-start: 1px solid var(--border);
 }
 
-.app-dialog button {
+/* Glossarbegriffe im Dialog sind normale Fliesstext-Links. */
+.app-dialog .glossary-term {
+  padding: 0;
+  margin: 0;
+  min-block-size: 0;
+  border: 0;
+  border-block-end: 1px solid currentColor;
+  background: none;
+}
+
+.app-dialog button:not(.glossary-term) {
   padding: 0.5rem 1rem;
   border-radius: var(--radius-sm);
   border: 1px solid var(--control-border);
@@ -1912,6 +2296,29 @@ textarea {
 }
 
 /* 5×4-Matrix im Aufgaben-Remix (#15) */
+/*
+ * Die 5x4-Matrix ist eine Detailansicht der beiden Auswahlfelder und
+ * deshalb eingeklappt. Der Live-Kopplungs-Check bleibt sichtbar.
+ */
+.remix-matrix-disclosure {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-subtle);
+  padding: 0 0.75rem;
+}
+
+.remix-matrix-disclosure > summary {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-block-size: 44px;
+  cursor: pointer;
+}
+
+.remix-matrix-disclosure > .field-hint {
+  margin-block: 0.5rem 0;
+}
+
 .remix-matrix-wrap {
   margin-block-start: 1rem;
 }
@@ -2182,6 +2589,18 @@ textarea {
   }
 
   .card-task > .task-quote {
+    display: block !important;
+  }
+
+  /* Der Aufgabenimpuls und die Begruendung bleiben im Druckbild sichtbar. */
+  .card-task,
+  .card-why,
+  .remix-matrix-disclosure {
+    break-inside: avoid;
+  }
+
+  .card-why > .card-why__body,
+  .remix-matrix-disclosure > .remix-matrix {
     display: block !important;
   }
 

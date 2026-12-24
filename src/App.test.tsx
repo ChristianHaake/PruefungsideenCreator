@@ -60,7 +60,12 @@ describe('PruefungsideenCreator App', () => {
     expect(within(firstCard as HTMLElement).getByRole('button', { name: /^Gemerkt$/i })).toBeInTheDocument();
 
     openStep('merkliste');
-    expect(screen.getByRole('heading', { name: 'Merkliste' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'Merkliste anlegen' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'Gemerkte Ideen' }),
+    ).toBeInTheDocument();
   });
 
   it('supports undo and redo after editing filters', async () => {
@@ -186,7 +191,7 @@ describe('PruefungsideenCreator App', () => {
       'true',
     );
     expect(
-      screen.getByRole('button', { name: /Weiter zum Remix/ }),
+      screen.getByRole('button', { name: /Weiter zur Merkliste/ }),
     ).toBeInTheDocument();
   });
 

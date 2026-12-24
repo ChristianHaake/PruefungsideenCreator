@@ -1,9 +1,11 @@
 import { expect, test } from '@playwright/test';
 
 async function openMatrix(page: import('@playwright/test').Page) {
-  // Die Matrix liegt in Schritt 3; sie ist kein aufklappbarer Block mehr.
+  // Die Matrix liegt in Schritt 3 als Detailansicht der Auswahlfelder;
+  // sie ist eingeklappt und wird vor dem Zugriff geoeffnet.
   await page.goto('/?schritt=remix');
   await expect(page.locator('#panel-remix')).toBeVisible();
+  await page.locator('.remix-matrix-disclosure > summary').click();
   const grid = page.getByRole('grid', { name: 'Aufgaben-Remix 5×4-Matrix' });
   await expect(grid).toBeVisible();
   return grid;

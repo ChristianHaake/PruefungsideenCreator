@@ -386,6 +386,12 @@ export const remixOverlay: RemixOverlay = {
       definition:
         'The binding curriculum of a subject with process-related and content-related competences. In Lower Saxony: the core curriculum on cuvo.nibis.de; other federal states use their own curricula.',
     },
+    wpk: {
+      term: 'WPK',
+      aliases: ['WPK'],
+      definition:
+        'School abbreviation for the courses in which the decree allows a replacement of the written assessment only to a limited extent – for example with one or two hours of teaching per week. The abbreviation comes from the school’s decree texts.',
+    },
     afb: {
       term: 'Levels of demand (I–III)',
       aliases: ['Levels of demand', 'level of demand', 'AFB'],

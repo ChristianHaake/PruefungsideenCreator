@@ -25,6 +25,7 @@ import {
   Trash2,
   Undo2,
   Upload,
+  X,
 } from 'lucide-react';
 import { CreatorFooter } from './creator/CreatorFooter';
 import {
@@ -57,7 +58,6 @@ import {
   buildContextLabel,
   buildFormatSummaryText,
   countSetFilters,
-  describeActiveConditions,
   scoreFormats,
   type ScoredFormat,
 } from './domain/plannerEngine';
@@ -73,7 +73,7 @@ import {
 } from './domain/projectCodec';
 import { LanguageSwitch } from './i18n/LanguageSwitch';
 import { LocaleProvider } from './i18n/LocaleContext';
-import { LOCALES } from './i18n/locales';
+import { LOCALES, isAutoDetectedLocale } from './i18n/locales';
 import { useLocaleContext } from './i18n/context';
 import type { CreatorLocale } from './creator/creator-copy';
 import type { StatusDescriptor, UiKey } from './i18n/ui';
@@ -194,6 +194,10 @@ function Workspace() {
   }, [hasWork]);
 
   const [introOpen, setIntroOpen] = useState(readInitialIntroOpen);
+  // Der Sprachhinweis erscheint nur bei automatisch erkannter Sprache.
+  const [localeHintVisible, setLocaleHintVisible] = useState(
+    () => locale !== 'de' && isAutoDetectedLocale(),
+  );
   const [glossaryOpen, setGlossaryOpen] = useState(false);
   const [glossaryTargetId, setGlossaryTargetId] = useState<string | null>(null);
   const [statusDescriptor, setStatusDescriptor] = useState<StatusDescriptor | null>(null);
@@ -252,11 +256,6 @@ function Workspace() {
     [scoredFormats],
   );
 
-  const activeConditions = useMemo(
-    () => describeActiveConditions(project.filters, catalog),
-    [project.filters, catalog],
-  );
-
   const storageWarningMessage =
     storageWriteFailed || !storageAvailable
       ? t(storageWriteFailed ? 'statusStorageWriteFailed' : 'statusNoStorage')
@@ -270,10 +269,12 @@ function Workspace() {
   // Katalog-Fallback: schlug das Nachladen fehl, weist die angezeigte
   // Statusmeldung auf die deutschen Inhalte hin (abgeleitet, ohne Effekt).
   const catalogFallbackActive = catalogStatus === 'error';
+  const localeLabel =
+    LOCALES.find((meta) => meta.code === locale)?.label ?? locale;
+
   const catalogFallbackMessage = catalogFallbackActive
     ? t('statusCatalogFallback', {
-        language:
-          LOCALES.find((meta) => meta.code === locale)?.label ?? locale,
+        language: localeLabel,
       })
     : '';
 
@@ -718,52 +719,62 @@ function Workspace() {
     () => [
       {
         id: 'rahmen' as StepId,
+        stepNumber: 1,
+        kind: 'step' as const,
         label: t('stepFrame'),
-        status: t('stepStatusFrame', { n: setFilterCount }),
+        status: t('stepPurposeFrame'),
       },
       {
         id: 'formate' as StepId,
+        stepNumber: 2,
+        kind: 'step' as const,
         label: t('stepFormats'),
         status: t('stepStatusFormats', {
-          n: scoredFormats.length,
+          n: recommendedCount,
           total: catalog.formats.length,
         }),
       },
       {
+        id: 'merkliste' as StepId,
+        stepNumber: 3,
+        kind: 'step' as const,
+        label: t('stepBookmarks'),
+        status: bookmarkStatus,
+      },
+      {
         id: 'remix' as StepId,
+        kind: 'tool' as const,
+        badge: t('stepToolBadge'),
         label: t('stepRemix'),
         status: project.remix.originalTask.trim()
           ? t('stepStatusRemixSet')
           : t('stepStatusRemixEmpty'),
       },
-      {
-        id: 'merkliste' as StepId,
-        label: t('stepBookmarks'),
-        status: bookmarkStatus,
-      },
     ],
     [
-      setFilterCount,
       catalog.formats.length,
       bookmarkStatus,
       project.remix.originalTask,
-      scoredFormats.length,
+      recommendedCount,
       t,
     ],
   );
 
-  const stepHeading = (id: StepId, label: string) => (
-    <h2
-      id={`panel-${id}-heading`}
-      className="step-heading"
-      tabIndex={-1}
-      ref={(node) => {
-        if (node) stepHeadingRefs.current.set(id, node);
-        else stepHeadingRefs.current.delete(id);
-      }}
-    >
-      {label}
-    </h2>
+  const stepHeading = (id: StepId, label: string, status?: string) => (
+    <>
+      <h2
+        id={`panel-${id}-heading`}
+        className="step-heading"
+        tabIndex={-1}
+        ref={(node) => {
+          if (node) stepHeadingRefs.current.set(id, node);
+          else stepHeadingRefs.current.delete(id);
+        }}
+      >
+        {label}
+      </h2>
+      {status && <p className="step-heading__status">{status}</p>}
+    </>
   );
 
   return (
@@ -878,6 +889,7 @@ function Workspace() {
             <h1 id="pic-intro-title" ref={workspaceHeadingRef} tabIndex={-1}>
               {t('introTitle')}
             </h1>
+            <p className="intro-banner__benefit">{t('introBenefit')}</p>
             <p className="intro-banner__lead">
               {t('introLead')}{' '}
               <a
@@ -889,20 +901,6 @@ function Workspace() {
               </a>
               .
             </p>
-            <ol className="intro-steps">
-              <li>
-                <strong>1.</strong> {t('introStep1')}
-              </li>
-              <li>
-                <strong>2.</strong> {t('introStep2')}
-              </li>
-              <li>
-                <strong>3.</strong> {t('introStep3')}
-              </li>
-              <li>
-                <strong>4.</strong> {t('introStep4')}
-              </li>
-            </ol>
             <div className="button-row">
               <button
                 type="button"
@@ -926,11 +924,49 @@ function Workspace() {
                 {t('startDirect')}
               </button>
             </div>
+            <ol className="intro-steps">
+              <li>
+                <strong>1.</strong> {t('introStep1')}
+              </li>
+              <li>
+                <strong>2.</strong> {t('introStep2')}
+              </li>
+              <li>
+                <strong>3.</strong> {t('introStep3')}
+              </li>
+              <li>
+                <strong>4.</strong> {t('introStep4')}
+              </li>
+            </ol>
           </div>
         </section>
       )}
 
       <div className="status-slot">
+        {localeHintVisible && (
+          <div className="status-banner status-banner--hint">
+            <span>{t('statusLocaleDetected', { language: localeLabel })}</span>
+            <button
+              type="button"
+              className="secondary-btn"
+              onClick={() => {
+                setLocale('de');
+                setLocaleHintVisible(false);
+              }}
+            >
+              {t('localeSwitchToGerman')}
+            </button>
+            <button
+              type="button"
+              className="secondary-btn"
+              aria-label={t('close')}
+              title={t('close')}
+              onClick={() => setLocaleHintVisible(false)}
+            >
+              <X size={16} aria-hidden="true" />
+            </button>
+          </div>
+        )}
         {(storageWarningMessage || catalogFallbackMessage) && (
           <CreatorStatus urgent className="status-banner status-banner--urgent">
             {[storageWarningMessage, catalogFallbackMessage].filter(Boolean).join(' ')}
@@ -993,12 +1029,9 @@ function Workspace() {
               contextLabel={t('contextLabel')}
               context={currentContext}
               hitCount={t('contextFormats', {
-                n: scoredFormats.length,
+                n: recommendedCount,
                 total: catalog.formats.length,
               })}
-              conditions={activeConditions}
-              conditionsLabel={t('contextConditionsLabel')}
-              conditionsAria={t('contextConditionsAria')}
             >
               <button
                 type="button"
@@ -1121,7 +1154,11 @@ function Workspace() {
               hidden={step !== 'rahmen'}
               tabIndex={-1}
             >
-              {stepHeading('rahmen', t('stepFrame'))}
+              {stepHeading(
+                'rahmen',
+                t('stepFrame'),
+                t('stepStatusFrame', { n: setFilterCount }),
+              )}
               <LegalBanner
                 schoolForm={project.filters.schoolForm}
                 subject={project.filters.subject}
@@ -1167,13 +1204,9 @@ function Workspace() {
                 />
               </div>
               <StepFooter
-                nextLabel={t('stepNextRemix')}
-                nextStatus={
-                  project.remix.originalTask.trim()
-                    ? t('stepStatusRemixSet')
-                    : t('stepStatusRemixEmpty')
-                }
-                onNext={() => handleStepSelect('remix', 'pointer')}
+                nextLabel={t('stepNextBookmarks')}
+                nextStatus={bookmarkStatus}
+                onNext={() => handleStepSelect('merkliste', 'pointer')}
               />
             </section>
 

@@ -183,60 +183,87 @@ function FormatCard({
           />
         </p>
 
-        <details className="card-task">
+        <details className="card-task" open>
           <summary>{t('formatTaskPromptLabel', { address })}</summary>
           <blockquote className="task-quote">{taskText}</blockquote>
         </details>
 
-        {(warning || reason) && (
+        {warning && (
           <ul className="fit-reasons">
-            {warning && (
-              <li className="fit-reasons__warn">
-                <AlertTriangle size={15} aria-hidden="true" />
-                <span>
-                  <GlossaryText
-                    text={warning}
-                    onSelectTerm={handleCardGlossaryTerm}
-                    linkable={warningLinkable}
-                  />
-                </span>
-              </li>
-            )}
-            {reason && (
-              <li className="fit-reasons__ok">
-                <Check size={15} aria-hidden="true" />
-                <span>
-                  <GlossaryText
-                    text={reason}
-                    onSelectTerm={handleCardGlossaryTerm}
-                    linkable={reasonLinkable}
-                  />
-                </span>
-              </li>
-            )}
+            <li className="fit-reasons__warn">
+              <AlertTriangle size={15} aria-hidden="true" />
+              <span>
+                <GlossaryText
+                  text={warning}
+                  onSelectTerm={handleCardGlossaryTerm}
+                  linkable={warningLinkable}
+                />
+              </span>
+            </li>
           </ul>
         )}
 
-        <p
-          className={`format-card__coupling format-card__coupling--${item.coupling.level}`}
-        >
-          <Info size={16} aria-hidden="true" />
-          <span>
-            <strong>
+        {item.coupling.level === 'warn' && (
+          <p className="format-card__coupling format-card__coupling--warn">
+            <Info size={16} aria-hidden="true" />
+            <span>
+              <strong>
+                <GlossaryText
+                  text={eigenleistungTerm}
+                  onSelectTerm={handleCardGlossaryTerm}
+                  linkable={eigenLinkable}
+                />{' '}
+                {t('formatCouplingEvidenceSuffix')}
+              </strong>{' '}
               <GlossaryText
-                text={eigenleistungTerm}
+                text={item.coupling.message}
                 onSelectTerm={handleCardGlossaryTerm}
-                linkable={eigenLinkable}
-              />{' '}
-              {t('formatCouplingEvidenceSuffix')}
-            </strong>{' '}
-            <GlossaryText
-              text={item.coupling.message}
-              onSelectTerm={handleCardGlossaryTerm}
-              linkable={couplingLinkable}
-            />
-          </span>
-        </p>
+                linkable={couplingLinkable}
+              />
+            </span>
+          </p>
+        )}
+
+        <details className="card-why">
+          <summary>{t('cardWhyTitle')}</summary>
+          <div className="card-why__body">
+            {reason && (
+              <ul className="fit-reasons">
+                <li className="fit-reasons__ok">
+                  <Check size={15} aria-hidden="true" />
+                  <span>
+                    <GlossaryText
+                      text={reason}
+                      onSelectTerm={handleCardGlossaryTerm}
+                      linkable={reasonLinkable}
+                    />
+                  </span>
+                </li>
+              </ul>
+            )}
+
+            {item.coupling.level !== 'warn' && (
+              <p className="format-card__coupling format-card__coupling--ok">
+                <Info size={16} aria-hidden="true" />
+                <span>
+                  <strong>
+                    <GlossaryText
+                      text={eigenleistungTerm}
+                      onSelectTerm={handleCardGlossaryTerm}
+                      linkable={eigenLinkable}
+                    />{' '}
+                    {t('formatCouplingEvidenceSuffix')}
+                  </strong>{' '}
+                  <GlossaryText
+                    text={item.coupling.message}
+                    onSelectTerm={handleCardGlossaryTerm}
+                    linkable={couplingLinkable}
+                  />
+                </span>
+              </p>
+            )}
+          </div>
+        </details>
 
         <div className="card-tags">
           {format.k4.map((k) => (
@@ -275,34 +302,32 @@ function FormatCard({
             <span>{t('cardDetailsButton')}</span>
           </button>
 
-          <button
-            type="button"
-            className="secondary-btn"
-            onClick={() =>
-              onCopyText(buildFormatElaborationPrompt(format, filters, catalog), {
-                key: 'formatCopyPromptStatus',
-                vars: { title: format.title },
-              })
-            }
-          >
-            <ClipboardCopy size={17} aria-hidden="true" />
-            <span>{t('formatCopyPromptButton')}</span>
-          </button>
-
-          <button
-            type="button"
-            className="secondary-btn"
-            onClick={() => onDownloadFbgConfig(format)}
-            title={t('formatFbgDownloadTitle', { title: format.title })}
-          >
-            <Download size={17} aria-hidden="true" />
-            <span>{t('formatFbgDownloadButton')}</span>
-          </button>
-
           <CardOverflowMenu
             label={t('cardMoreActionsLabel', { title: format.title })}
             trigger={<MoreVertical size={17} aria-hidden="true" />}
           >
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() =>
+                onCopyText(buildFormatElaborationPrompt(format, filters, catalog), {
+                  key: 'formatCopyPromptStatus',
+                  vars: { title: format.title },
+                })
+              }
+            >
+              <ClipboardCopy size={17} aria-hidden="true" />
+              <span>{t('formatCopyPromptButton')}</span>
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => onDownloadFbgConfig(format)}
+              title={t('formatFbgDownloadTitle', { title: format.title })}
+            >
+              <Download size={17} aria-hidden="true" />
+              <span>{t('formatFbgDownloadButton')}</span>
+            </button>
             <a
               href="https://fbg.haak3.de/"
               target="_blank"
@@ -331,11 +356,7 @@ function FormatCard({
         <blockquote className="task-quote">{taskText}</blockquote>
 
         <div className="detail-k">
-          <GlossaryText
-            text={auspraegungTerm}
-            onSelectTerm={handleCardGlossaryTerm}
-          />{' '}
-          {t('formatVariantsSuffix')}
+          {auspraegungTerm} {t('formatVariantsSuffix')}
         </div>
         <p>
           <GlossaryText

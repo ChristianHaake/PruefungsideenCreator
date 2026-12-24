@@ -514,6 +514,13 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
       'Verbindlicher Lehrplan eines Unterrichtsfachs mit prozess- und inhaltsbezogenen Kompetenzen. In Niedersachsen: Kerncurriculum auf cuvo.nibis.de; andere Bundesländer nutzen eigene Lehrpläne.',
   },
   {
+    id: 'wpk',
+    term: 'WPK',
+    aliases: ['WPK'],
+    definition:
+      'Schulische Abkürzung für die Kurse, in denen der Erlass einen Ersatz des schriftlichen Leistungsnachweises nur eingeschränkt zulässt – etwa bei ein- oder zweistündigem Unterricht. Die Abkürzung stammt aus den Erlasstexten der Schule.',
+  },
+  {
     id: 'afb',
     term: 'Anforderungsbereiche (I–III)',
     aliases: ['Anforderungsbereichen', 'Anforderungsbereiche', 'Anforderungsbereich'],

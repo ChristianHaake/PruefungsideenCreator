@@ -4,7 +4,7 @@ import { RotateCcw } from 'lucide-react';
 import type { SchoolFormId, SubjectId } from '../data/curriculaNds';
 import type { AgileMethodId, GlossaryEntry, K4Id } from '../data/remixAndGlossary';
 import { useCatalog } from '../data/catalogHooks';
-import type { PlannerFilters } from '../domain/plannerEngine';
+import { describeActiveConditions, type PlannerFilters } from '../domain/plannerEngine';
 import { useT } from '../i18n/context';
 import type { StatusDescriptor, UiKey } from '../i18n/ui';
 import { GlossaryText } from './GlossaryText';
@@ -151,6 +151,9 @@ export function PlannerSidebar({
   );
   const aiSettingTerm =
     catalog.glossary.find((entry) => entry.id === 'setzung')?.term ?? 'Setzung';
+  const refinePreview = describeActiveConditions(filters, catalog)
+    .slice(0, 3)
+    .join(' · ');
 
   return (
     <aside className="planner-sidebar" aria-label={t('plannerFiltersAria')}>
@@ -159,12 +162,9 @@ export function PlannerSidebar({
         onSubmit={(event) => event.preventDefault()}
         autoComplete="off"
       >
-        {/* 1. Rahmen */}
+        {/* Kernangaben: Rahmen */}
         <fieldset className="planner-fieldset">
-          <legend>
-            <span className="legend-num" aria-hidden="true">1</span>
-            {t('plannerSectionFrame')}
-          </legend>
+          <legend>{t('plannerSectionFrame')}</legend>
 
           <div className="field-group">
             <label htmlFor="pic-school-form">{t('plannerSchoolFormLabel')}</label>
@@ -259,12 +259,9 @@ export function PlannerSidebar({
           </div>
         </fieldset>
 
-        {/* 2. Ziel */}
+        {/* Kernangaben: Kompetenzen & KI-Rolle */}
         <fieldset className="planner-fieldset">
-          <legend>
-            <span className="legend-num" aria-hidden="true">2</span>
-            {t('plannerSectionGoal')}
-          </legend>
+          <legend>{t('plannerSectionGoal')}</legend>
 
           <div className="field-group">
             <span id="pic-kc-label" className="group-label">
@@ -299,84 +296,6 @@ export function PlannerSidebar({
           </div>
 
           <div className="field-group">
-            <span id="pic-k4-label" className="group-label">
-              {t('plannerK4Label')}
-            </span>
-            <div className="chip-group" role="group" aria-labelledby="pic-k4-label">
-              {(Object.entries(catalog.k4Labels) as [K4Id, string][]).map(
-                ([id, label]) => {
-                  const pressed = filters.selectedK4.includes(id);
-                  return (
-                    <button
-                      key={id}
-                      type="button"
-                      className="filter-chip"
-                      aria-pressed={pressed}
-                      onClick={() =>
-                        onUpdateFilters({
-                          selectedK4: toggleItem(filters.selectedK4, id),
-                        })
-                      }
-                    >
-                      {label}
-                    </button>
-                  );
-                },
-              )}
-            </div>
-          </div>
-        </fieldset>
-
-        {/* 3. Bedingungen */}
-        <fieldset className="planner-fieldset">
-          <legend>
-            <span className="legend-num" aria-hidden="true">3</span>
-            {t('plannerSectionConditions')}
-          </legend>
-
-          <div className="field-group">
-            <span id="pic-time-label" className="group-label">{t('plannerTimeLabel')}</span>
-            <RadioGroup
-              labelledBy="pic-time-label"
-              className="seg-group seg-group--3"
-              options={catalog.timeOptions.map((opt) => ({
-                id: opt.id,
-                label: opt.label,
-              }))}
-              value={filters.timeFrame}
-              onChange={(id) => onUpdateFilters({ timeFrame: id })}
-            />
-          </div>
-
-          <div className="field-group">
-            <span id="pic-social-label" className="group-label">{t('plannerSocialLabel')}</span>
-            <RadioGroup
-              labelledBy="pic-social-label"
-              className="seg-group seg-group--3"
-              options={catalog.socialOptions.map((opt) => ({
-                id: opt.id,
-                label: opt.label,
-              }))}
-              value={filters.socialForm}
-              onChange={(id) => onUpdateFilters({ socialForm: id })}
-            />
-          </div>
-
-          <div className="field-group">
-            <span id="pic-tech-label" className="group-label">{t('plannerTechLabel')}</span>
-            <RadioGroup
-              labelledBy="pic-tech-label"
-              className="seg-group seg-group--3"
-              options={catalog.techOptions.map((opt) => ({
-                id: opt.id,
-                label: opt.label,
-              }))}
-              value={filters.techLevel}
-              onChange={(id) => onUpdateFilters({ techLevel: id })}
-            />
-          </div>
-
-          <div className="field-group">
             <span id="pic-ai-label" className="group-label">
               {t('plannerAiRolePrefix')}
               {t('plannerAiRoleSuffix')}
@@ -403,103 +322,183 @@ export function PlannerSidebar({
           </div>
         </fieldset>
 
-        {/* 4. Auspraegung */}
-        <fieldset className="planner-fieldset">
-          <legend>
-            <span className="legend-num" aria-hidden="true">4</span>
-            {t('plannerSectionProfile')}
-          </legend>
+        {/* Optionale Feineinstellung (Progressive Disclosure) */}
+        <details className="planner-refine">
+          <summary className="planner-refine__summary">
+            <span className="planner-refine__title">{t('plannerRefineSummary')}</span>
+            <span className="planner-refine__preview">{refinePreview}</span>
+          </summary>
 
-          <details className="slider-disclosure">
-            <summary>{t('plannerSlidersSummary')}</summary>
-            <div className="slider-disclosure__body">
-              <p className="field-hint">
-                {t('plannerSlidersHint')}
-              </p>
-              <div className="slider-list">
-                {catalog.sliderDimensions.map((dim, idx) => {
-                  const val = filters.sliders[idx] ?? 2;
-                  const inputId = `pic-slider-${idx}`;
-                  return (
-                    <div key={`${dim.title}-${idx}`} className="slider-row">
-                      <label htmlFor={inputId} className="slider-row__title">
-                        {dim.title}
-                      </label>
-                      <input
-                        id={inputId}
-                        type="range"
-                        min={0}
-                        max={4}
-                        step={1}
-                        value={val}
-                        aria-valuetext={describeSliderPosition(
-                          val,
-                          dim.leftPole,
-                          dim.rightPole,
-                          t,
-                        )}
-                        onChange={(event) => {
-                          const next = [...filters.sliders];
-                          next[idx] = Number(event.target.value);
-                          onUpdateFilters({ sliders: next });
-                        }}
-                      />
-                      <div className="slider-row__poles" aria-hidden="true">
-                        <span>{dim.leftPole}</span>
-                        <span>{dim.rightPole}</span>
-                      </div>
-                    </div>
-                  );
-                })}
+          <div className="planner-refine__body">
+            <fieldset className="planner-fieldset">
+              <legend>{t('plannerSectionConditions')}</legend>
+
+              <div className="field-group">
+                <span id="pic-time-label" className="group-label">{t('plannerTimeLabel')}</span>
+                <RadioGroup
+                  labelledBy="pic-time-label"
+                  className="seg-group seg-group--3"
+                  options={catalog.timeOptions.map((opt) => ({
+                    id: opt.id,
+                    label: opt.label,
+                  }))}
+                  value={filters.timeFrame}
+                  onChange={(id) => onUpdateFilters({ timeFrame: id })}
+                />
               </div>
-              <button
-                type="button"
-                className="secondary-btn"
-                onClick={() => {
-                  onUpdateFilters({
-                    sliders: catalog.sliderDimensions.map(() => 2),
-                  });
-                  onStatus?.({ key: 'statusSlidersReset' });
-                }}
-              >
-                <RotateCcw size={16} aria-hidden="true" />
-                <span>{t('plannerSlidersReset')}</span>
-              </button>
-            </div>
-          </details>
 
-          <div className="field-group">
-            <span id="pic-agile-label" className="group-label">
-              {t('plannerAgileLabel')}
-            </span>
-            <div className="chip-group" role="group" aria-labelledby="pic-agile-label">
-              {(
-                Object.entries(catalog.agileMethods) as [
-                  AgileMethodId,
-                  { label: string; description: string },
-                ][]
-              ).map(([id, meta]) => {
-                const pressed = filters.agileMethods.includes(id);
-                return (
+              <div className="field-group">
+                <span id="pic-social-label" className="group-label">{t('plannerSocialLabel')}</span>
+                <RadioGroup
+                  labelledBy="pic-social-label"
+                  className="seg-group seg-group--3"
+                  options={catalog.socialOptions.map((opt) => ({
+                    id: opt.id,
+                    label: opt.label,
+                  }))}
+                  value={filters.socialForm}
+                  onChange={(id) => onUpdateFilters({ socialForm: id })}
+                />
+              </div>
+
+              <div className="field-group">
+                <span id="pic-tech-label" className="group-label">{t('plannerTechLabel')}</span>
+                <RadioGroup
+                  labelledBy="pic-tech-label"
+                  className="seg-group seg-group--3"
+                  options={catalog.techOptions.map((opt) => ({
+                    id: opt.id,
+                    label: opt.label,
+                  }))}
+                  value={filters.techLevel}
+                  onChange={(id) => onUpdateFilters({ techLevel: id })}
+                />
+              </div>
+            </fieldset>
+
+            <fieldset className="planner-fieldset">
+              <legend>{t('plannerSectionProfile')}</legend>
+
+              <div className="field-group">
+                <span id="pic-k4-label" className="group-label">
+                  {t('plannerK4Label')}
+                </span>
+                <div className="chip-group" role="group" aria-labelledby="pic-k4-label">
+                  {(Object.entries(catalog.k4Labels) as [K4Id, string][]).map(
+                    ([id, label]) => {
+                      const pressed = filters.selectedK4.includes(id);
+                      return (
+                        <button
+                          key={id}
+                          type="button"
+                          className="filter-chip"
+                          aria-pressed={pressed}
+                          onClick={() =>
+                            onUpdateFilters({
+                              selectedK4: toggleItem(filters.selectedK4, id),
+                            })
+                          }
+                        >
+                          {label}
+                        </button>
+                      );
+                    },
+                  )}
+                </div>
+              </div>
+
+              <details className="slider-disclosure">
+                <summary>{t('plannerSlidersSummary')}</summary>
+                <div className="slider-disclosure__body">
+                  <p className="field-hint">
+                    {t('plannerSlidersHint')}
+                  </p>
+                  <div className="slider-list">
+                    {catalog.sliderDimensions.map((dim, idx) => {
+                      const val = filters.sliders[idx] ?? 2;
+                      const inputId = `pic-slider-${idx}`;
+                      return (
+                        <div key={`${dim.title}-${idx}`} className="slider-row">
+                          <label htmlFor={inputId} className="slider-row__title">
+                            {dim.title}
+                          </label>
+                          <input
+                            id={inputId}
+                            type="range"
+                            min={0}
+                            max={4}
+                            step={1}
+                            value={val}
+                            aria-valuetext={describeSliderPosition(
+                              val,
+                              dim.leftPole,
+                              dim.rightPole,
+                              t,
+                            )}
+                            onChange={(event) => {
+                              const next = [...filters.sliders];
+                              next[idx] = Number(event.target.value);
+                              onUpdateFilters({ sliders: next });
+                            }}
+                          />
+                          <div className="slider-row__poles" aria-hidden="true">
+                            <span>{dim.leftPole}</span>
+                            <span>{dim.rightPole}</span>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
                   <button
-                    key={id}
                     type="button"
-                    className="filter-chip"
-                    aria-pressed={pressed}
-                    title={meta.description}
-                    onClick={() =>
+                    className="secondary-btn"
+                    onClick={() => {
                       onUpdateFilters({
-                        agileMethods: toggleItem(filters.agileMethods, id),
-                      })
-                    }
+                        sliders: catalog.sliderDimensions.map(() => 2),
+                      });
+                      onStatus?.({ key: 'statusSlidersReset' });
+                    }}
                   >
-                    {meta.label}
+                    <RotateCcw size={16} aria-hidden="true" />
+                    <span>{t('plannerSlidersReset')}</span>
                   </button>
-                );
-              })}
-            </div>
+                </div>
+              </details>
+
+              <div className="field-group">
+                <span id="pic-agile-label" className="group-label">
+                  {t('plannerAgileLabel')}
+                </span>
+                <div className="chip-group" role="group" aria-labelledby="pic-agile-label">
+                  {(
+                    Object.entries(catalog.agileMethods) as [
+                      AgileMethodId,
+                      { label: string; description: string },
+                    ][]
+                  ).map(([id, meta]) => {
+                    const pressed = filters.agileMethods.includes(id);
+                    return (
+                      <button
+                        key={id}
+                        type="button"
+                        className="filter-chip"
+                        aria-pressed={pressed}
+                        title={meta.description}
+                        onClick={() =>
+                          onUpdateFilters({
+                            agileMethods: toggleItem(filters.agileMethods, id),
+                          })
+                        }
+                      >
+                        {meta.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </fieldset>
           </div>
-        </fieldset>
+        </details>
       </form>
     </aside>
   );

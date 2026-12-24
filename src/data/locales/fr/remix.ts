@@ -420,6 +420,12 @@ export const remixOverlay: RemixOverlay = {
       definition:
         'Programme obligatoire d’une discipline avec des compétences liées aux processus et aux contenus. En Basse-Saxe : programme-cadre sur cuvo.nibis.de ; d’autres Länder utilisent leurs propres programmes.',
     },
+    wpk: {
+      term: 'WPK',
+      aliases: ['WPK'],
+      definition:
+        'Abréviation de l’établissement pour les cours où l’arrêté n’autorise le remplacement de l’évaluation écrite que de manière limitée – par exemple avec une ou deux heures hebdomadaires. L’abréviation provient des textes de l’arrêté.',
+    },
     afb: {
       term: 'Niveaux d’exigence (I–III)',
       aliases: ['niveaux d’exigence', 'niveau d’exigence'],
