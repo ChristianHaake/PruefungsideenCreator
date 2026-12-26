@@ -4,7 +4,7 @@ Stand: `2026-12-19` (Release `1.0.0`: Merge `27f0c42`, Produktion `https://pic.h
 
 ## Repository-Aufräumen und GitHub-Einrichtung (2026-12-26)
 
-Der Zweig `chore/repo-aufraeumen` räumt das Repository auf und richtet die GitHub-Metadaten ein. Der Zweig ist nicht nach `main` gemergt.
+Der Zweig `chore/repo-aufraeumen` räumt das Repository auf und richtet die GitHub-Metadaten ein. Er ist als Pull Request `#50` mit dem Merge-Commit `adee016` nach `main` gemergt und in Produktion veröffentlicht.
 
 | Feld | Wert |
 | --- | --- |
@@ -18,7 +18,19 @@ Der Zweig `chore/repo-aufraeumen` räumt das Repository auf und richtet die GitH
 | Neu | `.github/ISSUE_TEMPLATE/bug_report.yml`, `.github/ISSUE_TEMPLATE/feature_request.yml`, `.github/ISSUE_TEMPLATE/config.yml`, `.github/PULL_REQUEST_TEMPLATE.md`, `CONTRIBUTING.md`, `SECURITY.md` |
 | GitHub-Metadaten | Description, Homepage `https://pic.haak3.de` und Topics gesetzt |
 | Korrigiert | `content/hilfe.md` und die vier Sprachfassungen nennen 37 statt 33 Prüfungsformate; `src/data/catalog.ts` und `scripts/generate-review-tables.mjs` ebenso; das GitHub-Label `content` ebenfalls |
-| Befund CI | Die CI ist seit `7e0ac0b` rot. Sechs Tests messen bei 320 px einen horizontalen Überlauf von 6 px. Lokal auf macOS besteht `npm run verify` mit Exit `0`; mit breiterer Schrift (Emulation der Linux-Metrik) entsteht derselbe Überlauf von 6 px. Die Ursache ist die Aktionszeile der Kontextleiste (`.context-bar__actions`, `flex-wrap: nowrap`): Der Knopf `Exportieren` endet dann bei 326 px statt 320 px. Der Fehler ist nicht behoben. |
+| Befund CI | Die CI war seit `7e0ac0b` rot. Sechs Tests maßen bei 320 px einen horizontalen Überlauf von 6 px. Ursache war die Aktionszeile der Kontextleiste. Der Fehler ist mit Pull Request `#51` behoben; siehe den folgenden Abschnitt. |
+
+## Kontextleiste: Überlauf bei 320 px behoben (2026-12-26)
+
+| Feld | Wert |
+| --- | --- |
+| Befund | Die CI war seit `7e0ac0b` rot. Sechs Tests maßen bei 320 px einen horizontalen Überlauf von 6 px. |
+| Ursache | `.context-bar__actions` steht unter `40rem` auf `flex-wrap: nowrap` und hat bei 320 px keine Reserve. Der Knopf `Exportieren` endete bei 326 px. |
+| Umsetzung | `1625d17` auf `fix/kontextleiste-ueberlauf-320`: drei Änderungen in `src/styles/app.css`, nur unter `40rem` |
+| Pull Request | `#51`; CI-Lauf `51988566607` auf dem Zweig erfolgreich |
+| Merge | `82ba253` auf `main`; CI-Lauf `51989276343` erfolgreich, 25 Testdateien mit 241 Unit-Tests, `66/66` Chromium-E2E |
+| Produktion | Auto-Deploy; Build-Stempel `82ba253953cb32a40367392e44f6621a939103b3` live; Smoke Exit `0`; Live-E2E `66/66`; Messung bei 320 px: letzter Knopf bei 296 px |
+| Offen | Keine |
 
 ## Arbeitsflaeche: Produktions-Deploy (2026-12-24)
 
@@ -97,7 +109,7 @@ Abweichung zu `#24`: keine. Befund Cloudflare-Integration: Der Check „Workers 
 | Rückfallversion nach `1.0.0` | Vor-Release-Stand `f260b62`, Version `1c5f4e99-e45c-4031-8a32-9b920a9f309a` |
 | Standard-Referenz | `/Users/christianhaake/Gitea/Agent-Memory/25_Development/standards/haak3-webapps` (`1.2.0-draft`) |
 | Creator-Lock-Commit | `599dc4d59dfb52785d986decc53235a838a15af5` (`creator-source.lock.json`) |
-| Git-Arbeitszustand | `origin/main` auf `fb4bf98` (Stand `2026-12-26`); `fix/audit-folgearbeit` ist gepusht und bleibt erhalten |
+| Git-Arbeitszustand | `origin/main` auf `82ba253` (Stand `2026-12-26`); `fix/audit-folgearbeit` ist gepusht und bleibt erhalten |
 
 ## 2. Verbindliche Leitplanken
 
