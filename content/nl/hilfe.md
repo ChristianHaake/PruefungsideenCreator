@@ -8,7 +8,7 @@
 
 1. Kies links het **schooltype**, het **vak**, de **jaargang** en optioneel de **curriculumcompetenties**.
 2. Stel de **tijdsduur**, **sociale vorm**, **techniek**, **AI-rol (`K01`–`K04`)**, **aanspreekvorm voor leerlingen (`je` / `u`)** en de **schuifregelaars** in.
-3. Controleer de **besluitindicatie** bovenaan, open passende kaarten uit de **33 examenformaten** en exporteer indien nodig een kant-en-klare **config v5 van de feedbackformulier-generator (`.json`)** voor [fbg.haak3.de](https://fbg.haak3.de/).
+3. Controleer de **besluitindicatie** bovenaan, open passende kaarten uit de **37 examenformaten** en exporteer indien nodig een kant-en-klare **config v5 van de feedbackformulier-generator (`.json`)** voor [fbg.haak3.de](https://fbg.haak3.de/).
 4. Gebruik de **opdrachtremix 5×4** om een bestaande opdracht lokaal om te bouwen of kopieer een **prompt voor de school-AI** (telli, Fobizz, ChatGPT, Claude – voer geen persoonsgegevens van leerlingen in).
 5. Verzamel je keuze in **favorieten**, exporteer ze via `Exporteren` (Markdown `.md`, print-PDF, Word `.docx`, LibreOffice `.odt`) of bewaar de volledige stand via `Project` → `Project opslaan (.pruefungsideen)`.
 

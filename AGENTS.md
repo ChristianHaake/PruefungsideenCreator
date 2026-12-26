@@ -2,7 +2,7 @@
 
 This app follows the shared haak3 web app standard:
 https://git.2p4.org/Christian/Agent-Memory/src/branch/main/25_Development/standards/haak3-webapps
-The repository is private. Use an authorized local `Agent-Memory` checkout (`/Users/christianhaake/Gitea/Agent-Memory`) when available.
+The repository is public. Use an authorized local `Agent-Memory` checkout (`/Users/christianhaake/Gitea/Agent-Memory`) when available.
 
 ## Required skills
 
@@ -37,8 +37,8 @@ The repository is private. Use an authorized local `Agent-Memory` checkout (`/Us
 ## App-specific rules
 
 - App name: `PruefungsideenCreator`
-- Planned live URL: `https://pic.haak3.de`
-- Planned stage URL: `https://stage.pic.haak3.de`
+- Live URL: `https://pic.haak3.de`
+- Stage URL: `https://stage.pic.haak3.de`
 - Repository: `https://github.com/ChristianHaake/PruefungsideenCreator`
 - Local-first and account-free: user-created project content stays in the
   browser (`localStorage` / downloadable versioned `.pruefungsideen` JSON

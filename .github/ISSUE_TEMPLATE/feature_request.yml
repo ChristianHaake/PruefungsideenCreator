@@ -1,0 +1,43 @@
+name: Funktion vorschlagen
+description: Schlage eine neue Funktion, ein Format oder einen Export vor.
+title: "[Funktion]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Danke für deinen Vorschlag. Sende keine personenbezogenen Daten von Lernenden mit.
+  - type: textarea
+    id: wunsch
+    attributes:
+      label: Was wünschst du dir?
+      description: Beschreibe die Funktion in ein bis drei Sätzen.
+    validations:
+      required: true
+  - type: textarea
+    id: nutzen
+    attributes:
+      label: Wofür brauchst du die Funktion?
+      description: Nenne den Unterrichtsfall oder den Arbeitsschritt, den die Funktion unterstützt.
+    validations:
+      required: true
+  - type: textarea
+    id: vorschlag
+    attributes:
+      label: Konkreter Vorschlag
+      description: Beschreibe, wie die Funktion in der Oberfläche wirken soll.
+    validations:
+      required: false
+  - type: checkboxes
+    id: bereich
+    attributes:
+      label: Betroffener Bereich
+      options:
+        - label: Rahmen und Filter
+        - label: Formate und Karten
+        - label: Merkliste
+        - label: Aufgaben-Remix 5×4
+        - label: Export
+        - label: Sprache und Inhalte
+        - label: Barrierefreiheit
+        - label: Sonstiges
