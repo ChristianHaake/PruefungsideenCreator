@@ -12,6 +12,34 @@ Maßgeblich ist die SDK-Version im Lockfile. Neue SDK-Versionen prüft die CI er
 
 Der Job schlägt fehl, wenn der Override nicht mehr greift oder die Auflösung ohne `node-domexception` auskommt. Entferne dann den veralteten Override und aktualisiere das Lockfile mit `npm install --package-lock-only --ignore-scripts`. Prüfe mit `npm run check:formdata-override`, `npm ci --strict-allow-scripts` und `npm run verify`. Wenn das Lockfile weiterhin `node-domexception` enthält, prüfe den Abhängigkeitspfad. Bei Registry-Fehlern wiederhole den Lauf.
 
+## Stand 2026-12-26 (Kontextleiste: Überlauf bei 320 px behoben; Produktion)
+
+| Bereich | Stand |
+| --- | --- |
+| Befund | Die CI war seit `7e0ac0b` rot. Sechs Tests maßen bei 320 px einen horizontalen Überlauf von 6 px (`scrollWidth 326`, `clientWidth 320`). |
+| Ursache | Die Aktionszeile der Kontextleiste (`.context-bar__actions`, `flex-wrap: nowrap`) hat bei 320 px keine Reserve. Der Knopf `Exportieren` endete bei 326 px. |
+| Umsetzung | `1625d17` auf `fix/kontextleiste-ueberlauf-320`: drei Änderungen in `src/styles/app.css`, nur unter `40rem`. Innenabstand der Leiste `clamp(0.5rem, 2.5vw, 1rem)` → `clamp(0.375rem, 2vw, 1rem)`. Abstand der Aktionen `0.4rem` → `0.25rem`. Innenabstände der Knöpfe `0 0.75rem` → `0 0.5rem` und `0 0.95rem` → `0 0.6rem`. |
+| Messung | Bei 320 px mit breiter Schrift: `scrollWidth` 326 vorher, 320 nachher. Der letzte Knopf endet bei 310,5 px statt 326 px. Leiste 82 px, Bedienziele 44 × 44 px. |
+| Pull Request und CI | Pull Request `#51`. Lauf `51988566607` auf dem Zweig: `verify` und `formdata-override` erfolgreich. |
+| Merge | `82ba253` auf `main`. Lauf `51989276343`: `verify` erfolgreich, 25 Testdateien mit 241 Unit-Tests, `66/66` Chromium-E2E. |
+| Produktions-Deploy | Auto-Deploy der Cloudflare-Workers-Builds-Integration nach dem Merge. Der Build-Stempel `82ba253953cb32a40367392e44f6621a939103b3` war nach rund 40 s live. |
+| Live-Verifikation | `npm run smoke:production -- https://pic.haak3.de 82ba253953cb32a40367392e44f6621a939103b3` Exit `0`. Messung bei 320 px live: `scrollWidth 320`, letzter Knopf bei 296 px. `PLAYWRIGHT_BASE_URL=https://pic.haak3.de npx playwright test --project=chromium` Exit `0`, `66/66`. |
+| Umgebung | macOS arm64, Node `v26.8.1`, npm `11.19.0`. Das CI-Ziel ist Node `24.24.0`. |
+| Offen | Keine. |
+
+## Stand 2026-12-26 (Repository-Aufräumen und GitHub-Einrichtung; Produktion)
+
+| Bereich | Stand |
+| --- | --- |
+| Umsetzung | Zweig `chore/repo-aufraeumen` mit `2c20285` und `cb70514`: zwei Dateien nach `docs/quellen` und `docs/prototyp` verschoben, README neu aufgebaut, `AGENTS.md`, `docs/standard-conformance.md` und `docs/handoff.md` korrigiert, Issue- und Pull-Request-Vorlagen, `CONTRIBUTING.md` und `SECURITY.md` ergänzt, Formatzahl 33 auf 37 korrigiert. |
+| Pull Request und CI | Pull Request `#50`. Der Job `verify` schlug fehl, weil die sechs Überlauf-Tests seit `7e0ac0b` auf `main` rot waren. `Workers Builds` und `formdata-override` bestanden. |
+| Merge | `adee016` auf `main`. |
+| Produktions-Deploy | Auto-Deploy nach dem Merge. Der Build-Stempel `adee016da7a3fd584b2bfcb8cca4d10c5b7aed43` war nach rund 40 s live. |
+| Live-Verifikation | `npm run smoke:production -- https://pic.haak3.de adee016da7a3fd584b2bfcb8cca4d10c5b7aed43` Exit `0`. `PLAYWRIGHT_BASE_URL=https://pic.haak3.de npx playwright test --project=chromium` Exit `0`, `66/66`. Die Hilfeseite nennt live „37 Prüfungsformaten“. |
+| GitHub | Description, Homepage `https://pic.haak3.de` und zwölf Topics gesetzt. Community-Health 85 Prozent. Das Label `content` nennt 37 Formate. |
+| Umgebung | macOS arm64, Node `v26.8.1`, npm `11.19.0`. |
+| Offen | Die Issue-Vorlagen zählen in der Health-Kennzahl nicht; die Dateien liegen auf `main`. |
+
 ## Lokale Review vom 20. Dezember 2026
 
 Die Prüfung betrifft den Arbeitsbaum auf `stage`. Die Prüfung umfasst keine Bereitstellung.
