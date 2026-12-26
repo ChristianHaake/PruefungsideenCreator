@@ -1,0 +1,55 @@
+name: Fehler melden
+description: Melde einen Fehler in der Webapp oder in einem Export.
+title: "[Fehler]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Danke für deinen Hinweis. Sende keine personenbezogenen Daten von Lernenden und keine vertraulichen Prüfungsunterlagen mit.
+  - type: textarea
+    id: was-ist-passiert
+    attributes:
+      label: Was ist passiert?
+      description: Beschreibe den Fehler in ein bis drei Sätzen.
+    validations:
+      required: true
+  - type: textarea
+    id: schritte
+    attributes:
+      label: Schritte zur Reproduktion
+      description: Nenne die Schritte in der Reihenfolge, in der du sie ausgeführt hast.
+      placeholder: |
+        1. Schulform wählen
+        2. Fach wählen
+        3. Auf „Exportieren“ klicken
+    validations:
+      required: true
+  - type: textarea
+    id: erwartet
+    attributes:
+      label: Erwartetes Verhalten
+      description: Was sollte die App an dieser Stelle tun?
+    validations:
+      required: true
+  - type: input
+    id: umgebung
+    attributes:
+      label: Browser und Gerät
+      description: Nenne Browsername, Version und Gerät (z. B. Firefox 133, Android-Smartphone).
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version oder Commit
+      description: Die Version steht in der Fußzeile der App. Der Commit steht im Live-HTML unter `build-commit`.
+    validations:
+      required: false
+  - type: textarea
+    id: anhang
+    attributes:
+      label: Konsolenausgabe oder Screenshot
+      description: Füge Text aus der Browserkonsole oder ein Bild hinzu. Entferne vorher personenbezogene Daten.
+    validations:
+      required: false

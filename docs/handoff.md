@@ -2,6 +2,23 @@
 
 Stand: `2026-12-19` (Release `1.0.0`: Merge `27f0c42`, Produktion `https://pic.haak3.de` auf Commit `96766ec` / Version `541a67eb-c71c-4c40-816d-96a4e4e9f7e4`, Nachweis Smoke Exit `0` und Chromium-E2E `47/47`; Gates `#16`, `#24`, `#39` und Epics `#14`, `#30`, `#21` geschlossen)
 
+## Repository-Aufräumen und GitHub-Einrichtung (2026-12-26)
+
+Der Zweig `chore/repo-aufraeumen` räumt das Repository auf und richtet die GitHub-Metadaten ein. Der Zweig ist nicht nach `main` gemergt.
+
+| Feld | Wert |
+| --- | --- |
+| Verschoben | `2026-12_Prüfungsforamte-Übersicht.json` → `docs/quellen/2026-12_pruefungsformate-uebersicht.json` (ohne Referenz im Repository, Tippfehler im Dateinamen korrigiert) |
+| Verschoben | `prototyp/arbeitsflaeche.html` → `docs/prototyp/arbeitsflaeche.html` (ohne Referenz im Repository) |
+| Unverändert | `variants/cloudflare-web-analytics/_headers` bleibt, weil `docs/standard-conformance.md` darauf verweist |
+| README | Neu aufgebaut mit Live-Status, Badges, Exportunterstützung, bekannten Grenzen, Deployment, Repository-Struktur und englischem Kurzteil |
+| Korrigiert | `AGENTS.md`: Repository ist öffentlich, Live- und Stage-URL sind nicht mehr „geplant“ |
+| Korrigiert | `docs/standard-conformance.md`: Produktions- und Stage-Domain sind nicht mehr „geplant“ |
+| Korrigiert | `docs/handoff.md`: Ist-Stand nennt 37 statt 33 Prüfungsformate |
+| Neu | `.github/ISSUE_TEMPLATE/bug_report.yml`, `.github/ISSUE_TEMPLATE/feature_request.yml`, `.github/ISSUE_TEMPLATE/config.yml`, `.github/PULL_REQUEST_TEMPLATE.md`, `CONTRIBUTING.md`, `SECURITY.md` |
+| GitHub-Metadaten | Description, Homepage `https://pic.haak3.de` und Topics gesetzt |
+| Offen | `content/hilfe.md` und die vier Sprachfassungen nennen weiterhin 33 Prüfungsformate; `src/data/catalog.ts` und `scripts/generate-review-tables.mjs` ebenso. Die Korrektur dieser App-Inhalte ist nicht Teil dieses Zweigs. |
+
 ## Arbeitsflaeche: Produktions-Deploy (2026-12-24)
 
 Nach dem Stage-Deploy wurde Branch `stage` nach `main` uebernommen und die Produktion ausgeloest. Der Build-Stempel im Live-HTML entspricht dem HEAD von `origin/main`.
@@ -79,7 +96,7 @@ Abweichung zu `#24`: keine. Befund Cloudflare-Integration: Der Check „Workers 
 | Rückfallversion nach `1.0.0` | Vor-Release-Stand `f260b62`, Version `1c5f4e99-e45c-4031-8a32-9b920a9f309a` |
 | Standard-Referenz | `/Users/christianhaake/Gitea/Agent-Memory/25_Development/standards/haak3-webapps` (`1.2.0-draft`) |
 | Creator-Lock-Commit | `599dc4d59dfb52785d986decc53235a838a15af5` (`creator-source.lock.json`) |
-| Git-Arbeitszustand | `origin/main` auf `9b5e0a1` (`1.0.0` ausgeliefert); `fix/audit-folgearbeit` ist gepusht und bleibt erhalten |
+| Git-Arbeitszustand | `origin/main` auf `fb4bf98` (Stand `2026-12-26`); `fix/audit-folgearbeit` ist gepusht und bleibt erhalten |
 
 ## 2. Verbindliche Leitplanken
 
@@ -99,7 +116,7 @@ Das MVP der Anwendung läuft vollständig lokal im Browser und umfasst folgende 
 | Pfad | Inhalt |
 | --- | --- |
 | `src/data/curriculaNds.ts` | 9 allgemeinbildende Schulformen Niedersachsen, 25 Fächer, getaggte KC-Kompetenzen, VORIS-Erlasshinweise |
-| `src/data/formatsCatalog.ts` | 33 Prüfungsformate mit `taskDu`, `taskSie`, 5 Schritten, Beispiel, Fachhinweisen, FBG-Kriterien |
+| `src/data/formatsCatalog.ts` | 37 Prüfungsformate mit `taskDu`, `taskSie`, 5 Schritten, Beispiel, Fachhinweisen, FBG-Kriterien |
 | `src/data/exampleProjects.ts` | 5 kuratierte Beispielprojekte (OBS, GS, Gym, IGS, Oberstufe) mit Überschreibschutz über `Projekt` → `Beispiel laden …` |
 | `src/data/remixAndGlossary.ts` | 4K, 6 Kategorien, 5×4-Dimensionen, 3 Konstanten, 10 Schieberegler, PDCA, 31 Glossarbegriffe |
 | `src/domain/plannerEngine.ts` | Scoring (`fitPercent`), Kopplungs-Check (`Eigenleistung` × `KI-Rolle`), lokaler 5×4-Remix |

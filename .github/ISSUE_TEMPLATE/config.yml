@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Kontaktseite der App
+    url: https://pic.haak3.de/kontakt
+    about: Allgemeine Fragen, Datenschutzanfragen und die Feedback-Formulare der App.
+  - name: E-Mail an apps@haak3.de
+    url: mailto:apps@haak3.de
+    about: Allgemeine Anfragen und Datenschutzanfragen. Sende keine personenbezogenen Daten von Lernenden mit.
