@@ -86,7 +86,7 @@ export interface Catalog {
   locale: CreatorLocale;
   /** Domänen-Textbausteine der aktiven Sprache. */
   texts: CatalogTexts;
-  /** Alle 33 Formate; Struktur aus dem Kanon, Fachtexte lokalisiert. */
+  /** Alle 37 Formate; Struktur aus dem Kanon, Fachtexte lokalisiert. */
   formats: readonly ExamFormat[];
   formatById: ReadonlyMap<string, ExamFormat>;
   schoolForms: Record<SchoolFormId, SchoolFormDef>;

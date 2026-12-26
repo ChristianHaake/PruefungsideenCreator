@@ -119,7 +119,7 @@ for (const [subId, def] of Object.entries(SUBJECTS)) {
 }
 
 const lines = [
-  '# Fachliches Prüfdokument: Gates `#16` (33 Formate & FBG 2.2) und `#39` (5-Sprachen-Synopse)',
+  '# Fachliches Prüfdokument: Gates `#16` (37 Formate & FBG 2.2) und `#39` (5-Sprachen-Synopse)',
   '',
   `Erzeugt am: \`${new Date().toISOString().slice(0, 10)}\` · Quelle: \`scripts/generate-review-tables.mjs\``,
   '',
@@ -274,9 +274,9 @@ function compareFields(label, base, localized) {
 }
 
 // ============================================================================
-// TEIL 4: Alle 33 Prüfungsformate in 5 Sprachen (#16 & #39)
+// TEIL 4: Alle 37 Prüfungsformate in 5 Sprachen (#16 & #39)
 // ============================================================================
-lines.push('---', '', '## 4. Alle 33 Prüfungsformate im 5-Sprachen-Vergleich (`#16` & `#39`)', '');
+lines.push('---', '', '## 4. Alle 37 Prüfungsformate im 5-Sprachen-Vergleich (`#16` & `#39`)', '');
 
 EXAM_FORMATS.forEach((f, idx) => {
   const enF = overlays.en.formats[f.id] ?? {};

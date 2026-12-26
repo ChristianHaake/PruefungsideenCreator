@@ -17,7 +17,8 @@ Der Zweig `chore/repo-aufraeumen` räumt das Repository auf und richtet die GitH
 | Korrigiert | `docs/handoff.md`: Ist-Stand nennt 37 statt 33 Prüfungsformate |
 | Neu | `.github/ISSUE_TEMPLATE/bug_report.yml`, `.github/ISSUE_TEMPLATE/feature_request.yml`, `.github/ISSUE_TEMPLATE/config.yml`, `.github/PULL_REQUEST_TEMPLATE.md`, `CONTRIBUTING.md`, `SECURITY.md` |
 | GitHub-Metadaten | Description, Homepage `https://pic.haak3.de` und Topics gesetzt |
-| Offen | `content/hilfe.md` und die vier Sprachfassungen nennen weiterhin 33 Prüfungsformate; `src/data/catalog.ts` und `scripts/generate-review-tables.mjs` ebenso. Die Korrektur dieser App-Inhalte ist nicht Teil dieses Zweigs. |
+| Korrigiert | `content/hilfe.md` und die vier Sprachfassungen nennen 37 statt 33 Prüfungsformate; `src/data/catalog.ts` und `scripts/generate-review-tables.mjs` ebenso; das GitHub-Label `content` ebenfalls |
+| Befund CI | Die CI ist seit `7e0ac0b` rot. Sechs Tests messen bei 320 px einen horizontalen Überlauf von 6 px. Lokal auf macOS besteht `npm run verify` mit Exit `0`; mit breiterer Schrift (Emulation der Linux-Metrik) entsteht derselbe Überlauf von 6 px. Die Ursache ist die Aktionszeile der Kontextleiste (`.context-bar__actions`, `flex-wrap: nowrap`): Der Knopf `Exportieren` endet dann bei 326 px statt 320 px. Der Fehler ist nicht behoben. |
 
 ## Arbeitsflaeche: Produktions-Deploy (2026-12-24)
 

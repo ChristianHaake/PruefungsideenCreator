@@ -8,7 +8,7 @@
 
 1. Choisissez à gauche le **type d’établissement**, la **matière**, le **niveau** et éventuellement les **compétences du programme**.
 2. Définissez la **durée**, la **forme sociale**, la **technique**, le **rôle de l’IA (`K01`–`K04`)**, l’**adresse pour les élèves (`tu` / `vous`)** et les **curseurs**.
-3. Consultez l’**indication réglementaire** en haut, ouvrez les fiches adaptées parmi les **33 formats d’examen** et exportez si nécessaire une **config v5 du générateur de fiche d’évaluation (`.json`)** prête pour [fbg.haak3.de](https://fbg.haak3.de/).
+3. Consultez l’**indication réglementaire** en haut, ouvrez les fiches adaptées parmi les **37 formats d’examen** et exportez si nécessaire une **config v5 du générateur de fiche d’évaluation (`.json`)** prête pour [fbg.haak3.de](https://fbg.haak3.de/).
 4. Utilisez le **remix de tâche 5×4** pour reconstruire localement une tâche existante ou copiez un **prompt pour l’IA scolaire** (telli, Fobizz, ChatGPT, Claude – ne saisissez aucune donnée personnelle d’élèves).
 5. Rassemblez votre sélection dans les **favoris**, exportez-la via `Exporter` (Markdown `.md`, PDF d’impression, Word `.docx`, LibreOffice `.odt`) ou enregistrez l’état complet via `Projet` → `Enregistrer le projet (.pruefungsideen)`.
 

@@ -8,7 +8,7 @@
 
 1. Choose **school type**, **subject**, **grade** and optional **curriculum competencies** in the left planning panel.
 2. Set **time frame**, **grouping**, **technology**, **AI role (`K01`–`K04`)**, **student address (`informal` / `formal`)** and the **sliders**.
-3. Check the **framework note** above, open matching cards from the **33 exam formats** and, if needed, export a ready **Feedbackbogen-Generator config v5 (`.json`)** for [fbg.haak3.de](https://fbg.haak3.de/).
+3. Check the **framework note** above, open matching cards from the **37 exam formats** and, if needed, export a ready **Feedbackbogen-Generator config v5 (`.json`)** for [fbg.haak3.de](https://fbg.haak3.de/).
 4. Use the **task remix 5×4** to rework existing tasks locally or copy a **school AI prompt** (telli, Fobizz, ChatGPT, Claude – never enter personal student data).
 5. Collect your selection in the **bookmark list**, export it via `Export` (Markdown `.md`, print PDF, Word `.docx`, LibreOffice `.odt`) or save the full state via `Project` → `Save project (.pruefungsideen)`.
 

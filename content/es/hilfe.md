@@ -8,7 +8,7 @@
 
 1. Elige a la izquierda el **tipo de centro**, la **asignatura**, el **curso** y, opcionalmente, las **competencias del currículo**.
 2. Define el **horizonte temporal**, la **forma social**, la **tecnología**, el **papel de la IA (`K01`–`K04`)**, el **tratamiento para el alumnado (`tú` / `usted`)** y los **deslizadores**.
-3. Comprueba la **indicación normativa** superior, abre las fichas adecuadas de los **33 formatos de examen** y exporta si es necesario una **config v5 lista del generador de ficha de evaluación (`.json`)** para [fbg.haak3.de](https://fbg.haak3.de/).
+3. Comprueba la **indicación normativa** superior, abre las fichas adecuadas de los **37 formatos de examen** y exporta si es necesario una **config v5 lista del generador de ficha de evaluación (`.json`)** para [fbg.haak3.de](https://fbg.haak3.de/).
 4. Usa el **remix de tareas 5×4** para reformar localmente una tarea existente o copia un **prompt para la IA escolar** (telli, Fobizz, ChatGPT, Claude: no introduzcas datos personales del alumnado).
 5. Recopila tu selección en **favoritos**, expórtala mediante `Exportar` (Markdown `.md`, PDF de impresión, Word `.docx`, LibreOffice `.odt`) o guarda todo el estado mediante `Proyecto` → `Guardar proyecto (.pruefungsideen)`.
 
